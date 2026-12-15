@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>عُمري • AgeBloom</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
+.hero{background:radial-gradient(ellipse at 5% 99%,#267a66,transparent 65%),#103e37;color:white;border-radius:27px;padding:clamp(20px,4vw,36px);position:relative;overflow:hidden;isolation:isolate}
+.flower{position:absolute;left:-45px;top:-67px;width:240px;height:240px;z-index:-1;opacity:.42;transform:rotate(12deg)}
+i{position:absolute;width:27%;height:49%;left:36.5%;top:1%;border:1.5px solid #c8f5b4;border-radius:100%;transform-origin:center bottom}
+h1{font-size:clamp(26px,5vw,39px);margin:0;line-height:1.45}p{margin:6px 0}.hero p{color:#e0f5e9;max-width:80%}
+form,.grid,.pair{display:grid;gap:12px}form{margin-top:22px;grid-template-columns:1.3fr 1fr auto;align-items:end}label{display:grid;gap:6px;font-size:14px;min-width:0}input{width:100%;direction:ltr;color:#173c34;font-size:16px}form button{background:#d4f69f;color:#123c32;border:none;padding-inline:22px}
+#msg{color:#ffdfae}h2{font-size:19px;margin:22px 0 10px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:1fr 1fr}
+section,.tile{padding:18px;border:1px solid #e1e5dc;background:#fffefa;border-radius:19px;min-width:0}
+section{margin-top:14px}.tile b,section b{display:block;font-size:clamp(18px,3.6vw,26px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.tile span{font-size:14px;color:#49655e}.tile:last-child{background:#daf2df}
+#summary{background:#e4efda;border:none}#age{font-size:clamp(22px,4.7vw,35px);line-height:1.5;margin:8px 0}
+progress{width:100%;height:10px;border:0;border-radius:8px;overflow:hidden;background:#c2d6bc;accent-color:#216958}progress::-webkit-progress-bar{background:#c2d6bc}progress::-webkit-progress-value{background:#216958;border-radius:8px}
+#celebrate{background:#ffe5d4}#milestone{background:#fff3c9}.pair section{border:0}footer{text-align:center;margin:24px 0}details{margin:20px 0;font-size:14px}summary{cursor:pointer}#example{font-size:14px;border:none;background:transparent;text-decoration:underline;text-underline-offset:5px}#reset{background:transparent;font-size:13px;min-height:39px} [hidden]{display:none!important}
+@media(max-width:620px){form{grid-template-columns:1.25fr 1fr;gap:10px}form button{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile,section{padding:13px}.pair{grid-template-columns:1fr;gap:0}.flower{opacity:.23}header small{display:none}input{padding:7px 3px}}
+
+.tabs{display:flex;background:#eef1e9;border-radius:14px;padding:4px;margin:12px 0 4px}
+.tabs button:disabled{opacity:.55;cursor:default}.tabs button{flex:1;border:0;background:transparent;padding:4px;font-size:14px}
+.tabs [aria-pressed=true]{background:#175b4a;color:white}
+#dates>div{display:flex;flex-wrap:wrap;gap:3px 14px;justify-content:space-between;align-items:center;border-bottom:1px solid #dce6dc;padding:12px 0}
+#dates span{font-weight:650}#dates{margin-bottom:10px}
+header{flex-wrap:wrap}header strong{margin-inline-end:auto}select{border:1px solid #b7cbbf;border-radius:12px;background:white;color:#153c36;padding:8px;font:inherit;min-height:44px;max-width:100%}#summary{scroll-margin-top:18px}#age:focus{outline:none}.tile b[dir]{text-align:start!important}.line>*{min-width:0}button{overflow-wrap:anywhere}html[dir=ltr] .flower{left:auto;right:-55px}html[dir=ltr] .tile b{font-size:clamp(16px,3.3vw,24px)}@media(max-width:620px){header{gap:5px}header strong{font-size:18px}#reset{padding:7px}header select{padding:6px;font-size:16px}.tabs button{font-size:13px}form{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}@media(max-width:370px){form{grid-template-columns:1fr}}
+</style>
+<main>
+<header><strong>✿ عُمري <small lang="en">AgeBloom</small></strong><select id="language" aria-label="اللغة"><option value="ar">العربية</option><option value="ckb">کوردی</option><option value="en">English</option><option value="tr">Türkçe</option><option value="fr">Français</option></select><button id="reset">مسح البيانات</button></header>
+<div class="hero"><div class="flower" aria-hidden="true"></div>
+<h1>كم مضى من عمرك؟</h1><p>اكتشف يوم ميلادك، وشاهد ثواني عمرك تتغيّر أمامك.</p>
+<form id="form" novalidate>
+<label>الميلاد (ميلادي)<input id="birth" type="date" required min="1800-01-01"></label>
+<label>الوقت (اختياري)<input id="time" type="time"></label>
+<button>احسب عمري</button>
+</form><div role="alert" id="msg"></div><p id="warning">هذه المعاينة لا تُشغّل الحاسبة. افتح الملف في متصفح يدعم JavaScript، أو افتحه على حاسوبك باستخدام Chrome أو Edge.</p></div>
+<div class="line"><small>حساب محلي بلا حفظ أو إرسال</small><button id="example">جرّب مثالًا</button></div>
+<div id="results" hidden>
+<section id="summary"><div id="born"></div><b tabindex="-1" id="age"></b>
+<div class="line"><span>من عامك الحالي</span><span id="percent"></span></div>
+<progress id="bar" max="1" aria-label="نسبة ما مضى من سنة العمر الحالية"></progress>
+<small id="assumption"></small></section>
+
+</div><section id="calendars">
+<h2 style="margin:0">تاريخك عبر التقويمات</h2>
+<div class="tabs" role="group" aria-label="التاريخ المعروض">
+<button type="button" data-which="birth" aria-pressed="true">ميلادك</button>
+<button type="button" data-which="today" aria-pressed="false">اليوم</button>
+<button type="button" data-which="next" aria-pressed="false">عيدك القادم</button>
+</div>
+<div id="dates" aria-live="polite">الميلادي · الهجري القمري · الصيني التقليدي · الهجري الشمسي</div>
+<small>الهجري حسب أم القرى وقد يختلف عن الرؤية المحلية. السنة الصينية معروضة بسنة بدايتها الميلادية.</small>
+</section><div id="more" hidden><h2>عمرك بوحدات مختلفة</h2>
+<div class="grid" id="grid"></div>
+<div class="pair">
+<section id="celebrate">🎂 عيد ميلادك القادم<b id="birthday"></b><div id="count"></div></section>
+<section id="milestone">✦ محطتك القادمة<b id="mark"></b><div id="when"></div></section>
+</div>
+<section><label>كم سيكون عمرك في تاريخ آخر؟<input id="target" type="date" max="9999-12-31"></label><b id="future" role="status"></b></section>
+</div>
+<details><summary>كيف يُحسب العمر؟</summary>الإدخال والعمر وعيد الميلاد القادم بالتقويم الميلادي حسب تاريخ اليوم، مع اعتماد آخر يوم متاح للشهور القصيرة و28 فبراير لمواليد 29 فبراير في السنوات العادية. تُحسب الوحدات من الأسابيع إلى الثواني كمدد كاملة من لحظة الولادة بتوقيت جهازك، واليوم يساوي 24 ساعة. يبدأ عيد الميلاد عند منتصف الليل. محطات الألف يوم تُحسب بأيام التقويم.</details>
+<footer>مراد عدنان خيون · <bdi>Murad Adnan Khayoon</bdi></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), day=86400000;
+const translations={"en": ["Reset", "How old are you?", "Find your birth weekday and watch your age in seconds.", "Birth date (Gregorian)", "Time (optional)", "Calculate my age", "Private · On this device", "Try an example", "Current year of life completed", "One date, four calendars", "Birth date", "Today", "Next birthday", "Umm al-Qura may differ from local sightings. Chinese years are labeled by the Gregorian year they begin in.", "Your age in numbers", "🎂 Next birthday", "✦ Next milestone", "Your age on another date", "How is age calculated?", "Gregorian dates and device time. Feb 29 becomes Feb 28 in ordinary years. A full day is 24 hours. Birthdays start at midnight.", "Full months", "Full weeks", "Full days", "Hours", "Minutes", "Seconds", "Gregorian", "Hijri", "Chinese", "Solar Hijri", "Enter a valid birth date from 1800 to now.", "Before birth", "Born on", "Birth time", "Midnight assumed", "Happy birthday!", "Time left", "days", "Unavailable", "Day", "Month", "Leap", "Rat Ox Tiger Rabbit Dragon Snake Horse Goat Monkey Rooster Dog Pig", "year month day", "years months days", "Language"], "ckb": ["پاککردنەوە", "تەمەنت چەندە؟", "ڕۆژی لەدایکبوونت بزانە و تەمەنت بە چرکە ببینە.", "بەرواری لەدایکبوون (زایینی)", "کات (ئارەزوومەندانە)", "تەمەنم بژمێرە", "تەنها لەسەر ئامێرەکەت", "نموونەیەک تاقی بکەرەوە", "ڕێژەی تێپەڕیو لە ساڵی تەمەنت", "یەک بەروار، چوار ڕۆژژمێر", "لەدایکبوون", "ئەمڕۆ", "یادی لەدایکبوونی داهاتوو", "ڕۆژژمێری ئوم‌القورا لەوانەیە لە بینینی مانگ جیاواز بێت. ساڵی چینی بە ساڵی زایینی دەستپێکردنی پیشان دەدرێت.", "تەمەنت بە ژمارە", "🎂 یادی لەدایکبوونی داهاتوو", "✦ قۆناغی داهاتوو", "تەمەنت لە بەروارێکی تر", "تەمەن چۆن دەژمێردرێت؟", "ڕۆژژمێری زایینی و کاتی ئامێرەکەت بەکاردێت. لە ساڵی ئاساییدا ٢٩ی شوبات دەبێتە ٢٨ی شوبات. ڕۆژێک ٢٤ کاتژمێرە. یادی لەدایکبوون لە نیوەشەو دەست پێدەکات.", "مانگی تەواو", "هەفتەی تەواو", "ڕۆژی تەواو", "کاتژمێر", "خولەک", "چرکە", "زایینی", "کۆچی مانگی", "چینی", "کۆچی هەتاوی", "بەروارێکی دروست لە ١٨٠٠ تا ئێستا هەڵبژێرە.", "پێش لەدایکبوون", "ڕۆژی لەدایکبوون", "کاتی لەدایکبوون", "نیوەشەو دانراوە", "ساڵی یادت پیرۆز!", "ماوەی ماوە", "ڕۆژ", "بەردەست نییە", "ڕۆژ", "مانگ", "زیادە", "مشک گا پڵنگ کەروێشک ئەژدیها مار ئەسپ بزن مەیموون کەڵەشێر سەگ بەراز", "ساڵ مانگ ڕۆژ", "ساڵ مانگ ڕۆژ", "زمان"], "tr": ["Sıfırla", "Kaç yaşındasın?", "Doğduğun günü öğren ve yaşını saniye saniye izle.", "Doğum tarihi (Miladi)", "Saat (isteğe bağlı)", "Yaşımı hesapla", "Yalnızca bu cihazda", "Örnek dene", "Yaş yılının geçen kısmı", "Dört takvimde tarihin", "Doğum", "Bugün", "Doğum günü", "Ümmü’l-Kurâ yerel gözlemlerden farklı olabilir. Çin yılı, başladığı Miladi yılla gösterilir.", "Sayılarla yaşın", "🎂 Sonraki doğum günü", "✦ Sonraki dönüm noktası", "Başka bir tarihteki yaşın", "Yaş nasıl hesaplanır?", "Miladi takvim ve cihaz saati kullanılır. Normal yıllarda 29 Şubat yerine 28 Şubat alınır. Bir gün 24 saattir. Doğum günleri gece yarısı başlar.", "Tam ay", "Tam hafta", "Tam gün", "Saat", "Dakika", "Saniye", "Miladi", "Hicri", "Çin", "Hicri Şemsi", "1800 ile şimdi arasında geçerli bir tarih gir.", "Doğumdan önce", "Doğum günü", "Doğum saati", "Gece yarısı varsayıldı", "İyi ki doğdun!", "Kalan süre", "gün", "Kullanılamıyor", "Gün", "Ay", "Artık", "Fare Öküz Kaplan Tavşan Ejderha Yılan At Keçi Maymun Horoz Köpek Domuz", "yıl ay gün", "yıl ay gün", "Dil"], "fr": ["Effacer", "Quel âge avez-vous ?", "Découvrez votre jour de naissance et suivez votre âge en secondes.", "Naissance (grégorien)", "Heure (facultatif)", "Calculer mon âge", "Calcul sur cet appareil", "Essayer un exemple", "Part écoulée de votre année de vie", "Une date, quatre calendriers", "Naissance", "Aujourd’hui", "Anniversaire", "Le calendrier Umm al-Qura peut différer des observations locales. L’année chinoise porte le millésime grégorien de son début.", "Votre âge en chiffres", "🎂 Prochain anniversaire", "✦ Prochaine étape", "Votre âge à une autre date", "Comment est calculé votre âge ?", "Calendrier grégorien et heure locale. Le 29 février devient le 28 les années ordinaires. Un jour dure 24 heures. Les anniversaires commencent à minuit.", "Mois entiers", "Semaines entières", "Jours entiers", "Heures", "Minutes", "Secondes", "Grégorien", "Hégirien", "Chinois", "Persan", "Choisissez une date valide entre 1800 et maintenant.", "Avant votre naissance", "Naissance", "Heure de naissance", "Minuit par défaut", "Joyeux anniversaire !", "Temps restant", "jours", "Indisponible", "Jour", "Mois", "Intercalaire", "Rat Bœuf Tigre Lapin Dragon Serpent Cheval Chèvre Singe Coq Chien Cochon", "an mois jour", "ans mois jours", "Langue"]};
+let lang='ar',locale='ar-IQ',L=null;
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
+const serial=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/day;
+function sorani(d,system){
+ const months={
+ gregory:'کانوونی دووەم|شوبات|ئازار|نیسان|ئایار|حوزەیران|تەممووز|ئاب|ئەیلوول|تشرینی یەکەم|تشرینی دووەم|کانوونی یەکەم',
+ 'islamic-umalqura':'موحەڕەم|سەفەر|ڕەبیعی یەکەم|ڕەبیعی دووەم|جومادای یەکەم|جومادای دووەم|ڕەجەب|شەعبان|ڕەمەزان|شەوال|زولقەعدە|زولحیججە',
+ persian:'خاکەلێوە|گوڵان|جۆزەردان|پووشپەڕ|گەلاوێژ|خەرمانان|ڕەزبەر|گەڵاڕێزان|سەرماوەز|بەفرانبار|ڕێبەندان|ڕەشەمە'}
+ const f=new Intl.DateTimeFormat('en',{calendar:system,day:'numeric',month:'numeric',year:'numeric'});
+ const v=Object.fromEntries(f.formatToParts(d).map(x=>[x.type,x.value]));
+ return v.day+'ی '+months[system].split('|')[Number(v.month)-1]+'ی '+v.year;
+}
+const fmt=d=>lang==='ckb'?'یەکشەممە دووشەممە سێشەممە چوارشەممە پێنجشەممە هەینی شەممە'.split(' ')[d.getDay()]+'، '+sorani(d,'gregory'):d.toLocaleDateString(locale+'-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const num=n=>n.toLocaleString(lang==='ar'?'en-US':locale);
+function shift(d,m){
+ const y=d.getFullYear(),k=d.getMonth()+m;
+ return new Date(y,k,Math.min(d.getDate(),new Date(y,k+1,0).getDate()));
+}
+function calendar(b,t){
+ let m=(t.getFullYear()-b.getFullYear())*12+t.getMonth()-b.getMonth();
+ if(serial(shift(b,m))>serial(t))m--;
+ return [Math.floor(m/12),m%12,serial(t)-serial(shift(b,m))];
+}
+function phrase(a){
+ if(L)return a.map((n,i)=>n+' '+L[n===1?43:44].split(' ')[i]).join(' · ');
+ return a.map((n,i)=>{
+ const words=[['سنة','سنتان','سنوات'],['شهر','شهران','أشهر'],['يوم','يومان','أيام']][i];
+ return !n?'':n===1?words[0]:n===2?words[1]:n+' '+words[n%100>=3&&n%100<=10?2:0]+(i===2&&(n%100<3||n%100>10)?'ًا':'');
+ }).filter(Boolean).join(' و')||'يوم الميلاد';
+}
+</script>
+<script>
+for(let j=0;j<12;j++){
+ const petal=document.createElement('i');petal.style.transform='rotate('+j*30+'deg)';document.querySelector('.flower').append(petal);
+}
+const cells=['شهر تقويمي مكتمل','أسبوع مكتمل','يوم كامل','ساعة','دقيقة','ثانية'].map(label=>{
+ const tile=document.createElement('div'),v=document.createElement('b'),s=document.createElement('span');
+ tile.className='tile';s.textContent=label;v.dir='ltr';v.style.textAlign='right';tile.append(v,s);$('grid').append(tile);return v;
+});
+let which='today';
+const systems=[['gregory','الميلادي'],['islamic-umalqura','الهجري القمري'],['chinese','الصيني التقليدي'],['persian','الهجري الشمسي']];
+const animals='الفأر الثور النمر الأرنب التنين الأفعى الحصان الماعز القرد الديك الكلب الخنزير'.split(' ');
+function translated(date,system){
+ try{
+ const chinese=system==='chinese';
+ const f=new Intl.DateTimeFormat(chinese?'en-US':locale,{calendar:system,numberingSystem:'latn',year:'numeric',month:chinese?'numeric':'long',day:'numeric'});
+ if(f.resolvedOptions().calendar!==system)throw Error();
+ if(!chinese)return lang==='ckb'?sorani(date,system):f.format(date);
+ const parts=Object.fromEntries(f.formatToParts(date).map(p=>[p.type,p.value]));
+ const y=Number(parts.relatedYear),m=/^(\d+)(bis)?$/.exec(parts.month);
+ if(!m||!y)throw Error();
+ if(L)return L[39]+' '+parts.day+' · '+L[40]+' '+Number(m[1])+(m[2]?' ('+L[41]+')':'')+' · '+L[42].split(' ')[(y-4)%12]+' ('+y+')';
+ return 'يوم '+parts.day+' من الشهر '+Number(m[1])+(m[2]?' الكبيس':'')+' · عام '+animals[(y-4)%12]+' ('+y+')';
+ }catch{return L?L[38]:'غير متاح في هذا المتصفح'}
+}
+function showDates(){
+ if(!birth)which='today';
+ const now=new Date();
+ const date=which==='today'?now:which==='next'?shift(birth,12*(calendar(birth,now)[0]+1)):birth;
+ document.querySelectorAll('[data-which]').forEach(btn=>{btn.disabled=!birth&&btn.dataset.which!=='today';btn.setAttribute('aria-pressed',String(btn.dataset.which===which))});
+ $('dates').replaceChildren(...systems.map(([system,name],i)=>{
+ const row=document.createElement('div'),label=document.createElement('small'),value=document.createElement('span');
+ label.textContent=L?L[26+i]:name;value.textContent=translated(date,system);row.append(label,value);return row;
+ }));
+}
+document.querySelectorAll('[data-which]').forEach(btn=>btn.onclick=()=>{which=btn.dataset.which;showDates()});
+let birth=null,stamp='';
+function set(id,value){if($(id).textContent!==value)$(id).textContent=value}
+function compare(){
+ const date=$('target').value;
+ set('future',!date||!birth?'':date<iso(birth)?(L?L[31]:'هذا التاريخ يسبق ميلادك'):phrase(calendar(birth,new Date(date+'T12:00'))));
+}
+function tick(){
+ const now=new Date(),today=iso(now);
+ $('birth').max=today;
+ if(!birth)return;
+ const [y,m,d]=calendar(birth,now),prev=shift(birth,y*12),next=shift(birth,(y+1)*12);
+ if(stamp!==today){
+ stamp=today;showDates();
+ set('age',phrase([y,m,d]));
+ set('born',(L?L[32]+' • ':'يوم ميلادك • ')+fmt(birth));
+ set('birthday',fmt(next));
+ const days=serial(now)-serial(birth),goal=(Math.floor(days/1000)+1)*1000;
+ const when=new Date(birth);when.setDate(when.getDate()+goal);
+ set('mark',num(goal)+' '+(L?L[37]:'يوم'));set('when',fmt(when));
+ set('assumption',($('time').value?(L?L[33]+' ':'وقت الميلاد ')+$('time').value:(L?L[34]:'افترضنا منتصف الليل لغياب وقت الولادة'))+' · '+Intl.DateTimeFormat().resolvedOptions().timeZone);
+ }
+ const fraction=(now-prev)/(next-prev);
+ $('bar').value=fraction;set('percent',(Math.floor(fraction*1000)/10)+'%');
+ const sec=Math.max(0,Math.floor((now-birth)/1000));
+ [y*12+m,Math.floor(sec/604800),Math.floor(sec/86400),Math.floor(sec/3600),Math.floor(sec/60),sec].forEach((value,i)=>{if(cells[i].textContent!==num(value))cells[i].textContent=num(value)});
+ const left=Math.ceil((next-now)/1000);
+ set('count',(serial(prev)===serial(now)?(L?L[35]+' ':'اليوم عيد ميلادك! '):'')+(L?L[36]+' ':'المتبقي ')+Math.floor(left/86400)+' '+(L?L[37]:'يوم')+' • '+[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(pad).join(':'));
+}
+function clearResult(){which='today';birth=null;stamp='';$('results').hidden=$('more').hidden=true;showDates();set('msg','');set('future','')}
+function calculate(explicit){
+ clearResult();
+ if(!$('birth').value&&!explicit)return;
+ const date=$('birth').value,clock=$('time').value||'00:00',b=new Date(date+'T'+clock);
+ if(date.length!==10||date<'1800-01-01'||!Number.isFinite(+b)||b>new Date()||iso(b)!==date||b.getHours()!==Number(clock.slice(0,2))){
+ set('msg',L?L[30]:'اختر تاريخًا من عام 1800 حتى اليوم، ووقتًا لا يتجاوز اللحظة الحالية.');return}
+ birth=b;which='birth';$('results').hidden=$('more').hidden=false;tick();compare();if(!explicit)return;$('age').focus({preventScroll:true});requestAnimationFrame(()=>requestAnimationFrame(()=>$('summary').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})));
+};
+$('form').oninput=$('form').onchange=()=>calculate(false);
+$('form').onsubmit=e=>{e.preventDefault();calculate(true)};
+$('target').oninput=$('target').onchange=compare;
+$('example').onclick=()=>{$('birth').value='2000-02-29';$('time').value='08:30';calculate(true)};
+$('reset').onclick=()=>{$('form').reset();$('target').value='';clearResult();$('birth').focus()};
+const nodes=['#reset','h1','.hero>p','#form label:first-child','#form label:nth-child(2)','#form button','main>.line small','#example','#summary span','#calendars h2','[data-which=birth]','[data-which=today]','[data-which=next]','#calendars>small','#more h2','#celebrate','#milestone','#more label','details summary'].map(q=>document.querySelector(q).firstChild);
+nodes.push(document.querySelector('details').lastChild,...cells.map(v=>v.nextElementSibling.firstChild));
+const arabic=nodes.map(n=>n.nodeValue);
+$('language').onchange=()=>{
+ lang=$('language').value;locale=lang==='ar'?'ar-IQ':lang;L=translations[lang];
+ document.documentElement.lang=lang;document.documentElement.dir=['ar','ckb'].includes(lang)?'rtl':'ltr';
+ document.querySelector('header strong').firstChild.nodeValue=L?'✿ AgeBloom':'✿ عُمري ';
+ document.querySelector('header small').hidden=!!L;
+ nodes.forEach((node,i)=>node.nodeValue=(L||arabic)[i]);
+ $('language').setAttribute('aria-label',L?L[45]:'اللغة');
+ $('bar').setAttribute('aria-label',(L||arabic)[8]);
+ document.querySelector('.tabs').setAttribute('aria-label',(L||arabic)[9]);
+ if($('msg').textContent)calculate(true);
+ stamp='';tick();showDates();compare();
+};
+tick();showDates();$('warning').hidden=true;setInterval(tick,1000);
+</script></html>
