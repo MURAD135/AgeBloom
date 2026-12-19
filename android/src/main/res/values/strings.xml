@@ -1,0 +1,13 @@
+<resources>
+    <string name="brand_name" translatable="false">AgeBloom</string>
+    <string name="app_name">AgeBloom</string>
+    <string name="author">Created &amp; Developed by Murad Adnan Khayoon</string>
+    <style name="Bloom" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#103E37</item>
+        <item name="android:statusBarColor">#103E37</item>
+        <item name="android:navigationBarColor">#103E37</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">#19735D</item>
+    </style>
+    <string name="basic_result">%1$s\nYears %2$d · Months %3$d · Days %4$d</string>
+</resources>

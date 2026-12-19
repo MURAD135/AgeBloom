@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">Sidan slutade fungera</string>
+    <string name="render_help">Vissa ändringar kanske inte har sparats. Öppna AgeBloom igen och kontrollera det senaste steget innan du upprepar det. Radera inte appens data.</string>
+    <string name="render_retry">Öppna AgeBloom igen</string>
+    <string name="render_close">Stäng</string>
+    <string name="render_byline">Utvecklad av Murad Adnan Khayoon</string>
+</resources>

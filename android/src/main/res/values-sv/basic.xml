@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AgeBloom</string>
+    <string name="author">Created &amp; Developed by Murad Adnan Khayoon</string>
+    <string name="basic_result">%1$s\nÅr %2$d · Månader %3$d · Dagar %4$d</string>
+    <string name="basic_heading">Ålder enligt den gregorianska kalendern</string>
+    <string name="basic_pick">Välj ditt födelsedatum</string>
+    <string name="basic_help">Grundläget sparar inga data. Uppdatera Android System WebView eller Chrome i den officiella butiken och öppna AgeBloom igen för att få alla funktioner. Radera inte appens data.</string>
+    <string name="basic_privacy">Integritet · Åldern beräknas på den här enheten. Grundläget sparar eller skickar inte ditt födelsedatum. Support</string>
+</resources>

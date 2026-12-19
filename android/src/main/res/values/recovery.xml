@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">The page stopped working</string>
+    <string name="render_help">Some changes may not have been saved. Reopen AgeBloom and check the last action before repeating it. Keep your app data.</string>
+    <string name="render_retry">Reopen AgeBloom</string>
+    <string name="render_close">Close</string>
+    <string name="render_byline">Developed by Murad Adnan Khayoon</string>
+</resources>

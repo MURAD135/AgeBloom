@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AgeBloom</string>
+    <string name="author">Created &amp; Developed by Murad Adnan Khayoon</string>
+    <string name="basic_result">%1$s\nΈτη %2$d · Μήνες %3$d · Ημέρες %4$d</string>
+    <string name="basic_heading">Ηλικία με το Γρηγοριανό ημερολόγιο</string>
+    <string name="basic_pick">Επίλεξε ημερομηνία γέννησης</string>
+    <string name="basic_help">Η βασική λειτουργία δεν αποθηκεύει δεδομένα. Για όλες τις δυνατότητες, ενημέρωσε το Android System WebView ή το Chrome από το επίσημο κατάστημα και άνοιξε ξανά το AgeBloom. Μη διαγράψεις τα δεδομένα της εφαρμογής.</string>
+    <string name="basic_privacy">Απόρρητο · Η ηλικία υπολογίζεται στη συσκευή. Η βασική λειτουργία δεν αποθηκεύει ούτε στέλνει την ημερομηνία γέννησης. Υποστήριξη</string>
+</resources>

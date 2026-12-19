@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">پەڕەکە لە کار کەوت</string>
+    <string name="render_help">لەوانەیە هەندێک گۆڕانکاری پاشەکەوت نەکرابێت. ئەپەکە دووبارە بکەرەوە و پێش دووبارەکردنەوەی دوا هەنگاو بیپشکنە. داتاکانی ئەپەکە مەسڕەوە.</string>
+    <string name="render_retry">دووبارە کردنەوەی AgeBloom</string>
+    <string name="render_close">داخستن</string>
+    <string name="render_byline">گەشەپێدەر Murad Adnan Khayoon</string>
+</resources>

@@ -1,6 +1,10 @@
 # AgeBloom · عُمري
 
-A browser-based age calculator by **Murad Adnan Khayoon · مراد عدنان خيون**.
+**إنشاء وتطوير مراد عدنان خيون** · **Created & Developed by Murad Adnan Khayoon**
+
+هذا فرع تطوير للإصدار التجريبي **0.9.3-beta09**، البناء 29. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
+
+This development branch contains the web app, Android source and offline packaging tools. Build 29 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
 
 ## التشغيل بالعربية
 
@@ -8,17 +12,40 @@ A browser-based age calculator by **Murad Adnan Khayoon · مراد عدنان �
 
 أدخل تاريخ الميلاد الميلادي والوقت إن كان معلومًا، أو اختر «جرّب مثالًا». تظهر النتيجة تلقائيًا وينقلك زر الحساب إليها. يمكنك تبديل اللغة من أعلى الصفحة ومقارنة تاريخ الميلاد واليوم وعيد الميلاد القادم بأربعة تقويمات.
 
-يُفترض منتصف الليل عند ترك الوقت فارغًا. يعتمد الحساب على توقيت الجهاز، وقد يختلف تقويم أم القرى عن الرؤية المحلية. يعمل الملف محليًا ولا يرسل تاريخ الميلاد أو يخزّنه.
+عند ترك الوقت فارغًا تُقدّر المدة انطلاقًا من منتصف الليل المحلي. قد تنقل قواعد الساعة هذا الوقت إلى أول وقت متاح، ويوضح التطبيق الوقت المستخدم والتوقيت المتكرر. يختلف اليوم التقويمي أحيانًا عن 24 ساعة منقضية. تعتمد التحويلات غير الميلادية على بيانات التقويم المتاحة وقد تختلف عن الجداول التاريخية والرؤية المحلية. راجع التاريخ الميلادي قبل اعتماده.
+
+الحساب السريع محلي ومؤقت. يحفظ قسم «أشخاص» ما تختار حفظه. لا يضيف التطبيق طبقة تشفير خاصة إلى قاعدة البيانات المحلية. يُشفّر ملف النقل بعبارة مرور ولا ينقل التذكيرات أو إعدادات الأدوات. احتفظ بنسخة مشفّرة متحققة وعبارتها في مكانين منفصلين قبل تغيير الجهاز أو مسح بياناته. راجع الصورة قبل مشاركتها.
 
 ## Run locally
 
 Download and extract the ZIP, then open [index.html](index.html) in a modern browser with JavaScript enabled. No build, account or runtime dependencies are required. File previews may disable scripts.
 
-- Arabic, Sorani Kurdish, English, Turkish and French.
+- 17 languages including Arabic, Sorani Kurdish, English, Turkish and French.
 - Calendar age, live elapsed seconds, birthday countdown, thousand-day milestones and age on a chosen date.
 - Gregorian, Umm al-Qura, Chinese and Solar Hijri date displays using browser calendar data. Availability and historical conversions depend on the browser.
 
-Age and birthdays use local Gregorian dates. Short months clamp to their last day. February 29 birthdays fall on February 28 in ordinary years. The time defaults to local midnight. Elapsed days are complete 24-hour periods, so they can differ from calendar days across daylight saving changes. The standalone app does not persist or transmit birth dates.
+Age and birthdays use local Gregorian dates. Short months clamp to their last day. February 29 birthdays fall on February 28 in ordinary years. If no birth time is entered, elapsed time is estimated from local midnight, adjusted for any skipped time. The earlier occurrence is used for a repeated hour. Elapsed days are complete 24-hour periods, so they can differ from civil days across daylight saving changes. Treat other calendar dates as guidance and check historical documents before saving.
+
+Quick calculations are local and temporary. People stores names and dates locally when you choose to save them. Only the exported backup file is passphrase-encrypted. It excludes reminders and widget choices. Check shared images for personal details.
+
+## Build from the source
+
+The root `index.html` can be opened directly. After editing `web/`, regenerate it from the project root with Python 3.11 or later. The assembler validates all 17 catalogs and produces the inline script digest. The local distribution command creates a **new** directory and refuses to overwrite an earlier package.
+
+```sh
+python assemble.py
+python distribution/build_web.py dist/build-29
+```
+
+Use either the `Pages` contents or the `offline/PWA` contents at a dedicated secure origin. These commands only prepare files locally. The offline version needs one successful visit online. A file opened directly cannot exercise the service worker. An origin shares storage across paths. Review the generated privacy drafts before any deployment. [Web template](distribution/templates/PolicyWeb.html) · [Android template](distribution/templates/PolicyAndroid.html).
+
+For Android, use JDK 17, Gradle 8.11.1, Android SDK 36 with Build Tools 35.0.0, and Android Gradle Plugin 8.9.2. Run from the project root with the Android SDK configured.
+
+```sh
+gradle -p android assemblePreview bundleRelease lintPreview lintRelease
+```
+
+The preview uses the Android development signing configuration and a separate application ID. The release bundle has no production signing configuration. No keys, passwords, test profiles, local SDK paths or compiled packages belong in this repository. A different certificate cannot upgrade a prior installation. Keep the previous device data and use a separate test profile if needed.
 
 ## Browser tests
 
@@ -27,7 +54,13 @@ With Python and a virtual environment, run the following from the project direct
 ```sh
 python -m pip install playwright
 python -m playwright install chromium
-python test_agebloom.py
+python checks/run_browser.py
 ```
 
-The checks cover language switching, layout, scrolling, date arithmetic, calendar conversions, invalid input, live updates, reset and unexpected network requests.
+The test runner uses an isolated browser profile and enables Chromium sandboxing. To use a locally installed Chrome or Edge set `CHROMIUM_PATH` to the executable. The checks include language switching, layout, scrolling, date arithmetic, calendar conversions, invalid input, live updates, encrypted transfer, storage conflicts, privacy, recovery resources and unexpected network requests. Use synthetic records only.
+
+Additional JVM checks in `checks/` use the compiled preview classes and the SDK's `android.jar`. [Validation notes](checks/README.md) describe the separate test paths and their limits.
+
+## الدعم · Support
+
+murad.support@gmail.com · لا ترسل تواريخ ميلاد أو نسخًا احتياطية أو عبارات مرور. Please omit personal records, backups and passphrases from reports.

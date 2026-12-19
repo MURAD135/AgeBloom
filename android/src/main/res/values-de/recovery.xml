@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">Die Seite reagiert nicht mehr</string>
+    <string name="render_help">Einige Änderungen wurden möglicherweise nicht gespeichert. Öffne AgeBloom erneut und prüfe den letzten Schritt, bevor du ihn wiederholst. Lösche keine App-Daten.</string>
+    <string name="render_retry">AgeBloom erneut öffnen</string>
+    <string name="render_close">Schließen</string>
+    <string name="render_byline">Entwickelt von Murad Adnan Khayoon</string>
+</resources>

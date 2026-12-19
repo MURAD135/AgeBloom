@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">La page a cessé de fonctionner</string>
+    <string name="render_help">Certaines modifications n’ont peut-être pas été enregistrées. Rouvrez AgeBloom et vérifiez la dernière opération avant de la répéter. Ne supprimez pas les données de l’application.</string>
+    <string name="render_retry">Rouvrir AgeBloom</string>
+    <string name="render_close">Fermer</string>
+    <string name="render_byline">Développé par Murad Adnan Khayoon</string>
+</resources>

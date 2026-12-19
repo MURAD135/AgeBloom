@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AgeBloom</string>
+    <string name="author">Created &amp; Developed by Murad Adnan Khayoon</string>
+    <string name="basic_result">%1$s\nYıl %2$d · Ay %3$d · Gün %4$d</string>
+    <string name="basic_heading">Miladi takvime göre yaş</string>
+    <string name="basic_pick">Doğum tarihinizi seçin</string>
+    <string name="basic_help">Temel mod veri kaydetmez. Tüm özellikler için Android System WebView veya Chrome’u resmî mağazadan güncelleyin ve AgeBloom’u yeniden açın. Uygulama verilerini silmeyin.</string>
+    <string name="basic_privacy">Gizlilik · Yaş bu cihazda hesaplanır. Temel mod doğum tarihinizi kaydetmez veya göndermez. Destek</string>
+</resources>

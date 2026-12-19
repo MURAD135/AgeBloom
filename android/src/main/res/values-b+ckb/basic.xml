@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AgeBloom</string>
+    <string name="author">Created &amp; Developed by Murad Adnan Khayoon</string>
+    <string name="basic_result">%1$s\nساڵ %2$d · مانگ %3$d · ڕۆژ %4$d</string>
+    <string name="basic_heading">تەمەن بە ڕۆژژمێری زایینی</string>
+    <string name="basic_pick">بەرواری لەدایکبوونت هەڵبژێرە</string>
+    <string name="basic_help">دۆخی سەرەتایی هیچ شتێک پاشەکەوت ناکات. بۆ بەکارهێنانی تایبەتمەندییەکانی تر، Android System WebView یان Chrome لە فرۆشگای فەرمی نوێ بکەرەوە و AgeBloom دووبارە بکەرەوە. داتاکانی ئەپەکە مەسڕەوە.</string>
+    <string name="basic_privacy">تایبەتمەندی · تەمەن لەسەر ئەم ئامێرە هەژمار دەکرێت. دۆخی سەرەتایی بەرواری لەدایکبوونت پاشەکەوت ناکات و ناینێرێت. پشتگیری</string>
+</resources>

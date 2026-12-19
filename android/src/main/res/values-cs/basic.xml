@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AgeBloom</string>
+    <string name="author">Created &amp; Developed by Murad Adnan Khayoon</string>
+    <string name="basic_result">%1$s\nRoky %2$d · Měsíce %3$d · Dny %4$d</string>
+    <string name="basic_heading">Věk podle gregoriánského kalendáře</string>
+    <string name="basic_pick">Vyberte datum narození</string>
+    <string name="basic_help">Základní režim neukládá žádná data. Pro přístup ke všem funkcím aktualizujte Android System WebView nebo Chrome v oficiálním obchodě a znovu otevřete AgeBloom. Nemažte data aplikace.</string>
+    <string name="basic_privacy">Soukromí · Věk se počítá na tomto zařízení. Základní režim datum narození neukládá ani neodesílá. Podpora</string>
+</resources>

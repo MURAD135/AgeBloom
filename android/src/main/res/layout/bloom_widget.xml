@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/surface" android:orientation="vertical" android:layout_height="match_parent" android:layout_width="match_parent" android:gravity="center" android:padding="10dp" android:background="@drawable/widget_background">
+<TextView android:id="@+id/who" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:textColor="#EDFFEE" android:textSize="14sp"/>
+<TextView android:id="@+id/amount" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="2" android:textColor="#D4F69F" android:textStyle="bold" android:textSize="20sp"/>
+</LinearLayout>

@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AgeBloom</string>
+    <string name="author">Created &amp; Developed by Murad Adnan Khayoon</string>
+    <string name="basic_result">%1$s\nAnos %2$d · Meses %3$d · Dias %4$d</string>
+    <string name="basic_heading">Idade segundo o calendário gregoriano</string>
+    <string name="basic_pick">Escolha a data de nascimento</string>
+    <string name="basic_help">O modo básico não guarda dados. Para aceder a todas as funcionalidades, atualize o Android System WebView ou o Chrome na loja oficial e volte a abrir o AgeBloom. Não apague os dados da aplicação.</string>
+    <string name="basic_privacy">Privacidade · A idade é calculada neste dispositivo. O modo básico não guarda nem envia a data de nascimento. Apoio</string>
+</resources>

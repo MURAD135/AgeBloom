@@ -1,0 +1,295 @@
+let nativePort=null;
+let widgetSlots=null,choiceVersion='',editorVersion='';
+let pendingCommit=null;
+let legacyCache=false;
+let lastPosition='',lastPresentation='';
+let currentDocument=null;
+function invalidateDocument(dialog){
+ const request=currentDocument;
+ if(!request||request.dialog!==dialog)return;
+ currentDocument=null;
+ nativePort?.postMessage(JSON.stringify({type:'cancelDocument',request:request.id}))
+}
+function requestDocument(kind,payload,rev){
+ const dialog=kind==='image'?'cardBox':'vault';
+ const status=dialog==='cardBox'?'cardStatus':'vaultStatus';
+ if(!nativePort||!bookReady||!$(dialog).open){set(status,copy.failed);return}
+ invalidateDocument(dialog);
+ const request={id:uid(),kind,dialog,status,rev};
+ currentDocument=request;
+ set(status,'');
+ try{nativePort.postMessage(JSON.stringify({type:kind,request:request.id,payload,rev}))}
+ catch{documentResult({type:'error',kind,request:request.id})}
+}
+function documentResult(msg){
+ const current=currentDocument;
+ if(!current||msg.request!==current.id||msg.kind!==current.kind)return;
+ const {kind,dialog,status,rev}=current;
+ if(msg.type==='data'&&kind!=='open'||msg.type==='saved'&&kind==='open')return;
+ currentDocument=null;
+ if(!$(dialog).open)return;
+ if(msg.type==='error'||rev!==undefined&&(!bookReady||snapshot?.rev!==rev)){
+  if(dialog==='vault')$('pass').value='';
+  set(status,copy.failed)
+ }else if(msg.type==='cancelled'){
+  if(dialog==='vault')$('pass').value='';
+  set(status,'')
+ }else if(msg.type==='saved'&&msg.payload===true)set(status,'✓ '+copy.export);
+ else if(msg.type==='data'){
+  try{previewBook(Uint8Array.from(atob(msg.payload),s=>s.charCodeAt(0)))}
+  catch{$('pass').value='';set(status,copy.failed)}
+ }
+}
+// SQLite commits first. An interruption can leave the older revision in
+// WebView storage. Prove row identity including optional reminders before
+// treating the discrepancy as metadata only. Never write during startup.
+function legacyShape(book){
+ return Object.keys(book).length===3&&/^([a-f0-9]{32})?$/.test(book.rev)&&
+  book.people.every(p=>Object.keys(p).length===(p.alert?4:3)&&
+   (!p.alert||Object.keys(p.alert).length===2))
+}
+function verifyLegacy(raw,legacy,reference){
+ const sameRev=legacy.rev===reference.rev;
+ if(!legacyShape(legacy)||!legacyShape(reference)||JSON.stringify(legacy)!==raw)return false;
+ if(!sameRev&&(legacy.people.length!==reference.people.length||reference.rev.length!==32))return false;
+ const known=sameRev?new Map(reference.people.map(p=>[p.id,p])):null;
+ return legacy.people.every((old,i)=>{
+  const p=sameRev?known.get(old.id):reference.people[i];
+  return p?.id===old.id&&p.name===old.name&&p.date===old.date&&
+   p.alert?.time===old.alert?.time&&p.alert?.ahead===old.alert?.ahead
+ })
+}
+function updateLegacy(book,prior=null,replace=false){
+ if(!legacyCache)return;
+ try{
+  const raw=localStorage.getItem(storeKey);
+  if(raw===null){legacyCache=compatibilityWarning=false;return}
+  const legacy=validateBook(JSON.parse(raw),true);
+  const reference=prior||book;
+  if(!verifyLegacy(raw,legacy,reference)||prior&&!legacyShape(book))throw Error('unverified legacy records');
+  if(prior){
+   // Only revise entries this cache already held. Never mirror a newly
+   // created or imported person to WebView after a verified migration.
+   const oldIds=new Set(legacy.people.map(p=>p.id));
+   const people=replace?[]:book.people.filter(p=>oldIds.has(p.id));
+   const encoded=JSON.stringify({version:1,rev:book.rev,people});
+   if(localStorage.getItem(storeKey)!==raw)throw Error('changed');
+   localStorage.setItem(storeKey,encoded);
+   if(localStorage.getItem(storeKey)!==encoded)throw Error('legacy verification');
+  }
+  compatibilityWarning=false
+ }catch{compatibilityWarning=true}
+}
+function confirmBook(expected,next,replace=false){
+ if(!nativePort||pendingCommit)return Promise.reject(Error('not ready'));
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{pendingCommit=null;failedRead();reject(Error('no confirmation'))},15000);
+  pendingCommit=rev=>{
+   clearTimeout(timer);pendingCommit=null;
+   if(rev===next.rev)resolve();else reject(Error('commit failed'));
+  };
+  pendingCommit.request=next.rev;
+  try{postNative('writeBook',{expected,next,replace})}catch{pendingCommit(null)}
+ })
+}
+function failedRead(){
+ bookReady=false;
+ lastPosition=lastPresentation='';
+ snapshot=sortedBook=lastList=removing=widgetSlots=null;
+ retireBookViews(true);
+ clearTimeout(positionTimer);
+ nativePort?.postMessage(JSON.stringify({type:'forgetPosition'}));
+ for(const dialog of ['vault','widgetBox','confirmDelete'])if($(dialog).open)$(dialog).close();
+ clearReview();$('pass').value='';set('deleting','');
+ $('personChoice').replaceChildren();$('searchPeople').value='';pageIndex=0;
+ resetEditor();renderPeople();
+ if(!$('people').hidden)mode(false);
+ message(copy.failed);$('readAgain').hidden=false;
+ $('peopleTab').disabled=$('backupOpen').disabled=$('savePerson').disabled=true;
+ $('readAgain').scrollIntoView({block:'nearest'})
+}
+$('readAgain').onclick=()=>{
+ if(!androidBook||bookReady||!nativePort)return;
+ $('readAgain').hidden=true;message();postNative('readBook',{})
+};
+function readyBook(payload){
+ try{
+  const restored=validateBook(payload.book,true);
+  try{legacyCache=localStorage.getItem(storeKey)!==null;compatibilityWarning=false}
+  catch{legacyCache=false;compatibilityWarning=true}
+  const changed=snapshot?.rev!==restored.rev;
+  snapshot=restored;
+  if(changed)retireBookViews();
+  if(editing&&(changed||editingRevision!==restored.rev))resetEditor();
+  if(!$('people').hidden)renderPeople();
+  for(const [k,v] of Object.entries(payload.options))durableSettings.set(k,v);
+  // Only existing installations have a legacy cache. It is never authoritative after migration.
+  updateLegacy(snapshot);message();
+  bookReady=true;$('readAgain').hidden=true;$('backupOpen').disabled=false;
+  for(const id of ['peopleTab','theme','language','paletteOpen'])$(id).disabled=false;
+  $('language').value=prefs('language','ar');if(!$('language').value)$('language').value='ar';
+  if(chooseLanguage($('language').value)!==lang)refreshLanguage();
+  applyTheme();postNative('status',{language:$('language').value,theme:prefs('theme','system')},restored.rev);
+ }catch{failedRead()}
+}
+function visibleData(person,age,showName){
+ return person?{id:person.id,date:person.date,name:showName?person.name:'',age:!!age,showName:!!showName}:null
+}
+function postNative(type,payload=null,rev){
+ if(!bookReady&&type!=='readBook')return;
+ nativePort?.postMessage(JSON.stringify({type,payload,rev}))
+}
+function retainPosition(){
+ if(!nativePort||!bookReady)return;
+ const section=!$('people').hidden?'people':!$('duration').hidden?'duration':comparing?'pair':'single';
+ const stale=editing&&editingRevision!==snapshot?.rev;
+ const payload={section,page:pageIndex,editing:stale?null:editing,query:$('searchPeople').value,alias:stale?'':$('alias').value,rev:snapshot?.rev,y:Math.round(scrollY)};
+ const signature=JSON.stringify(payload);
+ if(lastPosition!==signature){postNative('position',payload);lastPosition=signature}
+}
+function restorePosition(p){
+ if(snapshot&&p.rev===snapshot.rev){
+  $('searchPeople').value=p.query;pageIndex=p.page;
+  const person=snapshot.people.find(item=>item.id===p.editing);
+  if(person){
+   editingRevision=snapshot.rev;editing=person.id;$('personDate').value=person.date;
+   document.dispatchEvent(new CustomEvent('editorchange',{detail:person}))
+  }
+  $('alias').value=p.editing&&!person?'':p.alias;
+ }
+ if(['duration','people'].includes(p.section))panel(p.section);else mode(p.section==='pair');
+ if(p.section==='people')requestAnimationFrame(()=>scrollTo(0,p.y))
+}
+for(const event of ['panelchange','editorchange','bookchange'])document.addEventListener(event,retainPosition);
+for(const id of ['alias','searchPeople'])$(id).addEventListener('input',retainPosition);
+for(const id of ['pageNext','pagePrev'])$(id).addEventListener('click',retainPosition);
+let positionTimer;
+window.addEventListener('scroll',()=>{clearTimeout(positionTimer);positionTimer=setTimeout(retainPosition,120)},{passive:true});
+function syncNative(change=null){
+ if(!nativePort||!snapshot||!bookReady)return;
+ const widgetId=prefs('widget',''),selected=snapshot.people.find(p=>p.id===widgetId);
+ if(widgetId&&!selected){remember('widget','');remember('publicName','0')}
+ if(!widgetSlots)return;
+ // Android reconstructs notifications from SQLite. No reminder list crosses this channel.
+ const alerts=[];
+ const widgets={};
+ for(const [id,slot] of Object.entries(widgetSlots)){
+  const legacy=slot===null;
+  const person=legacy?selected:snapshot.people.find(p=>p.id===slot.id);
+  widgets[id]=visibleData(person,legacy?prefs('widgetType','count')==='age':slot.age,legacy?prefs('publicName','0')==='1':slot.showName)||{};
+ }
+ widgetSlots=widgets;
+ const labels={reminder:copy.reminder,next:copy.next,age:copy.mine,days:copy.units,people:copy.people};
+ const payload={choiceVersion:editorVersion,change:typeof change==='string'?change:null,rev:snapshot.rev,alerts,widgets,labels,dark:document.documentElement.classList.contains('dark'),lang:locale};
+ const signature=JSON.stringify(payload);
+ if(payload.change===null&&signature===lastPresentation)return;
+ postNative('sync',payload);
+ lastPresentation=payload.change===null?signature:'';
+}
+window.addEventListener('message',event=>{
+ if(window.top!==window||location.origin!=='https://appassets.androidplatform.net'||event.data!=='AgeBloom/1'||event.ports.length!==1||nativePort)return;
+ nativePort=event.ports[0];
+ nativePort.onmessage=({data})=>{
+  const msg=JSON.parse(data);
+  if(['data','saved','cancelled','error'].includes(msg.type)&&msg.request){
+   documentResult(msg);return
+  }
+  if(msg.type==='legacyNeeded'&&!bookReady){
+   try{
+    const raw=localStorage.getItem(storeKey);
+    const legacy=raw===null?{version:1,rev:'',people:[]}:validateBook(JSON.parse(raw),true);
+    postNative('readBook',{legacy})
+   }catch{failedRead()}
+  }
+  if(msg.type==='book')readyBook(msg.payload);
+  if(msg.type==='bookChanged'&&bookReady&&msg.payload!==snapshot?.rev){
+   failedRead();$('readAgain').click();return
+  }
+  if(msg.type==='committed'&&pendingCommit?.request===msg.payload)pendingCommit?.(msg.payload);
+  if(msg.type==='storageFailure'){
+   if(msg.payload==='readBook'){failedRead();return}
+   if(msg.payload==='writeBook'){
+    if(!pendingCommit||pendingCommit.request!==msg.request)return;
+    pendingCommit(null);failedRead();return
+   }
+   message(copy.failed)
+  }
+  if(msg.type==='restorePosition')restorePosition(msg.payload);
+  if(msg.type==='error'||msg.type==='backgroundStatus'&&!msg.payload)lastPresentation='';
+  if(msg.type==='backgroundStatus'&&backgroundWarning!==!msg.payload){
+   backgroundWarning=!msg.payload;message()
+  }
+  if(msg.type==='choiceVersion')choiceVersion=msg.payload;
+  if(msg.type==='slots'){widgetSlots=msg.payload;syncNative();if($('widgetBox').open)refreshSlots()}
+  if(msg.type==='permissionPending'){
+   $('alertAhead').disabled=true;$('allowAlerts').hidden=true;updateClock()
+  }
+  if(msg.type==='permission'){
+   if($('allowAlerts').hidden!==msg.payload)$('allowAlerts').hidden=msg.payload;
+   if($('alertAhead').disabled!==!msg.payload)$('alertAhead').disabled=!msg.payload;
+   updateClock()
+  }
+  if(msg.type==='error'||msg.type==='interrupted')message(copy.failed);
+  if(msg.type==='shareError'&&$('cardBox').open)set('cardStatus',copy.failed)
+ };
+ $('options').hidden=$('widgetOpen').hidden=$('share').hidden=false;
+ postNative('readBook',{});
+});
+$('allowAlerts').onclick=()=>postNative('request');
+function alertLabels(){
+ for(const i of [2,3]){const o=$('alertAhead').options[i];o.textContent=copy.ahead+' · '+quantity(Number(o.value),'day')}
+}
+document.addEventListener('translated',()=>{alertLabels();syncNative()});
+for(const e of ['bookchange','appearance'])document.addEventListener(e,syncNative);
+// Native onResume is the authority for notification permission and widget changes.
+// Android refreshes consent and slots on resume. Repeating this on every
+// focused element needlessly re-posts the complete reminder set.
+
+document.addEventListener('editorchange',e=>{
+ $('alertAhead').value=String(e.detail?.alert?.ahead??-1);$('alertTime').value=e.detail?.alert?.time||'09:00';
+ updateClock()
+});
+function updateClock(){
+ const active=$('alertAhead').value!=='-1'&&!$('alertAhead').disabled;
+ if($('alertTime').disabled!==!active)$('alertTime').disabled=!active;
+ if($('alertTime').required!==active)$('alertTime').required=active;
+}
+$('alertAhead').onchange=updateClock;
+document.addEventListener('editorread',e=>{
+ if(!nativePort||$('alertAhead').disabled){
+  const original=snapshot?.people.find(p=>p.id===e.detail.id);
+  if(original?.alert)e.detail.alert={...original.alert};
+  return;
+ }
+ const ahead=Number($('alertAhead').value),time=$('alertTime').value;
+ if(ahead>=0&&time&&!$('alertAhead').disabled)e.detail.alert={ahead,time}
+});
+function refreshSlots(){
+ const selected=$('widgetSlot').value;
+ $('widgetSlot').replaceChildren(new Option('+ '+copy.newWidget,''),...Object.keys(widgetSlots).map(id=>new Option(copy.widget+' #'+id,id)));
+ if(Object.hasOwn(widgetSlots,selected))$('widgetSlot').value=selected;
+ else if(selected)$('widgetSlot').onchange();
+}
+$('widgetOpen').onclick=()=>{
+ if(!snapshot||!widgetSlots){message(copy.failed);return}
+ editorVersion=choiceVersion;postNative('status');$('widgetSlot').value='';refreshSlots();
+ $('personChoice').replaceChildren(new Option(copy.off,''),...snapshot.people.map(p=>new Option(p.name+' · '+p.date+' #'+p.id.slice(-6),p.id)));
+ $('widgetSlot').onchange();$('widgetBox').showModal()
+};
+$('widgetSlot').onchange=()=>{
+ const slot=widgetSlots[$('widgetSlot').value];
+ $('personChoice').value=slot?.id||'';$('widgetType').value=slot?.age?'age':'count';
+ $('publicName').checked=!!slot?.showName;
+};
+$('personChoice').onchange=()=>{$('publicName').checked=false};
+afterClose('widgetBox',()=>{
+ $('personChoice').replaceChildren();
+ $('publicName').checked=false
+});
+$('pin').onclick=()=>{
+ const id=$('widgetSlot').value;
+ const data=visibleData(snapshot.people.find(p=>p.id===$('personChoice').value),$('widgetType').value==='age',$('publicName').checked);
+ if(id&&Object.hasOwn(widgetSlots,id)){widgetSlots[id]=data||{};syncNative(id)}
+ else if(!id&&data)postNative('pin',{...data,rev:snapshot.rev});
+ $('widgetBox').close()
+};

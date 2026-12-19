@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+# Preserve the original byte-level regression fixtures across Windows checkouts.
+test_agebloom.py text eol=crlf
+test_expansion.py -text
+android/src/main/java/io/github/murad135/agebloom/BloomActivity.java text eol=crlf
+android/src/main/java/io/github/murad135/agebloom/BloomSchedule.java text eol=crlf

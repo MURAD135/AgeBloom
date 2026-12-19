@@ -1,0 +1,6 @@
+<resources>
+    <string name="basic_heading">حساب العمر بالتقويم الميلادي</string>
+    <string name="basic_pick">اختر تاريخ الميلاد</string>
+    <string name="basic_help">يعمل الوضع الأساسي دون حفظ. لاستخدام بقية الميزات، حدّث Android System WebView أو Chrome من المتجر الرسمي، ثم أعد فتح عُمري. لا تمسح بيانات التطبيق.</string>
+    <string name="basic_privacy">الخصوصية · يُحسب العمر على الجهاز. لا يحفظ الوضع الأساسي تاريخ ميلادك ولا يرسله. دعم التطبيق</string>
+</resources>

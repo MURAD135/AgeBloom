@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">Sayfa çalışmayı durdurdu</string>
+    <string name="render_help">Bazı değişiklikler kaydedilmemiş olabilir. AgeBloom’u yeniden açın ve son işlemi tekrarlamadan önce kontrol edin. Uygulama verilerini silmeyin.</string>
+    <string name="render_retry">AgeBloom’u yeniden aç</string>
+    <string name="render_close">Kapat</string>
+    <string name="render_byline">Geliştiren Murad Adnan Khayoon</string>
+</resources>

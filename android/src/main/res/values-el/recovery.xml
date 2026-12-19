@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">Η σελίδα σταμάτησε να λειτουργεί</string>
+    <string name="render_help">Ορισμένες αλλαγές ενδέχεται να μην αποθηκεύτηκαν. Άνοιξε ξανά το AgeBloom και έλεγξε την τελευταία ενέργεια πριν την επαναλάβεις. Μη διαγράψεις τα δεδομένα της εφαρμογής.</string>
+    <string name="render_retry">Άνοιγμα του AgeBloom ξανά</string>
+    <string name="render_close">Κλείσιμο</string>
+    <string name="render_byline">Ανάπτυξη από Murad Adnan Khayoon</string>
+</resources>

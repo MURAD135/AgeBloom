@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">De pagina werkt niet meer</string>
+    <string name="render_help">Mogelijk zijn sommige wijzigingen niet opgeslagen. Open AgeBloom opnieuw en controleer de laatste stap voordat je die herhaalt. Wis de appgegevens niet.</string>
+    <string name="render_retry">AgeBloom opnieuw openen</string>
+    <string name="render_close">Sluiten</string>
+    <string name="render_byline">Ontwikkeld door Murad Adnan Khayoon</string>
+</resources>

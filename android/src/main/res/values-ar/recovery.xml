@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">توقف عرض الصفحة</string>
+    <string name="render_help">قد تكون بعض التغييرات غير محفوظة. أعد فتح التطبيق وراجع آخر عملية قبل تكرارها. لا تمسح بيانات التطبيق.</string>
+    <string name="render_retry">إعادة فتح عُمري</string>
+    <string name="render_close">إغلاق</string>
+    <string name="render_byline">تطوير: مراد عدنان خيون</string>
+</resources>

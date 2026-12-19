@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AgeBloom</string>
+    <string name="author">Created &amp; Developed by Murad Adnan Khayoon</string>
+    <string name="basic_result">%1$s\nРоки %2$d · Місяці %3$d · Дні %4$d</string>
+    <string name="basic_heading">Вік за григоріанським календарем</string>
+    <string name="basic_pick">Виберіть дату народження</string>
+    <string name="basic_help">Базовий режим не зберігає даних. Щоб користуватися всіма функціями, оновіть Android System WebView або Chrome в офіційному магазині й знову відкрийте AgeBloom. Не видаляйте дані застосунку.</string>
+    <string name="basic_privacy">Конфіденційність · Вік обчислюється на пристрої. Базовий режим не зберігає та не надсилає дату народження. Підтримка</string>
+</resources>

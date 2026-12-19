@@ -1,0 +1,29 @@
+:root{color-scheme:light dark;--bg:#f6f5ef;--ink:#143c35;--surface:#fffefa;--active:#145743;--panel:#113f36;--sub:#41665c;--line:#ccdcd3;--tint:#e2efd9;--focus:#f6af65}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:1.075rem/1.85 system-ui,Tahoma,sans-serif;margin:0;overflow-wrap:anywhere}
+main{max-width:49rem;margin:auto;padding:clamp(.625rem,3vw,2rem)}
+header{background:var(--panel);color:#f8fff1;padding:clamp(1.15rem,5vw,2.15rem);border-radius:1.4rem;scroll-margin-block:1rem}
+header:not(:first-child){margin-block-start:2.5rem}
+nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+header p{margin:.2em 0}
+h1,h2{line-height:1.45;text-wrap:balance;margin:.65em 0 .3em}
+h1{font-size:clamp(1.7rem,5vw,2.45rem)}h2{font-size:clamp(1.2rem,3vw,1.45rem);margin-top:0}
+section,aside{margin-block:1rem;background:var(--surface);padding:clamp(1rem,4vw,1.75rem);border-radius:1.15rem}
+aside{background:var(--tint);font-size:1rem}
+.stamp{color:#d2ecbc;font-size:.95rem}
+p:last-child{margin-bottom:0}
+.credit{color:var(--sub);border-block-start:1px solid var(--line);padding-top:.8rem;font-size:.95rem}
+@media(max-width:420px){
+ main{padding-inline:10px}
+ header,section,aside{padding-inline:15px}
+ h1{font-size:calc(1.14rem + 2.3vw)}
+ h2{font-size:calc(1rem + 1.8vw)}
+ nav a{padding-inline:10px}
+}
+a{color:var(--active);display:inline-flex;align-items:center;min-height:48px;max-width:100%;text-underline-offset:.23em}
+nav a{color:inherit;padding:.4rem .8rem;border-radius:.8rem;background:#ffffff14}
+a:hover{background:var(--tint);color:var(--ink)}
+a:active{text-decoration-thickness:3px}
+a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1b18;--ink:#ecf8ed;--surface:#112b25;--panel:#164c3f;--active:#d4f29d;--sub:#b5cfc0;--line:#40645c;--tint:#1c4035}}
+@media print{header,section,aside{background:none;color:black;border-radius:0;padding:0}body{background:white;color:black;font-size:11pt}.stamp,.credit{color:#223}nav a{display:none}h2{break-after:avoid}#en{break-before:page}}

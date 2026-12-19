@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AgeBloom</string>
+    <string name="author">Created &amp; Developed by Murad Adnan Khayoon</string>
+    <string name="basic_result">%1$s\nJaren %2$d · Maanden %3$d · Dagen %4$d</string>
+    <string name="basic_heading">Leeftijd volgens de gregoriaanse kalender</string>
+    <string name="basic_pick">Kies je geboortedatum</string>
+    <string name="basic_help">De basismodus slaat niets op. Werk Android System WebView of Chrome bij via de officiële appwinkel en open AgeBloom opnieuw om alle functies te gebruiken. Wis de appgegevens niet.</string>
+    <string name="basic_privacy">Privacy · De leeftijd wordt op dit apparaat berekend. De basismodus bewaart of verstuurt je geboortedatum niet. Hulp</string>
+</resources>

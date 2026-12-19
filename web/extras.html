@@ -1,0 +1,43 @@
+<dialog id="lunarDialog" aria-labelledby="lunarTitle">
+<h2 id="lunarTitle" data-t="hijri"></h2>
+<label id="lunarFor"><select id="destination"><option value="birth" data-t="first"></option><option value="other" data-t="second"></option></select></label>
+<div class="parts">
+<label><span data-t="day"></span><input id="hDay" inputmode="numeric" maxlength="2" placeholder="01"></label>
+<label><span data-t="month"></span><input id="hMonth" inputmode="numeric" maxlength="2" placeholder="09"></label>
+<label><span data-t="year"></span><input id="hYear" inputmode="numeric" maxlength="4" placeholder="1446"></label>
+</div>
+<p data-t="lunarRule"></p><small data-t="note"></small>
+<p id="converted" role="status"></p>
+<div class="actions"><button class="primary" id="useHijri" data-t="use" disabled></button><button data-close data-t="cancel"></button></div>
+</dialog>
+<dialog id="palette" aria-labelledby="appearanceTitle">
+<h2 id="appearanceTitle" data-t="themeTitle"></h2>
+<label><span data-t="themeTitle"></span><select id="scheme"><option value="system" data-t="system"></option><option value="light" data-t="light"></option><option value="dark" data-t="theme"></option></select></label>
+<p data-t="color"></p>
+<div class="swatches"><button data-palette="leaf">1</button><button data-palette="iris">2</button><button data-palette="sea">3</button></div>
+<div class="actions"><button data-t="close" data-close></button></div></dialog>
+<dialog id="cardBox" aria-labelledby="cardTitle"><h2 id="cardTitle" data-t="card"></h2>
+<canvas width="1080" height="1080" id="art"></canvas>
+<div class="actions"><label class="check"><input type="checkbox" id="withDate"><span data-t="birthday"></span></label>
+<label class="check"><input type="checkbox" id="withName"><span data-t="showName"></span></label></div>
+<label id="cardLabel" hidden><span data-t="name"></span><input autocomplete="off" maxlength="32" id="cardName"></label>
+<div class="swatches"><button data-card="leaf">1</button><button data-card="iris">2</button><button data-card="sea">3</button></div>
+<div class="actions"><button id="download" class="primary" data-t="export"></button><button id="share" hidden data-t="share"></button><button data-close data-t="cancel"></button></div>
+<small id="cardStatus" role="status"></small></dialog>
+<dialog id="vault" aria-labelledby="vaultTitle">
+<h2 id="vaultTitle" data-t="backup"></h2>
+<small data-t="files"></small>
+<label><span data-t="password"></span><input id="pass" type="password" autocomplete="new-password" maxlength="256"></label>
+<div class="actions"><button id="exportBook" class="primary" data-t="export"></button><button id="importBook" data-t="importBtn"></button></div>
+<input type="file" id="pick" hidden accept=".abloom,application/octet-stream">
+<p role="status" id="vaultStatus"></p>
+<div id="review" hidden><h3 data-t="preview"></h3><p id="counts"></p><div id="conflicts" hidden><p data-t="conflictRule"></p><ol id="conflictList"></ol></div><ul id="names"></ul>
+<div class="actions"><button id="merge" data-t="merge"></button><button id="replace" data-t="replace"></button></div></div>
+<div id="restoreCheck" hidden><b id="checkText"></b><div class="actions"><button id="commitRestore" class="primary" data-t="use"></button></div></div>
+<button data-close data-t="cancel"></button></dialog>
+<dialog id="widgetBox" aria-labelledby="widgetTitle"><h2 id="widgetTitle" data-t="widget"></h2>
+<label><span data-t="widget"></span><select id="widgetSlot"></select></label>
+<label><span data-t="people"></span><select id="personChoice"></select></label>
+<label><span data-t="displayMode"></span><select id="widgetType"><option value="count" data-t="widgetMode"></option><option value="age" data-t="mine"></option></select></label>
+<label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
+<div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>

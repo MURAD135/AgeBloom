@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">عُمري</string>
+    <string name="author">إنشاء وتطوير مراد عدنان خيون</string>
+    <string name="basic_result">%1$s\nالسنوات %2$d   الأشهر %3$d   الأيام %4$d</string>
+</resources>

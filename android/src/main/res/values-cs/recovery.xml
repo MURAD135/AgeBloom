@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">Stránka přestala fungovat</string>
+    <string name="render_help">Některé změny se možná neuložily. Znovu otevřete AgeBloom a před opakováním posledního kroku ho zkontrolujte. Nemažte data aplikace.</string>
+    <string name="render_retry">Znovu otevřít AgeBloom</string>
+    <string name="render_close">Zavřít</string>
+    <string name="render_byline">Vývojář Murad Adnan Khayoon</string>
+</resources>

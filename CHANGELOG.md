@@ -1,0 +1,20 @@
+# AgeBloom changes
+
+Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
+
+## 0.9.3-beta09 · build 29 · development
+
+- Added Android source, local reminders, widgets, a protected transfer flow and a Gregorian fallback for devices without a recent WebView.
+- Separated civil date arithmetic from elapsed time. Explained assumptions for unknown birth times and repeated local times. Corrected anniversary calculations near skipped dates.
+- Added a result-first confirmation path, accessible year progress, phone and tablet layouts, and localized recovery controls in all 17 languages.
+- Added recovery when the web renderer exits or the packaged main page cannot be opened. A new gesture is required after the hidden view becomes available. Unsaved input is discarded on recovery.
+- Reduced redundant background updates and made saved entries, widget choices and transfer confirmations depend on the current revision. Exports omit reminders and widget preferences.
+- Added local tools to prepare static Pages and offline PWA packages with separate privacy drafts. They do not deploy to a hosting service.
+
+### Known limits
+
+The age calculation follows the local civil calendar and a stated convention for leap-day birthdays. Non-Gregorian conversions can vary by data source and observation. A known future Chinese calendar discrepancy remains for 28 September 2057. Check original records for historical dates.
+
+Exported backup files are encrypted. The app does not add its own encryption layer to the on-device database or browser storage. Keep backups separate from passphrases. Device power, long-term stability, assistive technology, store materials and policy approval require separate release checks.
+
+هذا إصدار تجريبي للتطوير. تبقى التحويلات غير الميلادية إرشادية، وتضيع المدخلات غير المحفوظة عند تعطل العارض. راجع [طريقة التشغيل](README.md) و[نطاق الفحوص](checks/README.md) قبل التجربة.

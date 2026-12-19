@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">AgeBloom</string>
+    <string name="author">Created &amp; Developed by Murad Adnan Khayoon</string>
+    <string name="basic_result">%1$s\nAni %2$d · Luni %3$d · Zile %4$d</string>
+    <string name="basic_heading">Vârsta conform calendarului gregorian</string>
+    <string name="basic_pick">Alege data nașterii</string>
+    <string name="basic_help">Modul de bază nu salvează date. Pentru toate funcțiile, actualizează Android System WebView sau Chrome din magazinul oficial și redeschide AgeBloom. Nu șterge datele aplicației.</string>
+    <string name="basic_privacy">Confidențialitate · Vârsta se calculează pe acest dispozitiv. Modul de bază nu salvează și nu trimite data nașterii. Asistență</string>
+</resources>

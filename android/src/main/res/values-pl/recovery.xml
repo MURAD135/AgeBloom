@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">Strona przestała działać</string>
+    <string name="render_help">Niektóre zmiany mogły nie zostać zapisane. Otwórz AgeBloom ponownie i sprawdź ostatnią czynność, zanim ją powtórzysz. Nie usuwaj danych aplikacji.</string>
+    <string name="render_retry">Otwórz AgeBloom ponownie</string>
+    <string name="render_close">Zamknij</string>
+    <string name="render_byline">Autor Murad Adnan Khayoon</string>
+</resources>

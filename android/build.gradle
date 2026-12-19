@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+def web = tasks.register('stagePage', Copy) {
+    from file('../index.html')
+    into layout.buildDirectory.dir('generated/page')
+}
+android {
+    namespace 'io.github.murad135.agebloom'
+    compileSdk 36
+    // Language can change in-app even while offline or recovering a lost renderer.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+    defaultConfig {
+        applicationId 'io.github.murad135.agebloom'
+        minSdk 26
+        targetSdk 36
+        versionCode 29
+        versionName '0.9.3-beta09'
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.preview' }
+        // Internal devices use the existing local test identity. Release stays unsigned.
+        preview {
+            initWith release
+            applicationIdSuffix '.preview'
+            debuggable false
+            signingConfig signingConfigs.debug
+        }
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/page'))
+}
+tasks.named('preBuild').configure { dependsOn web }
+androidComponents {
+    beforeVariants(selector().withBuildType("preview")) { variant ->
+        // The encrypted Play SDK inventory varies on each local signing.
+        // Keep it in release artifacts, including the upload bundle.
+        variant.dependenciesInfo.includeInApk = false
+    }
+}

@@ -1,0 +1,181 @@
+package io.github.murad135.agebloom;
+
+import android.app.*;
+import android.content.*;
+import android.os.Build;
+import java.time.*;
+import java.time.temporal.ChronoUnit;
+import org.json.*;
+
+public final class BloomSchedule extends BroadcastReceiver {
+    static final String CHANNEL="birthdays", TICK="bloom.tick";
+    static SharedPreferences settings(Context c){return c.getSharedPreferences("optional",Context.MODE_PRIVATE);}
+    private static volatile boolean maskNames;
+    static JSONObject state(Context c) throws JSONException {
+        String saved=LocalBook.get(c).presentation();
+        SharedPreferences prefs=settings(c);
+        JSONObject previous=new JSONObject(saved==null?prefs.getString("state","{}"):saved);
+        if(maskNames||prefs.getBoolean("maskNames",false))BookProjection.hideNames(previous);
+        return previous;
+    }
+    static boolean enabled(Context c){
+        NotificationManager n=c.getSystemService(NotificationManager.class);
+        NotificationChannel ch=n.getNotificationChannel(CHANNEL);
+        return n.areNotificationsEnabled() && (ch==null || ch.getImportance()!=NotificationManager.IMPORTANCE_NONE);
+    }
+    static PendingIntent launch(Context c){
+        return PendingIntent.getActivity(c,0,new Intent(c,BloomActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_IMMUTABLE);
+    }
+    static boolean receive(Context c,JSONObject data) throws Exception {
+        LocalBook store=LocalBook.get(c);
+        if(!store.current(data.getString("rev")))throw new JSONException("stale sync");
+        JSONObject previous=state(c);
+        JSONObject proposed=data.getJSONObject("widgets");
+        JSONObject widgets=previous.optJSONObject("widgets");
+        if(widgets==null)widgets=previous.has("widget")?proposed:new JSONObject();
+        String change=data.optString("change","");
+        if(!change.isEmpty()&&!"null".equals(change)){
+            if(!BloomWidget.slots(c,previous).has(change)||
+                !previous.optString("choiceVersion","").equals(data.optString("choiceVersion","")))
+                throw new JSONException("stale widget");
+            JSONObject item=proposed.getJSONObject(change);
+            BloomWidget.check(item);
+            widgets.put(change,item);
+            previous.put("choiceVersion",java.util.UUID.randomUUID().toString());
+        }
+        previous.put("widgets",widgets);
+        for(String key:new String[]{"labels","dark","lang"})previous.put(key,data.get(key));
+        return publish(c,store.project(previous));
+    }
+    static boolean recover(Context c){
+        try{
+            JSONObject fresh=LocalBook.get(c).project(state(c));
+            return publish(c,fresh);
+        }catch(Exception unreadable){
+            // Do not display stale preferences or destroy a recoverable book.
+            try{BloomWidget.refresh(c,new JSONObject());}catch(Exception ignored){}
+            android.util.Log.w("AgeBloom","Background data unavailable");return false;
+        }
+    }
+    // A change detector, not encryption. Neither birthday nor time is
+    // needed outside the book to detect a removed or rescheduled reminder.
+    private static JSONObject plans(JSONObject live) throws Exception {
+        if(live.has("plans"))return live.getJSONObject("plans");
+        JSONObject result=new JSONObject();
+        JSONArray alerts=live.optJSONArray("alerts");
+        if(alerts==null||alerts.length()==0)return result;
+        java.security.MessageDigest digest=java.security.MessageDigest.getInstance("SHA-256");
+        for(int i=0;i<alerts.length();i++){
+            JSONObject entry=alerts.getJSONObject(i);
+            String id=entry.getString("id");
+            String value=id+"|"+entry.getString("date")+"|"+entry.getInt("ahead")+"|"+entry.getString("time");
+            result.put(id,android.util.Base64.encodeToString(
+                digest.digest(value.getBytes(java.nio.charset.StandardCharsets.UTF_8)),android.util.Base64.NO_WRAP));
+        }
+        return result;
+    }
+    static boolean publish(Context c,JSONObject data)throws Exception{
+        SharedPreferences prefs=settings(c);
+        LocalBook store=LocalBook.get(c);
+        try{
+            if(data.getJSONArray("alerts").length()>1000)throw new JSONException("length");
+            JSONObject keys=plans(data);
+            JSONObject compact=BookProjection.compact(data).put("plans",keys);
+            String serialized=compact.toString();
+            if(serialized.length()>180000)throw new JSONException("length");
+            String saved=store.presentation();
+            if(!serialized.equals(saved)){
+                JSONObject before=plans(state(c));
+                SharedPreferences.Editor edits=prefs.edit();
+                boolean removed=false;
+                for(java.util.Iterator<String> it=before.keys();it.hasNext();){
+                    String id=it.next();
+                    if(!before.getString(id).equals(keys.optString(id))){
+                        c.getSystemService(NotificationManager.class).cancel(id,1);
+                        edits.remove("delivered-"+id).remove("planned-"+id);
+                        removed=true;
+                    }
+                }
+                // Keep the previous plan fingerprint until old delivery years
+                // are durably invalidated. Recovery can safely retry either step.
+                if(removed&&!edits.commit())throw new IllegalStateException("Reminder state");
+                store.savePresentation(serialized);
+            }
+            // Old installs may have a redundant display cache. Retire it only
+            // after reading back the committed selection from SQLite.
+            if(prefs.contains("state")||prefs.getBoolean("maskNames",false)||maskNames){
+                if(!prefs.edit().remove("state").remove("maskNames").commit())
+                    throw new IllegalStateException("Compatibility state");
+                maskNames=false;
+            }
+        }catch(Exception unavailable){
+            maskNames=true;
+            try{BloomWidget.refresh(c,new JSONObject());}catch(Exception ignored){}
+            try{
+                if(!prefs.edit().putBoolean("maskNames",true).commit())
+                    android.util.Log.w("AgeBloom","Widget safeguard not persisted");
+            }catch(Exception ignored){}
+            throw unavailable;
+        }
+        return reschedule(c,data);
+    }
+    private static boolean reschedule(Context c,JSONObject data) throws Exception {
+        BloomWidget.refresh(c,data);
+        JSONArray a=data.optJSONArray("alerts");
+        AlarmManager alarms=c.getSystemService(AlarmManager.class);
+        PendingIntent tick=PendingIntent.getBroadcast(c,0,new Intent(c,BloomSchedule.class).setAction(TICK),PendingIntent.FLAG_IMMUTABLE);
+        if(a==null||a.length()==0||!data.has("labels")){alarms.cancel(tick);return true;}
+        NotificationManager n=c.getSystemService(NotificationManager.class);
+        String title=data.getJSONObject("labels").getString("reminder");
+        NotificationChannel ch=new NotificationChannel(CHANNEL,title,NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_SECRET);n.createNotificationChannel(ch);
+        if(!enabled(c)){alarms.cancel(tick);return true;}
+        ZonedDateTime now=ZonedDateTime.now();
+        boolean deliveryBlocked=false;
+        long first=Long.MAX_VALUE;
+        SharedPreferences s=settings(c);
+        SharedPreferences.Editor planned=s.edit();
+        for(int i=0;i<a.length();i++){
+            JSONObject p=a.getJSONObject(i);
+            String id=p.getString("id"),key="delivered-"+id;
+            LocalDate birthday=LocalDate.parse(p.getString("date"));
+            for(int year=now.getYear()-1;year<=now.getYear()+2;year++){
+                if(year<birthday.getYear())continue;
+                ZonedDateTime when=ReminderPlan.at(birthday,year,p.getInt("ahead"),LocalTime.parse(p.getString("time")),now.getZone());
+                if(when.toLocalDate().isBefore(birthday)||s.getInt(key,0)>=year)continue;
+                if(when.isAfter(now)){
+                    first=Math.min(first,when.toInstant().toEpochMilli());
+                    planned.putInt("planned-"+id,year);break;
+                }
+                if(ReminderPlan.eligible(when,now,year,s.getInt("planned-"+id,0),s.getInt(key,0))){
+                    Notification notice=new Notification.Builder(c,CHANNEL)
+                        .setSmallIcon(R.drawable.notification).setContentTitle(c.getString(R.string.app_name))
+                        .setContentText(title).setContentIntent(launch(c)).setAutoCancel(true).setOnlyAlertOnce(true)
+                        .setVisibility(Notification.VISIBILITY_SECRET).build();
+                    try{n.notify(id,1,notice);planned.putInt(key,year);}
+                    catch(SecurityException blocked){
+                        // Keep the current occurrence eligible, without moving it to next year.
+                        deliveryBlocked=true;
+                        first=Math.min(first,now.plusMinutes(15).toInstant().toEpochMilli());
+                        break;
+                    }
+                }
+            }
+        }
+        if(!planned.commit())throw new IllegalStateException("storage");
+        if(first!=Long.MAX_VALUE)alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,first,tick);
+        else alarms.cancel(tick);
+        return !deliveryBlocked;
+    }
+    @Override public void onReceive(Context c,Intent i){
+        String action=i.getAction();
+        if(!TICK.equals(action)&&!Intent.ACTION_BOOT_COMPLETED.equals(action)
+            &&!Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)&&!Intent.ACTION_TIMEZONE_CHANGED.equals(action)
+            &&!Intent.ACTION_TIME_CHANGED.equals(action)&&!Intent.ACTION_DATE_CHANGED.equals(action)
+            &&!(Build.VERSION.SDK_INT>=28&&(NotificationManager.ACTION_APP_BLOCK_STATE_CHANGED.equals(action)
+                ||NotificationManager.ACTION_NOTIFICATION_CHANNEL_BLOCK_STATE_CHANGED.equals(action))))return;
+        PendingResult task=goAsync();
+        LocalBook.IO.execute(()->{try{recover(c.getApplicationContext());}finally{task.finish();}});
+    }
+}

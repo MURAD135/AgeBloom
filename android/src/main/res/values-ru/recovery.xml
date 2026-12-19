@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">Страница перестала работать</string>
+    <string name="render_help">Некоторые изменения могли не сохраниться. Откройте AgeBloom снова и проверьте результат последнего действия, прежде чем повторять его. Не удаляйте данные приложения.</string>
+    <string name="render_retry">Открыть AgeBloom снова</string>
+    <string name="render_close">Закрыть</string>
+    <string name="render_byline">Разработчик Murad Adnan Khayoon</string>
+</resources>

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
+.hero{background:radial-gradient(ellipse at 5% 99%,#267a66,transparent 65%),#103e37;color:white;border-radius:27px;padding:clamp(20px,4vw,36px);position:relative;overflow:hidden;isolation:isolate}
+.flower{position:absolute;left:-45px;top:-67px;width:240px;height:240px;z-index:-1;opacity:.42;transform:rotate(12deg)}
+i{position:absolute;width:27%;height:49%;left:36.5%;top:1%;border:1.5px solid #c8f5b4;border-radius:100%;transform-origin:center bottom}
+h1{font-size:clamp(26px,5vw,39px);margin:0;line-height:1.45}p{margin:6px 0}.hero p{color:#e0f5e9;max-width:80%}
+form,.grid,.pair{display:grid;gap:12px}form{margin-top:22px;grid-template-columns:1.3fr 1fr auto;align-items:end}label{display:grid;gap:6px;font-size:14px;min-width:0}input{width:100%;direction:ltr;color:#173c34;font-size:16px}form button{background:#d4f69f;color:#123c32;border:none;padding-inline:22px}
+#msg{color:#ffdfae}h2{font-size:19px;margin:22px 0 10px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:1fr 1fr}
+section,.tile{padding:18px;border:1px solid #e1e5dc;background:#fffefa;border-radius:19px;min-width:0}
+section{margin-top:14px}.tile b,section b{display:block;font-size:clamp(18px,3.6vw,26px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.tile span{font-size:14px;color:#49655e}.tile:last-child{background:#daf2df}
+#summary{background:#e4efda;border:none}#age{font-size:clamp(22px,4.7vw,35px);line-height:1.5;margin:8px 0}
+progress{width:100%;height:10px;border:0;border-radius:8px;overflow:hidden;background:#c2d6bc;accent-color:#216958}progress::-webkit-progress-bar{background:#c2d6bc}progress::-webkit-progress-value{background:#216958;border-radius:8px}
+#celebrate{background:#ffe5d4}#milestone{background:#fff3c9}.pair section{border:0}footer{text-align:center;margin:24px 0}details{margin:20px 0;font-size:14px}summary{cursor:pointer}#example{font-size:14px;border:none;background:transparent;text-decoration:underline;text-underline-offset:5px}#reset{background:transparent;font-size:13px;min-height:39px} [hidden]{display:none!important}
+@media(max-width:620px){form{grid-template-columns:1.25fr 1fr;gap:10px}form button{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile,section{padding:13px}.pair{grid-template-columns:1fr;gap:0}.flower{opacity:.23}header small{display:none}input{padding:7px 3px}}
+
+.tabs{display:flex;background:#eef1e9;border-radius:14px;padding:4px;margin:12px 0 4px}
+.tabs button:disabled{opacity:.55;cursor:default}.tabs button{flex:1;border:0;background:transparent;padding:4px;font-size:14px}
+.tabs [aria-pressed=true]{background:#175b4a;color:white}
+#dates>div{display:flex;flex-wrap:wrap;gap:3px 14px;justify-content:space-between;align-items:center;border-bottom:1px solid #dce6dc;padding:12px 0}
+#dates span{font-weight:650}#dates{margin-bottom:10px}
+header{flex-wrap:wrap}header strong{margin-inline-end:auto}select{border:1px solid #b7cbbf;border-radius:12px;background:white;color:#153c36;padding:8px;font:inherit;min-height:44px;max-width:100%}#summary{scroll-margin-top:18px}#age:focus{outline:none}.tile b[dir]{text-align:start!important}.line>*{min-width:0}button{overflow-wrap:anywhere}html[dir=ltr] .flower{left:auto;right:-55px}html[dir=ltr] .tile b{font-size:clamp(16px,3.3vw,24px)}@media(max-width:620px){header{gap:5px}header strong{font-size:18px}#reset{padding:7px}header select{padding:6px;font-size:16px}.tabs button{font-size:13px}form{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}@media(max-width:370px){form{grid-template-columns:1fr}}
+/* AgeBloom mobile tools */
+:root{--paper:#f6f6ef;--ink:#123e34;--muted:#48675e;--panel:#fffefa;--line:#d5e1d6;--wash:#e6eee5;--active:#155a48;--selected:#fff;--soft:#dff0d7;--focus:#cc6525;color-scheme:light}
+:root.dark{--paper:#0c1c19;--ink:#e6f7ed;--muted:#b0c9c1;--panel:#162c27;--line:#385850;--wash:#1c3730;--active:#bde89e;--selected:#103a2e;--soft:#224733;--focus:#ffb784;color-scheme:dark}
+body{background:var(--paper);color:var(--ink)}
+main{padding-top:14px}
+header{margin-bottom:14px;gap:8px;flex-wrap:nowrap}
+.brand{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:9px;line-height:1.45;text-align:start;background:none;border:none;padding:0;color:var(--ink)}
+.brand svg{grid-row:span 2;color:var(--active)}
+.brand strong{font-size:22px;letter-spacing:-.3px}
+.brand small{font-weight:500;margin-inline-start:4px}
+.brand span{font-size:12px;color:var(--muted);font-weight:500}
+.settings,.buttons,.choices,.actionline{display:flex;align-items:center;gap:8px}
+.settings{flex-shrink:0;gap:4px}
+input,button,select,dialog{background:var(--panel);color:var(--ink);border-color:var(--line);min-height:48px}
+#theme{border:none;background:none;display:grid;place-items:center;padding:0;width:48px}
+select{font-size:14px;min-height:48px}
+small,footer,.tile span{color:var(--muted)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hero :focus-visible{outline-color:#ffbc89}
+button:active:not(:disabled){transform:translateY(1px)}
+.tabs{background:var(--wash);gap:3px;border-radius:17px}
+.tabs button{line-height:1.45;min-height:48px}
+.tabs [aria-pressed=true],.choices [aria-pressed=true],#useDate,#closeAbout{background:var(--active);color:var(--selected)}
+.modes{margin:0 0 14px}
+.modes button{font-size:16px}
+.hero{background:radial-gradient(ellipse at 14% 97%,#216d57,transparent 73%),#0c4037;padding-bottom:7px}
+.hero p{max-width:85%;font-size:15px}
+.flower{opacity:.31}
+.hero input{background:#f9fcf7;color:#163d34;color-scheme:light;padding:8px;min-height:51px;border:1px solid transparent}
+#form{margin-top:18px}
+#form button{order:3;min-height:51px;font-size:17px}
+#form.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+.actionline{justify-content:space-between;margin-top:4px}
+.actionline button,#reset{background:none;border:none;color:#f2fff3;padding:5px 2px;min-height:48px;font-size:14px}
+.actionline button:first-child{text-decoration:underline;text-underline-offset:4px}
+main>.line{padding-inline:4px}
+#example{padding-inline:3px;color:var(--active)}
+section,.tile{background:var(--panel);border-color:var(--line)}
+#summary,#gap,.tile:last-child{background:var(--soft)}
+#gap{margin-top:0}
+#gapAge{margin:5px 0;font-size:clamp(21px,5vw,33px)}
+#dates>div{border-color:var(--line);padding-block:10px}
+#dates>div:last-child{border:none}
+#dates span{font-size:16px}
+.dark #celebrate{background:#50352b}.dark #milestone{background:#433c21}
+.dark progress{accent-color:#d5f799;background:#405c4a}
+.dark progress::-webkit-progress-value{background:#d5f799}
+.dark progress::-webkit-progress-bar{background:#405c4a}
+.tile b[dir],html[dir=ltr] .tile b[dir]{font-size:clamp(15px,4.2vw,22px);white-space:nowrap;text-align:match-parent}
+.choices{display:grid;grid-template-columns:repeat(6,1fr);margin-block:10px}
+#goal{direction:ltr}
+#reach,#future{margin-top:6px}
+footer{display:grid;justify-items:center;gap:6px}
+footer button{background:none;border:0}
+summary{min-height:48px;padding-block:10px}
+dialog{color:var(--ink);width:min(450px,94%);padding:22px;border-radius:24px;border:1px solid var(--line);max-height:90dvh}
+dialog::backdrop{background:#031813a6}
+dialog h2{margin:0 0 12px}
+dialog p{overflow-wrap:anywhere}
+#digits{display:grid;grid-template-columns:1fr;margin:0}
+.parts{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:8px;direction:ltr}
+.parts input{text-align:center;font-size:18px;padding:6px}
+[dir=rtl] .parts label{direction:rtl}
+.buttons button,#closeAbout{flex:1;padding-inline:6px;width:100%}
+#who{width:100%}
+#entryError{color:#b43a11}.dark #entryError{color:#ffc897}
+@media(max-width:640px){
+ .brand strong{font-size:19px}.brand svg{width:30px}.brand{column-gap:5px}
+ .hero{border-radius:22px;padding-inline:17px}
+ .hero p{max-width:100%}
+ .flower{opacity:.18}
+ #form,#form.two{grid-template-columns:minmax(0,1.23fr) minmax(0,1fr)}
+ #form.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #form button{grid-column:1/-1}
+ #form label{font-size:13px}
+ #form input{padding-inline:4px;font-size:15px}
+ .choices{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:414px){#form,#form.two{grid-template-columns:1fr}.brand svg{display:none}.brand{display:block}.brand span{display:block}.settings select{max-width:88px;padding:4px}.brand strong{font-size:19px}.brand span{font-size:11.5px}}
+@media(max-width:354px){.grid{grid-template-columns:1fr}header{gap:2px}.brand{max-width:51%}.settings{gap:0}.settings select{max-width:80px}.tabs button{font-size:12px}}
+@media(min-width:415px) and (max-width:485px){#form.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}}
+
+.dark .hero input{background:#162c27;color:#effff6;color-scheme:dark;border-color:#639284}
+#cancel{color:var(--ink);background:var(--wash)}
+#upcoming{padding:0;list-style:none;margin:0}
+#upcoming li{display:flex;align-items:center;gap:14px;padding-block:10px;border-top:1px solid var(--line)}
+#upcoming span{display:grid;place-items:center;border-radius:50%;background:var(--soft);font-weight:700;min-width:46px;height:46px}
+#upcoming time{font-weight:550}
+#plan h2{margin-top:0}
+@media(min-width:355px) and (max-width:414px){.brand{display:grid;grid-template-columns:24px auto;column-gap:5px}.brand svg{display:block;width:24px;height:24px;grid-row:1}.brand span{grid-column:1/-1}.brand small{display:inline;font-size:12px}}
+@media(max-width:640px){.hero p{font-size:14px}.hero h1{font-size:24px}}
+%%STYLE%%
+%%WIDE%%
+</style>
+<div id="warning">
+ <b>عُمري · <bdi>AgeBloom</bdi></b>
+ <span>تطوير: مراد عدنان خيون</span>
+ <div class="openHelp">
+  <p>إذا لم تظهر الحاسبة، افتح الملف في متصفح يشغّل JavaScript مثل Chrome أو Edge. لا يلزم رفع الملف أو الاتصال بالإنترنت.</p>
+  <p lang="en" dir="ltr">If the calculator does not appear, open the file in a browser with JavaScript enabled. No upload or internet connection is needed.</p>
+ </div>
+</div>
+<main>
+<header>
+<button class="brand" id="aboutOpen" aria-haspopup="dialog">
+<svg viewBox="-32 -32 64 64" width="38" height="38" aria-hidden="true"><path transform="rotate(0)" fill="currentColor" d="M0 -4 C-20 -25 7 -40 7 -20 Q7 -12 0 -4Z"/><path transform="rotate(45)" fill="#44a57b" d="M0 -4 C-20 -25 7 -40 7 -20 Q7 -12 0 -4Z"/><path transform="rotate(90)" fill="currentColor" d="M0 -4 C-20 -25 7 -40 7 -20 Q7 -12 0 -4Z"/><path transform="rotate(135)" fill="#44a57b" d="M0 -4 C-20 -25 7 -40 7 -20 Q7 -12 0 -4Z"/><path transform="rotate(180)" fill="currentColor" d="M0 -4 C-20 -25 7 -40 7 -20 Q7 -12 0 -4Z"/><path transform="rotate(225)" fill="#44a57b" d="M0 -4 C-20 -25 7 -40 7 -20 Q7 -12 0 -4Z"/><path transform="rotate(270)" fill="currentColor" d="M0 -4 C-20 -25 7 -40 7 -20 Q7 -12 0 -4Z"/><path transform="rotate(315)" fill="#44a57b" d="M0 -4 C-20 -25 7 -40 7 -20 Q7 -12 0 -4Z"/><circle r="6" fill="#ec9153"/></svg>
+<strong>عُمري <small lang="en">AgeBloom</small></strong><span id="byline"></span></button>
+<div class="settings">
+<button id="theme"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg></button>
+<select id="language" aria-label="اللغة"><option value="ar">العربية</option><option value="ckb">کوردی</option><option value="en">English</option><option value="tr">Türkçe</option><option value="fr">Français</option></select></div></header>
+<nav class="tabs modes"><button id="single" aria-pressed="true"></button><button id="pair" aria-pressed="false"></button><button id="durationTab" data-t="interval"></button><button id="peopleTab" data-t="people"></button></nav>
+%%PANELS%%
+<div id="calculator">
+<div id="inputPane"><div class="hero"><div class="flower" aria-hidden="true"></div>
+<h1>كم مضى من عمرك؟</h1><p>اكتشف يوم ميلادك، وشاهد ثواني عمرك تتغيّر أمامك.</p>
+<div class="entryModes">
+ <button id="gregOpen" data-t="gregory"></button>
+ <button id="hijriOpen" aria-haspopup="dialog" data-t="hijri"></button>
+ <button id="typeDate" aria-haspopup="dialog"></button>
+</div>
+<form id="form" autocomplete="off" novalidate>
+<label>الميلاد (ميلادي)<input id="birth" type="date" required min="1800-01-01" aria-describedby="dateHint"></label>
+<label>الوقت (اختياري)<input id="time" type="time"></label>
+<label id="otherLabel" hidden><span id="otherTitle"></span><input type="date" id="other" min="1800-01-01"></label>
+<output dir="ltr" id="dateHint" hidden></output>
+<button>احسب عمري</button>
+</form><div class="actionline"><button id="example">جرّب مثالًا</button><button id="reset">مسح البيانات</button></div><div role="alert" id="msg"></div></div>
+<div class="line"><small>حساب محلي بلا حفظ أو إرسال</small><button id="paletteOpen" data-t="themeTitle"></button></div>
+<div id="birthdayStrip" hidden><div><small data-t="next"></small><strong id="nextLine"></strong></div><bdi id="daysLeft"></bdi></div></div>
+<div id="readingPane"><section id="gap" hidden><small id="older"></small><b tabindex="-1" id="gapAge"></b><div id="gapDays"></div></section>
+<div id="results" hidden>
+<section id="summary"><div class="resultHead"><div id="born"></div><button id="editDate" data-t="editDate" type="button"></button></div><b tabindex="-1" id="age" role="heading" aria-level="2"></b>
+<div class="line"><span>من عامك الحالي</span><span id="percent"></span></div>
+<progress id="bar" max="1" aria-label="نسبة ما مضى من سنة العمر الحالية"></progress>
+<div id="yearScale" aria-hidden="true"><time id="yearStart" dir="ltr"></time><time id="yearEnd" dir="ltr"></time></div>
+<small id="assumption"></small><div id="lunarSummary"><small data-t="lunar"></small><b id="lunarAge"></b></div>
+<div class="actions"><button id="makeCard" data-t="card"></button><button id="goTimeline" data-t="timeline"></button></div></section>
+
+</div><section id="calendars">
+<h2 style="margin:0">تاريخك عبر التقويمات</h2>
+<div class="tabs" role="group" aria-label="التاريخ المعروض">
+<button type="button" data-which="birth" aria-pressed="true">ميلادك</button>
+<button type="button" data-which="today" aria-pressed="false">اليوم</button>
+<button type="button" data-which="next" aria-pressed="false">عيدك القادم</button>
+</div>
+<div id="dates" aria-live="polite">الميلادي · الهجري القمري · الصيني التقليدي · الهجري الشمسي</div>
+<details id="monthView"><summary id="monthTitle"></summary><div id="monthGrid" aria-hidden="true"></div></details>
+<small>الهجري حسب أم القرى وقد يختلف عن الرؤية المحلية. السنة الصينية معروضة بسنة بدايتها الميلادية.</small>
+</section><div id="more" hidden><h2>عمرك بوحدات مختلفة</h2>
+<div class="grid" id="grid"></div>
+<div class="pair">
+<section id="celebrate">🎂 عيد ميلادك القادم<b id="birthday"></b><div id="count"></div></section>
+<section id="milestone">✦ محطتك القادمة<b id="mark"></b><div id="when"></div></section>
+</div>
+<section><label>كم سيكون عمرك في تاريخ آخر؟<input autocomplete="off" id="target" type="date" max="9999-12-31"></label><b id="future" role="status"></b></section>
+<section id="milestones">
+<label><span id="goalTitle"></span><input id="goal" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="30"></label>
+<div class="choices"><button data-years="18">18</button><button data-years="21">21</button><button data-years="30">30</button><button data-years="40">40</button><button data-years="50">50</button><button data-years="60">60</button></div>
+<b id="reach" role="status"></b><small id="distance"></small>
+</section>
+<section id="history"><h2 tabindex="-1" data-t="timeline" id="storyTitle"></h2><ol id="timeline"></ol></section>
+<section id="plan"><h2 id="upcomingTitle"></h2><ol id="upcoming"></ol></section>
+</div>
+<details id="math"><summary>كيف يُحسب العمر؟</summary>الإدخال والعمر وعيد الميلاد القادم بالتقويم الميلادي حسب تاريخ اليوم، مع اعتماد آخر يوم متاح للشهور القصيرة و28 فبراير لمواليد 29 فبراير في السنوات العادية. تُحسب الوحدات من الأسابيع إلى الثواني كمدد كاملة من لحظة الولادة بتوقيت جهازك، واليوم يساوي 24 ساعة. يبدأ عيد الميلاد عند منتصف الليل. محطات الألف يوم تُحسب بأيام التقويم.</details>
+</div>
+</div>
+%%EXTRA%%
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · %%VERSION%%</span></footer>
+<dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
+<p id="credit"></p><p dir="ltr">AgeBloom · %%VERSION%% (%%CODE%%)</p>
+<p id="privacy"></p>
+<details id="policy">
+ <summary data-t="policy"></summary>
+ <p><bdi>AgeBloom</bdi> · <span id="storageInfo"></span></p>
+ <p data-t="files"></p>
+ <p id="privacyUse"></p>
+ <p id="privacyScope"></p>
+ <p><span data-t="contact"></span> · <bdi dir="ltr">murad.support@gmail.com</bdi></p>
+</details>
+<p data-t="lunarRule"></p><p dir="ltr">github.com/MURAD135</p><button id="closeAbout"></button></dialog>
+<dialog id="entry" aria-labelledby="entryTitle"><h2 id="entryTitle"></h2>
+<form id="digits" autocomplete="off" novalidate>
+<div id="whoBox" hidden><select id="who"><option value="birth"></option><option value="other"></option></select></div>
+<div class="parts"><label><span id="ddLabel"></span><input type="text" id="dd" inputmode="numeric" maxlength="2" placeholder="29" required></label><label><span id="mmLabel"></span><input type="text" id="mm" inputmode="numeric" maxlength="2" placeholder="02" required></label><label><span id="yyyyLabel"></span><input type="text" id="yyyy" inputmode="numeric" maxlength="4" placeholder="2000" required></label></div>
+<div role="alert" id="entryError"></div>
+<div class="buttons"><button id="useDate"></button><button type="button" id="cancel"></button></div>
+</form></dialog>
+</main>

@@ -1,0 +1,35 @@
+<div role="alert" id="notice"></div><button type="button" id="readAgain" data-t="retry" hidden></button>
+<section hidden id="duration">
+<h2 data-t="interval"></h2>
+<div class="fields">
+<label><span data-t="start"></span><input type="date" id="fromDay" min="0001-01-01" max="9999-12-31"></label>
+<label><span data-t="end"></span><input type="date" id="toDay" min="0001-01-01" max="9999-12-31"></label>
+</div>
+<div class="actions"><button id="swap" data-t="swap"></button><button id="clearRange" data-t="reset"></button></div>
+<label class="check"><input type="checkbox" id="inclusive"><span id="endRule"></span></label>
+<div id="period" role="status" class="answer" hidden><b id="spanAge"></b><p id="spanDays"></p><small id="spanWeeks"></small></div>
+</section>
+<div hidden id="people">
+<div id="peopleTools"><button id="jumpAdd" data-t="addPerson"></button><button id="jumpBackup" data-t="backup"></button></div>
+<div id="bookSide">
+<section><h2 id="editorTitle" data-t="addPerson"></h2>
+<form id="personForm" autocomplete="off">
+<div class="fields"><label><span data-t="name"></span><input id="alias" required maxlength="48"></label>
+<label><span data-t="birthLabel"></span><input id="personDate" type="date" min="1800-01-01" required></label></div>
+<div id="options" hidden>
+<div class="fields"><label><span data-t="reminder"></span><select id="alertAhead" disabled><option value="-1" data-t="off"></option><option value="0" data-t="birthdayEvent"></option><option value="1"></option><option value="7"></option></select></label>
+<label><span data-t="alertClock"></span><input type="time" id="alertTime" value="09:00" disabled></label></div>
+<button type="button" id="allowAlerts" data-t="allow"></button></div>
+<div class="actions"><button class="primary" data-t="save" id="savePerson"></button><button type="button" id="cancelEdit" data-t="cancel"></button></div>
+</form><small data-t="privacy"></small></section>
+<div class="actions"><button id="backupOpen" data-t="backup"></button><button id="widgetOpen" hidden data-t="widget"></button></div></div>
+<section id="peopleList">
+<div class="listHead"><label for="searchPeople" data-t="search"></label><small id="range" dir="ltr" role="status"></small></div>
+<input type="search" id="searchPeople" autocomplete="off" maxlength="48">
+<div id="list"></div>
+<div id="pager" class="actions" hidden>
+ <button id="pagePrev" data-t="previousPage"></button>
+ <button id="pageNext" data-t="nextPage"></button>
+</div></section>
+</div>
+<dialog id="confirmDelete" aria-labelledby="deleteQuestion"><h2 id="deleteQuestion" data-t="confirm"></h2><p id="deleting"></p><div class="actions"><button id="keep" autofocus data-t="cancel"></button><button id="erase" data-t="remove"></button></div></dialog>

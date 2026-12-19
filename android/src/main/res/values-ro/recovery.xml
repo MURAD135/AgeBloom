@@ -1,0 +1,7 @@
+<resources>
+    <string name="render_heading">Pagina nu mai funcționează</string>
+    <string name="render_help">Este posibil ca unele modificări să nu fi fost salvate. Redeschide AgeBloom și verifică ultima acțiune înainte de a o repeta. Nu șterge datele aplicației.</string>
+    <string name="render_retry">Redeschide AgeBloom</string>
+    <string name="render_close">Închide</string>
+    <string name="render_byline">Dezvoltat de Murad Adnan Khayoon</string>
+</resources>

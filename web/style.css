@@ -1,0 +1,30 @@
+#calculator>.line{padding-inline:4px}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:8px 16px}
+.modes button{font-weight:650;font-size:14px;hyphens:auto;min-height:50px}
+@media(max-width:520px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.modes button{min-height:48px}}
+@media(max-width:400px){.brand{min-width:0}.brand strong{font-size:17px}.brand span{font-size:12px}.brand small{display:none}}
+@media(max-width:480px){#form{grid-template-columns:1fr}}
+#language{max-width:min(30vw,150px);text-overflow:ellipsis}
+#notice:not(:empty){padding:12px;border-radius:12px;background:#ffe6c5;color:#723506}
+#duration h2,#people h2{margin:0 0 16px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;align-items:end}
+.fields input,.fields select,#searchPeople{background:var(--paper);width:100%;min-width:0;max-width:100%}
+#alias,#searchPeople{direction:inherit}
+#personForm{display:block;margin:0}
+.actions,.check{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-block:14px}
+.actions button{flex:1;padding:8px 12px;font-size:14px;min-width:min(90px,100%);line-height:1.4}
+#personForm button:not(.primary){color:var(--ink);background:var(--wash)}
+.primary,#personForm .primary{background:var(--active);color:var(--selected);border-color:transparent}
+.check{cursor:pointer;min-height:48px;flex-wrap:nowrap}
+.check input{width:22px;height:22px;min-height:22px;accent-color:var(--active);flex-shrink:0}
+.answer{padding:16px;background:var(--soft);border-radius:16px;margin-top:12px}
+.person{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;overflow-wrap:anywhere}
+.person b{font-size:19px}
+.person small{display:block}
+#erase{color:#a81919;background:#ffe8e4}
+#deleting{overflow-wrap:anywhere}
+#list p{font-size:14px}
+#calculator,.brand,section,label,dialog{overflow-wrap:anywhere}
+input,select{min-width:0}
+@media(max-width:370px){.brand strong{font-size:16px}#language{max-width:86px}.modes button{font-size:13px}}
+@media(min-width:355px) and (max-width:399px){html[dir=ltr] .tile b[dir],.tile b[dir]{font-size:14px}}

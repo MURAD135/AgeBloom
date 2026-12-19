@@ -1,0 +1,19 @@
+{
+  "ar": "تعذّر إعداد الاستخدام دون اتصال. تظل الحاسبة متاحة في الصفحة الحالية. أعد تحميلها عند الاتصال للمحاولة مجددًا.",
+  "en": "Offline setup failed. You can keep using the open page. Reconnect and reload to try again.",
+  "ckb": "ئامادەکردن بۆ بەکارهێنان بەبێ ئینتەرنێت سەرکەوتوو نەبوو. دەتوانیت ئەم پەڕەیە بەکاربهێنیت. کە پەیوەندی گەڕایەوە، پەڕەکە نوێ بکەرەوە.",
+  "de": "Einrichtung für die Offline-Nutzung fehlgeschlagen. Du kannst die geöffnete Seite weiter nutzen. Lade sie erneut, wenn du wieder online bist.",
+  "fr": "Échec de la préparation hors connexion. Vous pouvez continuer sur cette page. Reconnectez-vous et rechargez la page pour réessayer.",
+  "es": "No se pudo preparar el uso sin conexión. Puedes seguir usando esta página. Vuelve a cargarla cuando tengas conexión.",
+  "it": "Configurazione offline non riuscita. Puoi continuare a usare questa pagina. Ricaricala quando la connessione sarà disponibile.",
+  "pt": "Não foi possível preparar o uso offline. Você pode continuar usando esta página. Quando tiver conexão, recarregue a página para tentar de novo.",
+  "tr": "Çevrimdışı kullanım hazırlanamadı. Açık sayfayı kullanmaya devam edebilirsiniz. Yeniden denemek için bağlanıp sayfayı yenileyin.",
+  "pl": "Nie udało się przygotować trybu offline. Możesz nadal korzystać z tej strony. Po połączeniu z siecią odśwież stronę, aby spróbować ponownie.",
+  "nl": "Instellen voor offline gebruik is mislukt. Je kunt deze pagina blijven gebruiken. Maak opnieuw verbinding en laad de pagina opnieuw.",
+  "sv": "Det gick inte att förbereda sidan för användning offline. Du kan fortsätta på den öppna sidan. Anslut till internet och ladda om sidan för att försöka igen.",
+  "el": "Η προετοιμασία για χρήση εκτός σύνδεσης απέτυχε. Μπορείτε να συνεχίσετε στην ανοιχτή σελίδα. Συνδεθείτε ξανά και ανανεώστε τη σελίδα.",
+  "cs": "Příprava pro použití offline se nezdařila. Otevřenou stránku můžete dál používat. Po připojení ji znovu načtěte.",
+  "ro": "Pregătirea pentru utilizare offline a eșuat. Poți folosi în continuare pagina deschisă. Reconectează-te și reîncarcă pagina.",
+  "uk": "Не вдалося підготувати сторінку до роботи без мережі. Ви можете користуватися відкритою сторінкою. Після відновлення зв’язку перезавантажте її.",
+  "ru": "Не удалось подготовить страницу для работы без сети. Вы можете продолжить пользоваться открытой страницей. Подключитесь к сети и обновите страницу."
+}
