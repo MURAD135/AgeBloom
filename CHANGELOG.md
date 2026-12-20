@@ -2,6 +2,14 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta14 · build 34 · development
+
+- Keep required date fields quiet on first focus and after reset. Native date validation still applies when a person enters a date or submits the form.
+- Add coverage for screen reader state, date limits, rejected submissions, corrections, saved entries and removal of a linked record.
+- Stop scheduling Android scroll updates on the web. Flush a pending Android position on hide, and ignore delayed scrolls while the page is hidden or the book is unavailable.
+- عند التركيز لأول مرة على حقل تاريخ الميلاد الفارغ أو بعد إعادة الضبط، يظل الحقل إلزاميًا دون إعلان خطأ مبكر. يستمر التحقق من حدود التاريخ عند الإدخال أو طلب الحساب والحفظ.
+- عند مغادرة التطبيق تُستكمل آخر إشارة تمرير معلّقة في Android. لم يعد تمرير الصفحة المخفية يشغّل مؤقّتًا لتحديث الموضع، وأُوقف هذا المؤقّت في الويب.
+
 ## 0.9.3-beta13 · build 33 · development
 
 - Keep each day on one line in the month grid when text is enlarged. Let the grid move below the calendar details on a tablet when the two panels need more space.

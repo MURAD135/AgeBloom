@@ -97,7 +97,7 @@ function failedRead(){
  lastPosition=lastPresentation='';
  snapshot=sortedBook=lastList=removing=widgetSlots=null;
  retireBookViews(true);
- clearTimeout(positionTimer);
+ cancelPosition();
  nativePort?.postMessage(JSON.stringify({type:'forgetPosition'}));
  for(const dialog of ['vault','widgetBox','confirmDelete'])if($(dialog).open)$(dialog).close();
  clearReview();$('pass').value='';set('deleting','');
@@ -163,8 +163,27 @@ function restorePosition(p){
 for(const event of ['panelchange','editorchange','bookchange'])document.addEventListener(event,retainPosition);
 for(const id of ['alias','searchPeople'])$(id).addEventListener('input',retainPosition);
 for(const id of ['pageNext','pagePrev'])$(id).addEventListener('click',retainPosition);
-let positionTimer;
-window.addEventListener('scroll',()=>{clearTimeout(positionTimer);positionTimer=setTimeout(retainPosition,120)},{passive:true});
+let positionTimer=null;
+function cancelPosition(){
+ if(positionTimer!==null)clearTimeout(positionTimer);
+ positionTimer=null
+}
+function flushPosition(){
+ if(positionTimer===null)return;
+ cancelPosition();
+ retainPosition()
+}
+// Only Android restores scroll position across configuration changes.
+// Finish a pending update before freezing, and ignore late scroll events.
+if(androidBook){
+ window.addEventListener('scroll',()=>{
+  if(!nativePort||!bookReady||document.hidden||away)return;
+  cancelPosition();
+  positionTimer=setTimeout(flushPosition,120)
+ },{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPosition()});
+ window.addEventListener('pagehide',flushPosition);
+}
 function syncNative(change=null){
  if(!nativePort||!snapshot||!bookReady)return;
  const widgetId=prefs('widget',''),selected=snapshot.people.find(p=>p.id===widgetId);

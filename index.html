@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-3aN7GIQ3YzJewUv16cfmtWE1APneRB/dKXM60DUBYkc='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-pP8U01xMUwKyXIyEY4HpDtP2QNxQS5eodPptdiQtSn8='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -606,9 +606,9 @@ header .settings{max-width:100%;margin-inline-start:auto;gap:4px}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta13</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta14</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta13 (33)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta14 (34)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -957,6 +957,23 @@ window.addEventListener('resize',()=>{
 $('editDate').onclick=()=>{
  $('birth').focus({preventScroll:true});$('form').scrollIntoView({block:'center'})
 };
+// Some WebViews announce an untouched required date as an error. Keep
+// native validation, including the required flag and both range limits.
+function startDateEntry(field){
+ field.setAttribute('aria-invalid','false')
+}
+for(const id of ['birth','personDate']){
+ const field=$(id);
+ const useNative=()=>field.removeAttribute('aria-invalid');
+ if(!field.value&&!field.validity.badInput)startDateEntry(field);
+ for(const name of ['input','change','invalid'])field.addEventListener(name,useNative);
+ field.form.addEventListener('submit',useNative);
+ field.form.addEventListener('reset',()=>startDateEntry(field));
+ // Programmatic changes (examples, stored entries) need not fire input.
+ field.addEventListener('focus',()=>{
+  if(field.value||field.validity.badInput)useNative()
+ })
+}
 $('form').oninput=$('form').onchange=e=>{
  if(e?.target===$('birth'))linkedBirth=null;
  calculate(false)
@@ -1299,7 +1316,7 @@ function retireBookViews(replace=false,externalPrior=null){
   }
   if($('birth').value===old.date){
    if($('cardBox').open)$('cardBox').close();
-   $('birth').value='';clearResult();eraseResultText()
+   $('birth').value='';startDateEntry($('birth'));clearResult();eraseResultText()
   }
  }
 }
@@ -1931,7 +1948,7 @@ function failedRead(){
  lastPosition=lastPresentation='';
  snapshot=sortedBook=lastList=removing=widgetSlots=null;
  retireBookViews(true);
- clearTimeout(positionTimer);
+ cancelPosition();
  nativePort?.postMessage(JSON.stringify({type:'forgetPosition'}));
  for(const dialog of ['vault','widgetBox','confirmDelete'])if($(dialog).open)$(dialog).close();
  clearReview();$('pass').value='';set('deleting','');
@@ -1997,8 +2014,27 @@ function restorePosition(p){
 for(const event of ['panelchange','editorchange','bookchange'])document.addEventListener(event,retainPosition);
 for(const id of ['alias','searchPeople'])$(id).addEventListener('input',retainPosition);
 for(const id of ['pageNext','pagePrev'])$(id).addEventListener('click',retainPosition);
-let positionTimer;
-window.addEventListener('scroll',()=>{clearTimeout(positionTimer);positionTimer=setTimeout(retainPosition,120)},{passive:true});
+let positionTimer=null;
+function cancelPosition(){
+ if(positionTimer!==null)clearTimeout(positionTimer);
+ positionTimer=null
+}
+function flushPosition(){
+ if(positionTimer===null)return;
+ cancelPosition();
+ retainPosition()
+}
+// Only Android restores scroll position across configuration changes.
+// Finish a pending update before freezing, and ignore late scroll events.
+if(androidBook){
+ window.addEventListener('scroll',()=>{
+  if(!nativePort||!bookReady||document.hidden||away)return;
+  cancelPosition();
+  positionTimer=setTimeout(flushPosition,120)
+ },{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPosition()});
+ window.addEventListener('pagehide',flushPosition);
+}
 function syncNative(change=null){
  if(!nativePort||!snapshot||!bookReady)return;
  const widgetId=prefs('widget',''),selected=snapshot.people.find(p=>p.id===widgetId);

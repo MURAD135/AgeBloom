@@ -104,7 +104,7 @@ function retireBookViews(replace=false,externalPrior=null){
   }
   if($('birth').value===old.date){
    if($('cardBox').open)$('cardBox').close();
-   $('birth').value='';clearResult();eraseResultText()
+   $('birth').value='';startDateEntry($('birth'));clearResult();eraseResultText()
   }
  }
 }

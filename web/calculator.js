@@ -325,6 +325,23 @@ window.addEventListener('resize',()=>{
 $('editDate').onclick=()=>{
  $('birth').focus({preventScroll:true});$('form').scrollIntoView({block:'center'})
 };
+// Some WebViews announce an untouched required date as an error. Keep
+// native validation, including the required flag and both range limits.
+function startDateEntry(field){
+ field.setAttribute('aria-invalid','false')
+}
+for(const id of ['birth','personDate']){
+ const field=$(id);
+ const useNative=()=>field.removeAttribute('aria-invalid');
+ if(!field.value&&!field.validity.badInput)startDateEntry(field);
+ for(const name of ['input','change','invalid'])field.addEventListener(name,useNative);
+ field.form.addEventListener('submit',useNative);
+ field.form.addEventListener('reset',()=>startDateEntry(field));
+ // Programmatic changes (examples, stored entries) need not fire input.
+ field.addEventListener('focus',()=>{
+  if(field.value||field.validity.badInput)useNative()
+ })
+}
 $('form').oninput=$('form').onchange=e=>{
  if(e?.target===$('birth'))linkedBirth=null;
  calculate(false)
