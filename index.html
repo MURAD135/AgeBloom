@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-zMgvCo8ZYL+55o2xeqExFEcvgdy6YBMIKxem2ORnCWI='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-KwdxpsoT2dpm7UweiIUWgMuYap+sd9PiBgqJyyo9Zbg='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -606,9 +606,9 @@ header .settings{max-width:100%;margin-inline-start:auto;gap:4px}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta16</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta17</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta16 (36)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta17 (37)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -1129,6 +1129,32 @@ function confirmEnteredDate(){
   field.focus({preventScroll:true});field.scrollIntoView({block:'center'})
  }
 }
+// A keyboard or rotation can shorten an open dialog while focus stays put.
+// Adjust only that dialog. Do not refocus, inspect the value or move the page.
+let editorFrame=0;
+function keepDialogEditorVisible(){
+ const field=document.activeElement;
+ if(document.hidden||!(field instanceof HTMLInputElement)||!['text','password'].includes(field.type))return;
+ const dialog=field.closest('dialog[open]');
+ if(!dialog)return;
+ cancelAnimationFrame(editorFrame);
+ editorFrame=requestAnimationFrame(()=>{
+  editorFrame=0;
+  if(document.hidden||!dialog.open||document.activeElement!==field)return;
+  const view=window.visualViewport;
+  if(view&&view.scale>1)return; // Leave a manually zoomed viewport under user control.
+  const box=dialog.getBoundingClientRect(),rect=field.getBoundingClientRect();
+  const start=box.top+dialog.clientTop,offset=view?view.offsetTop:0;
+  const top=Math.max(start,offset);
+  const bottom=Math.min(start+dialog.clientHeight,offset+(view?view.height:innerHeight));
+  if(bottom<=top||!rect.height)return;
+  const spare=Math.max(0,bottom-top-rect.height),pad=Math.min(6,spare/2);
+  if(rect.top>=top+pad&&rect.bottom<=bottom-pad)return;
+  dialog.scrollTop+=rect.top-top-spare/3
+ })
+}
+window.addEventListener('resize',keepDialogEditorVisible);
+window.visualViewport?.addEventListener('resize',keepDialogEditorVisible);
 // The browser can queue close until after the next open. A stale event
 // must not clear a new password, a fresh selection or a replacement draft.
 function afterClose(id,cleanup){

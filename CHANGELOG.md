@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta17 · build 37 · development
+
+- Keep the focused text field in view when the available height of a dialog changes, including when rotating a phone with the keyboard open. Reposition the dialog contents without refocusing the control or reading the entry.
+- Test the encrypted backup, Gregorian and Hijri date editors and optional card name in all 17 languages, including closing a dialog during a resize.
+- عند تدوير الهاتف مع ظهور لوحة المفاتيح يضبط التطبيق التمرير داخل نافذة الإدخال ليبقى الحقل المحدد ظاهرًا. لا يعيد اختيار الحقل ولا يقرأ محتواه لضبط التمرير.
+- يشمل الاختبار نافذة النسخة المشفّرة والتاريخين الميلادي والهجري واسم بطاقة العمر الاختياري باللغات الـ17، وإغلاق النافذة في أثناء تغيّر أبعادها.
+
 ## 0.9.3-beta16 · build 36 · development
 
 - Check the full backup passphrase before export or import. Older input fields could silently shorten a long entry. All 17 languages now show both limits. The file format and the existing 12–256 UTF-16 code unit range are unchanged.

@@ -497,6 +497,32 @@ function confirmEnteredDate(){
   field.focus({preventScroll:true});field.scrollIntoView({block:'center'})
  }
 }
+// A keyboard or rotation can shorten an open dialog while focus stays put.
+// Adjust only that dialog. Do not refocus, inspect the value or move the page.
+let editorFrame=0;
+function keepDialogEditorVisible(){
+ const field=document.activeElement;
+ if(document.hidden||!(field instanceof HTMLInputElement)||!['text','password'].includes(field.type))return;
+ const dialog=field.closest('dialog[open]');
+ if(!dialog)return;
+ cancelAnimationFrame(editorFrame);
+ editorFrame=requestAnimationFrame(()=>{
+  editorFrame=0;
+  if(document.hidden||!dialog.open||document.activeElement!==field)return;
+  const view=window.visualViewport;
+  if(view&&view.scale>1)return; // Leave a manually zoomed viewport under user control.
+  const box=dialog.getBoundingClientRect(),rect=field.getBoundingClientRect();
+  const start=box.top+dialog.clientTop,offset=view?view.offsetTop:0;
+  const top=Math.max(start,offset);
+  const bottom=Math.min(start+dialog.clientHeight,offset+(view?view.height:innerHeight));
+  if(bottom<=top||!rect.height)return;
+  const spare=Math.max(0,bottom-top-rect.height),pad=Math.min(6,spare/2);
+  if(rect.top>=top+pad&&rect.bottom<=bottom-pad)return;
+  dialog.scrollTop+=rect.top-top-spare/3
+ })
+}
+window.addEventListener('resize',keepDialogEditorVisible);
+window.visualViewport?.addEventListener('resize',keepDialogEditorVisible);
 // The browser can queue close until after the next open. A stale event
 // must not clear a new password, a fresh selection or a replacement draft.
 function afterClose(id,cleanup){
