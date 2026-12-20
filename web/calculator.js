@@ -433,7 +433,7 @@ function comparePeople(explicit){
  }
  const days=Math.abs(serial(b)-serial(a));
  set('older',a<b?copy.older1:b<a?copy.older2:copy.same);
- set('gapAge',days?phrase(a<b?calendar(a,b):calendar(b,a)):'0 '+copy.units);
+ set('gapAge',days?phrase(a<b?calendar(a,b):calendar(b,a)):quantity(0,'day'));
  set('gapDays',copy.elapsed+' · '+num(days));
  $('gap').hidden=false;
  if(explicit){$('gapAge').focus({preventScroll:true});$('gap').scrollIntoView({block:'center'})}

@@ -5,6 +5,9 @@ import android.app.PendingIntent;
 import android.os.Build;
 import android.os.SystemClock;
 import android.content.*;
+import android.icu.text.MeasureFormat;
+import android.icu.util.Measure;
+import android.icu.util.MeasureUnit;
 import android.widget.RemoteViews;
 import android.os.Bundle;
 import org.json.*;
@@ -91,6 +94,18 @@ public final class BloomWidget extends AppWidgetProvider {
             }catch(Exception ignored){}finally{task.finish();}
         });
     }
+    static String dayLabel(Locale locale,long days,String fallback){
+        // The system may substitute an English day unit for Sorani.
+        if(!"ckb".equals(locale.getLanguage())){
+            try{
+                return MeasureFormat.getInstance(locale,MeasureFormat.FormatWidth.WIDE)
+                    .formatMeasures(new Measure(days,MeasureUnit.DAY));
+            }catch(RuntimeException unavailable){
+                // Keep the countdown usable with incomplete device locale data.
+            }
+        }
+        return NumberFormat.getIntegerInstance(locale).format(days)+" "+fallback;
+    }
     static void refresh(Context c,JSONObject state) throws JSONException {
         AppWidgetManager manager=AppWidgetManager.getInstance(c);
         int[] ids=manager.getAppWidgetIds(component(c));
@@ -109,8 +124,8 @@ public final class BloomWidget extends AppWidgetProvider {
             boolean age=person.optBoolean("age");
             String name=person.optString("name","");
             heading=(name.isEmpty()?labels.getString(age?"age":"next"):name)+"  ·  #"+id;
-            NumberFormat nf=NumberFormat.getIntegerInstance(Locale.forLanguageTag(state.optString("lang","en")));
-            value=age?nf.format(years):nf.format(days)+" "+labels.getString("days");
+            Locale locale=Locale.forLanguageTag(state.optString("lang","en"));
+            value=age?NumberFormat.getIntegerInstance(locale).format(years):dayLabel(locale,days,labels.getString("days"));
         }
         boolean dark=state.optBoolean("dark",true);
         rv.setInt(R.id.surface,"setBackgroundResource",dark?R.drawable.widget_background:R.drawable.widget_light);

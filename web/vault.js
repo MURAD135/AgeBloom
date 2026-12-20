@@ -37,7 +37,16 @@ function clearReview(){
  $('conflictList').replaceChildren();$('conflicts').hidden=true;
  $('names').replaceChildren();set('counts','');set('checkText','');
  $('review').hidden=$('restoreCheck').hidden=true;
- $('pick').value='';set('vaultStatus','')
+ $('pick').value='';$('pass').removeAttribute('aria-invalid');set('vaultStatus','')
+}
+// Validate the complete input before starting a transfer. A native maxlength
+// could turn a pasted phrase into a different, shorter one without warning.
+function readyForTransfer(){
+ const field=$('pass');
+ if(field.value.length>=12&&field.value.length<=256)return true;
+ field.setAttribute('aria-invalid','true');
+ set('vaultStatus',copy.passLength);field.focus();
+ return false
 }
 $('backupOpen').onclick=()=>{
  if(!bookReady||!snapshot){message(copy.failed);return}
@@ -48,7 +57,8 @@ $('pass').oninput=clearReview;
 $('pick').oncancel=()=>{clearReview();$('pass').value=''};
 window.addEventListener('pagehide',()=>{clearReview();$('pass').value=''});
 $('exportBook').onclick=async()=>{
- clearReview();const run=generation,book=snapshot;
+ clearReview();if(!readyForTransfer())return;
+ const run=generation,book=snapshot;
  function requireCurrent(){
   if(!bookReady||pendingCommit||!book||book!==snapshot)throw Error('changed');
   if(!androidBook){
@@ -72,7 +82,7 @@ $('exportBook').onclick=async()=>{
 };
 function to64(bytes){let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)}
 $('importBook').onclick=()=>{
- clearReview();if($('pass').value.length<12){set('vaultStatus',copy.password);return}
+ clearReview();if(!readyForTransfer())return;
  if(nativePort)requestDocument('open',null,snapshot.rev);else $('pick').click()
 };
 $('pick').onchange=async()=>{

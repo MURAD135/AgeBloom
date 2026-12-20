@@ -2,9 +2,9 @@
 
 **إنشاء وتطوير مراد عدنان خيون** · **Created & Developed by Murad Adnan Khayoon**
 
-هذا فرع تطوير للإصدار التجريبي **0.9.3-beta15**، البناء 35. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
+هذا فرع تطوير للإصدار التجريبي **0.9.3-beta16**، البناء 36. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
 
-This development branch contains the web app, Android source and offline packaging tools. Build 35 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
+This development branch contains the web app, Android source and offline packaging tools. Build 36 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
 
 ## التشغيل بالعربية
 
@@ -15,6 +15,8 @@ This development branch contains the web app, Android source and offline packagi
 عند ترك الوقت فارغًا تُقدّر المدة انطلاقًا من منتصف الليل المحلي. قد تنقل قواعد الساعة هذا الوقت إلى أول وقت متاح، ويوضح التطبيق الوقت المستخدم والتوقيت المتكرر. يختلف اليوم التقويمي أحيانًا عن 24 ساعة منقضية. تعتمد التحويلات غير الميلادية على بيانات التقويم المتاحة وقد تختلف عن الجداول التاريخية والرؤية المحلية. راجع التاريخ الميلادي قبل اعتماده.
 
 الحساب السريع محلي ومؤقت. يحفظ قسم «أشخاص» ما تختار حفظه. لا يضيف التطبيق طبقة تشفير خاصة إلى قاعدة البيانات المحلية. يُشفّر ملف النقل بعبارة مرور ولا ينقل التذكيرات أو إعدادات الأدوات. احتفظ بنسخة مشفّرة متحققة وعبارتها في مكانين منفصلين قبل تغيير الجهاز أو مسح بياناته. راجع الصورة قبل مشاركتها.
+
+استخدم عبارة مرور من 12 إلى 256 حرفًا للنسخة المشفّرة. تُحسب بعض الرموز حرفين. يرفض هذا البناء العبارة خارج النطاق قبل النقل. إذا تعذّر فتح نسخة قديمة، احتفظ بالأصل وبالجهاز الذي أُنشئت عليه. اختبر الاستعادة في ملف اختبار منفصل قبل استبدال دفتر قائم.
 
 ## Run locally
 
@@ -27,6 +29,8 @@ Download and extract the ZIP, then open [index.html](index.html) in a modern bro
 Age and birthdays use local Gregorian dates. Short months clamp to their last day. February 29 birthdays fall on February 28 in ordinary years. If no birth time is entered, elapsed time is estimated from local midnight, adjusted for any skipped time. The earlier occurrence is used for a repeated hour. Elapsed days are complete 24-hour periods, so they can differ from civil days across daylight saving changes. Treat other calendar dates as guidance and check historical documents before saving.
 
 Quick calculations are local and temporary. People stores names and dates locally when you choose to save them. Only the exported backup file is passphrase-encrypted. It excludes reminders and widget choices. Check shared images for personal details.
+
+Use a passphrase of 12 to 256 characters for the backup file. Some symbols count as two characters. This build checks the complete entry before starting the transfer. If you cannot open an old backup, keep the original file and the source device intact. Test recovery in a separate profile before replacing a book.
 
 ## Build from the source
 
@@ -62,6 +66,8 @@ python checks/run_browser.py
 The test runner uses an isolated browser profile and enables Chromium sandboxing. To use a locally installed Chrome or Edge set `CHROMIUM_PATH` to the executable. The checks include language switching, layout, scrolling, date arithmetic, calendar conversions, invalid input, live updates, encrypted transfer, storage conflicts, privacy, recovery resources and unexpected network requests. Use synthetic records only.
 
 Additional JVM checks in `checks/` use the compiled preview classes and the SDK's `android.jar`. [Validation notes](checks/README.md) describe the separate test paths and their limits.
+
+For the home-screen countdown, compile `checks/WidgetDays.java` as separate test-only Android instrumentation against the preview classes. Target `io.github.murad135.agebloom.preview` on an isolated emulator with the same development certificate. Run the instrumentation class `io.github.murad135.agebloom.WidgetDays` and check for 6,239 values with zero errors. The harness checks the installed formatter. Check the actual launcher and widget visibility separately.
 
 ## الدعم · Support
 

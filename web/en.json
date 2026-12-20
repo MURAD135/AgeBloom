@@ -86,6 +86,7 @@
   "older2": "The second person is older",
   "pair": "Age gap",
   "party": "🎂 Next birthday",
+  "passLength": "Use 12 to 256 characters. Some symbols count as two.",
   "password": "Passphrase (12–256 characters)",
   "people": "People",
   "percent": "Progress through this year of life",

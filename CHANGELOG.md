@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta16 · build 36 · development
+
+- Check the full backup passphrase before export or import. Older input fields could silently shorten a long entry. All 17 languages now show both limits. The file format and the existing 12–256 UTF-16 code unit range are unchanged.
+- Use a localized day unit for equal birth dates, consistent with the duration calculator. On Android, choose the countdown wording for the actual number of days and keep the Sorani label on devices with incomplete translations.
+- يراجع التطبيق عبارة المرور كاملة قبل التصدير أو الاستيراد، ويوضّح الحدين في اللغات الـ17. كان الحقل القديم قد يقتطع جزءًا من عبارة طويلة دون تنبيه. بقي تنسيق الملف ونطاق الطول من 12 إلى 256 وحدة UTF-16 كما هما.
+- عند تطابق تاريخَي الميلاد تظهر صيغة الصفر نفسها المستخدمة لحساب المدة. تراعي أداة Android عدد الأيام المتبقية عند عرض الوحدة وتحافظ على التسمية السورانية.
+
 ## 0.9.3-beta15 · build 35 · development
 
 - On Android, send the final People list position when scrolling ends, so a screen recreated right away can return to the same place. Keep the delayed check for older WebViews, without sending a duplicate position.

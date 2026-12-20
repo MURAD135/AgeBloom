@@ -27,10 +27,10 @@
 <dialog id="vault" aria-labelledby="vaultTitle">
 <h2 id="vaultTitle" data-t="backup"></h2>
 <small data-t="files"></small>
-<label><span data-t="password"></span><input id="pass" type="password" autocomplete="new-password" maxlength="256"></label>
+<label><span data-t="password"></span><input id="pass" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none" aria-describedby="vaultStatus"></label>
+<p role="status" id="vaultStatus"></p>
 <div class="actions"><button id="exportBook" class="primary" data-t="export"></button><button id="importBook" data-t="importBtn"></button></div>
 <input type="file" id="pick" hidden accept=".abloom,application/octet-stream">
-<p role="status" id="vaultStatus"></p>
 <div id="review" hidden><h3 data-t="preview"></h3><p id="counts"></p><div id="conflicts" hidden><p data-t="conflictRule"></p><ol id="conflictList"></ol></div><ul id="names"></ul>
 <div class="actions"><button id="merge" data-t="merge"></button><button id="replace" data-t="replace"></button></div></div>
 <div id="restoreCheck" hidden><b id="checkText"></b><div class="actions"><button id="commitRestore" class="primary" data-t="use"></button></div></div>
