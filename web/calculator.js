@@ -14,8 +14,9 @@ function sorani(d,system){
  return v.day+'ی '+months[system].split('|')[Number(v.month)-1]+'ی '+v.year;
 }
 const dayFormats=new Map();
+const soraniWeekdays='یەکشەممە دووشەممە سێشەممە چوارشەممە پێنجشەممە هەینی شەممە'.split(' ');
 function fmt(d){
- if(lang==='ckb')return 'یەکشەممە دووشەممە سێشەممە چوارشەممە پێنجشەممە هەینی شەممە'.split(' ')[d.getDay()]+'، '+sorani(d,'gregory');
+ if(lang==='ckb')return soraniWeekdays[d.getDay()]+'، '+sorani(d,'gregory');
  const key=locale+'|'+activeZone;
  if(!dayFormats.has(key))dayFormats.set(key,new Intl.DateTimeFormat(locale+'-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
  return dayFormats.get(key).format(d)
@@ -147,6 +148,26 @@ function translated(date,system){
 }
 const wideCalendar=matchMedia('(min-width:760px)');
 let monthChoice=null;
+// Index by Sunday first, independent of the first day displayed in a locale.
+// A single initial can stand for several days. Some WebViews also fall back
+// to English for Sorani even when the app itself is in Sorani.
+const weekdayCodes={
+ ar:'ح ن ث ر خ ج س',ckb:'ی د س چ پ ه ش',en:'Su Mo Tu We Th Fr Sa',
+ fr:'di lu ma me je ve sa',tr:'Pz Pt Sa Ça Pe Cu Ct',es:'do lu ma mi ju vi sá',
+ de:'So Mo Di Mi Do Fr Sa',it:'do lu ma me gi ve sa',pt:'D 2ª 3ª 4ª 5ª 6ª S',
+ nl:'zo ma di wo do vr za',pl:'ni po wt śr cz pt so',ro:'du lu ma mi jo vi sâ',
+ el:'Κυ Δε Τρ Τε Πέ Πα Σά',sv:'sö må ti on to fr lö',uk:'нд пн вт ср чт пт сб',
+ cs:'ne po út st čt pá so',ru:'вс пн вт ср чт пт сб'
+};
+function weekdayLabels(first){
+ const codes=weekdayCodes[lang].split(' ');
+ const names=lang==='ckb'?null:new Intl.DateTimeFormat(locale,{weekday:'long',timeZone:'UTC'});
+ return Array.from({length:7},(_,i)=>{
+  const day=(first+i)%7,cell=node('span',codes[day],'weekday');
+  cell.title=names?names.format(new Date(Date.UTC(2023,0,1+day))):soraniWeekdays[day];
+  return cell;
+ });
+}
 function monthView(date){
  const key=lang+'|'+iso(date);
  const grid=$('monthGrid');
@@ -154,13 +175,11 @@ function monthView(date){
  grid.dataset.date=key;
  set('monthTitle',fmt(date));
  $('monthView').open=monthChoice??wideCalendar.matches;
- const parts=[];
  const year=date.getFullYear(),month=date.getMonth();
  const start=new Date(Date.UTC(year,month,1)),length=new Date(Date.UTC(year,month+1,0)).getUTCDate();
  let first=lang==='en'?0:['ar','ckb'].includes(lang)?6:1;
  try{const loc=new Intl.Locale(locale),info=loc.getWeekInfo?.()||loc.weekInfo;if(info)first=info.firstDay%7}catch{}
- const names=new Intl.DateTimeFormat(locale,{weekday:lang==='ar'||lang==='ckb'?'narrow':'short',timeZone:'UTC'});
- for(let i=0;i<7;i++)parts.push(node('span',names.format(new Date(Date.UTC(2023,0,1+first+i))),'weekday'));
+ const parts=weekdayLabels(first);
  for(let i=0;i<(start.getUTCDay()-first+7)%7;i++)parts.push(node('span',''));
  for(let i=1;i<=length;i++)parts.push(node('span',String(i),i===date.getDate()?'chosen':''));
  grid.replaceChildren(...parts)

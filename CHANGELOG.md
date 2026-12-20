@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta13 · build 33 · development
+
+- Keep each day on one line in the month grid when text is enlarged. Let the grid move below the calendar details on a tablet when the two panels need more space.
+- Use distinct weekday headings in all 17 languages, including Sorani when the system lacks Sorani calendar labels. Let the age counters reflow before a group of digits breaks.
+- Added regression checks for weekday alignment, leap day, selected dates and the six age counters. The age and calendar calculations are unchanged.
+- عند تكبير النص تبقى أرقام الأيام متصلة وتظهر عناوين أيام الأسبوع باختصارات متمايزة. ينتقل تقويم الشهر أسفل التواريخ إذا ضاق العرض، وتتسع بطاقات الإحصاءات للأعداد الكبيرة.
+
 ## 0.9.3-beta12 · build 32 · development
 
 - Let the header, date controls and progress text wrap as the user increases text size. Preserve the whole brand and percentage at narrow widths, and give date and time inputs more space.
