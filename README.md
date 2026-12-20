@@ -2,9 +2,9 @@
 
 **إنشاء وتطوير مراد عدنان خيون** · **Created & Developed by Murad Adnan Khayoon**
 
-هذا فرع تطوير للإصدار التجريبي **0.9.3-beta11**، البناء 31. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
+هذا فرع تطوير للإصدار التجريبي **0.9.3-beta12**، البناء 32. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
 
-This development branch contains the web app, Android source and offline packaging tools. Build 31 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
+This development branch contains the web app, Android source and offline packaging tools. Build 32 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
 
 ## التشغيل بالعربية
 
@@ -39,7 +39,9 @@ python distribution/build_web.py dist/build-30
 
 Use either the `Pages` contents or the `offline/PWA` contents at a dedicated secure origin. These commands only prepare files locally. The offline version needs one successful visit online. A file opened directly cannot exercise the service worker. An origin shares storage across paths. Review the generated privacy drafts before any deployment. [Web template](distribution/templates/PolicyWeb.html) · [Android template](distribution/templates/PolicyAndroid.html).
 
-For Android, use JDK 17, Gradle 8.11.1, Android SDK 36 with Build Tools 35.0.0, and Android Gradle Plugin 8.9.2. Run from the project root with the Android SDK configured.
+The verified Android build uses JDK 17, Gradle 8.14.9, Android SDK 36, Build Tools 35.0.0 and Android Gradle Plugin 8.9.2. Use a maintained, compatible Gradle distribution. Verify its [official checksum](https://gradle.org/release-checksums/) before running it. This project was rechecked with the [8.14.9 security update](https://docs.gradle.org/8.14.9/release-notes.html). Run from the project root with the Android SDK configured.
+
+لإعادة بناء Android استخدم إصدار صيانة مدعومًا من Gradle وتحقّق من بصمة أرشيفه الرسمية. أُعيد التحقق باستخدام الإصدار 8.14.9. إعداد المعاينة خاص بالاختبار. لا تضع مفاتيح توقيع أو بيانات حقيقية في المشروع.
 
 ```sh
 gradle -p android assemblePreview bundleRelease lintPreview lintRelease

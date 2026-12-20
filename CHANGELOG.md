@@ -2,6 +2,14 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta12 · build 32 · development
+
+- Let the header, date controls and progress text wrap as the user increases text size. Preserve the whole brand and percentage at narrow widths, and give date and time inputs more space.
+- Added a regression test for text-only enlargement and updated the Android build guide for the Gradle 8.14.9 security fixes.
+- عند تكبير الخط تتوزع عناصر العنوان والحقول وفق المساحة المتاحة، وتبقى النسبة كاملة. أضفنا فحصًا لتكبير النص وحدّثنا دليل بناء Android.
+
+Calendar conversions still depend on the available tables. The [Hong Kong Observatory](https://www.hko.gov.hk/en/gts/time/conversion.htm) flags a new moon near midnight on 28 September 2057. The tested engines and that table differ on the lunar dates from 28 September through 27 October 2057. Check the relevant historical source before using a calendar conversion for official records.
+
 ## 0.9.3-beta11 · build 31 · development
 
 - The date editor clears its previous error once the corrected date is valid. The date stays in the editor until you confirm. Cancelling keeps the previous date.
