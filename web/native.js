@@ -181,6 +181,13 @@ if(androidBook){
   cancelPosition();
   positionTimer=setTimeout(flushPosition,120)
  },{passive:true});
+ // Activity recreation may close the channel before the debounce fires.
+ // Send only a completed People scroll early. Keep the trailing check for
+ // WebViews without scrollend and for any further movement in this burst.
+ // retainPosition skips an unchanged payload.
+ document.addEventListener('scrollend',()=>{
+  if(positionTimer!==null&&!document.hidden&&!away&&!$('people').hidden)retainPosition()
+ },{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPosition()});
  window.addEventListener('pagehide',flushPosition);
 }

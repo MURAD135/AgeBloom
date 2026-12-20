@@ -2,9 +2,9 @@
 
 **إنشاء وتطوير مراد عدنان خيون** · **Created & Developed by Murad Adnan Khayoon**
 
-هذا فرع تطوير للإصدار التجريبي **0.9.3-beta14**، البناء 34. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
+هذا فرع تطوير للإصدار التجريبي **0.9.3-beta15**، البناء 35. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
 
-This development branch contains the web app, Android source and offline packaging tools. Build 34 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
+This development branch contains the web app, Android source and offline packaging tools. Build 35 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
 
 ## التشغيل بالعربية
 

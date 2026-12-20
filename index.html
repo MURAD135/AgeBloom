@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-pP8U01xMUwKyXIyEY4HpDtP2QNxQS5eodPptdiQtSn8='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-HNbFiL++nmssXaA1O2HCfdH8yZB831OTEiyI+SnRnFM='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -606,9 +606,9 @@ header .settings{max-width:100%;margin-inline-start:auto;gap:4px}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta14</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta15</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta14 (34)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta15 (35)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -2031,6 +2031,13 @@ if(androidBook){
   if(!nativePort||!bookReady||document.hidden||away)return;
   cancelPosition();
   positionTimer=setTimeout(flushPosition,120)
+ },{passive:true});
+ // Activity recreation may close the channel before the debounce fires.
+ // Send only a completed People scroll early. Keep the trailing check for
+ // WebViews without scrollend and for any further movement in this burst.
+ // retainPosition skips an unchanged payload.
+ document.addEventListener('scrollend',()=>{
+  if(positionTimer!==null&&!document.hidden&&!away&&!$('people').hidden)retainPosition()
  },{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPosition()});
  window.addEventListener('pagehide',flushPosition);

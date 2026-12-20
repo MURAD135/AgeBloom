@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta15 · build 35 · development
+
+- On Android, send the final People list position when scrolling ends, so a screen recreated right away can return to the same place. Keep the delayed check for older WebViews, without sending a duplicate position.
+- This position stays in memory for screen recreation in the same process. It does not survive a process restart.
+- عند انتهاء التمرير في قائمة الأشخاص على Android يرسل التطبيق موضع القائمة فورًا لتسهيل الرجوع إليه إذا أُعيد إنشاء الشاشة مباشرة. يبقى التحقق المؤجل للمحركات الأقدم، ولا يتكرر إرسال الموضع نفسه.
+- يُحتفظ بالموضع في الذاكرة عند إعادة إنشاء الشاشة ضمن العملية نفسها، وينتهي الاحتفاظ به عند إغلاق العملية.
+
 ## 0.9.3-beta14 · build 34 · development
 
 - Keep required date fields quiet on first focus and after reset. Native date validation still applies when a person enters a date or submits the form.
