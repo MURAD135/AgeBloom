@@ -427,12 +427,21 @@ $('typeDate').onclick=()=>{
  $('who').value=comparing&&$('birth').value&&!$('other').value?'other':'birth';
  fillDigits();$('entry').showModal();$('dd').focus();$('dd').select();
 };
+function enteredDate(){
+ const [dd,mm,year]=['dd','mm','yyyy'].map(id=>latin($(id).value));
+ if(!/^\d{1,2}$/.test(dd)||!/^\d{1,2}$/.test(mm)||!/^\d{4}$/.test(year))return null;
+ const v=year+'-'+pad(mm)+'-'+pad(dd);
+ return civil(v)?v:null
+}
+// Only dismiss an existing alert once the whole correction is valid.
+// Announcements, focus changes and applying the draft wait for confirmation.
+$('digits').oninput=()=>{
+ if($('entryError').textContent&&enteredDate())set('entryError','')
+};
 $('digits').onsubmit=e=>{
  e.preventDefault();
- const [dd,mm,year]=['dd','mm','yyyy'].map(id=>latin($(id).value));
- if(!/^\d{1,2}$/.test(dd)||!/^\d{1,2}$/.test(mm)||!/^\d{4}$/.test(year)){set('entryError',copy.invalid);return}
- const v=year+'-'+pad(mm)+'-'+pad(dd);
- if(!civil(v)){set('entryError',copy.invalid);return}
+ const v=enteredDate();
+ if(!v){set('entryError',copy.invalid);return}
  if($('who').value==='birth')linkedBirth=null;
  $($('who').value).value=v;
  $('entry').close();confirmEnteredDate()

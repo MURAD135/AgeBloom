@@ -2,9 +2,9 @@
 
 **إنشاء وتطوير مراد عدنان خيون** · **Created & Developed by Murad Adnan Khayoon**
 
-هذا فرع تطوير للإصدار التجريبي **0.9.3-beta09**، البناء 29. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
+هذا فرع تطوير للإصدار التجريبي **0.9.3-beta11**، البناء 31. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
 
-This development branch contains the web app, Android source and offline packaging tools. Build 29 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
+This development branch contains the web app, Android source and offline packaging tools. Build 31 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
 
 ## التشغيل بالعربية
 
@@ -34,7 +34,7 @@ The root `index.html` can be opened directly. After editing `web/`, regenerate i
 
 ```sh
 python assemble.py
-python distribution/build_web.py dist/build-29
+python distribution/build_web.py dist/build-30
 ```
 
 Use either the `Pages` contents or the `offline/PWA` contents at a dedicated secure origin. These commands only prepare files locally. The offline version needs one successful visit online. A file opened directly cannot exercise the service worker. An origin shares storage across paths. Review the generated privacy drafts before any deployment. [Web template](distribution/templates/PolicyWeb.html) · [Android template](distribution/templates/PolicyAndroid.html).

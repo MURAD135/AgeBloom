@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-vkgocE1h8FolCrEKmBXzIqBrjQxpZA8X4PGk29sXjRM='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-JDAwgux/Unxs2PM5vQTjlWDJ5f2ObZ2HPneLSNvHCdI='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -562,9 +562,9 @@ html[dir=ltr] .flower{right:-46px}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta09</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta11</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta09 (29)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta11 (31)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -1015,12 +1015,21 @@ $('typeDate').onclick=()=>{
  $('who').value=comparing&&$('birth').value&&!$('other').value?'other':'birth';
  fillDigits();$('entry').showModal();$('dd').focus();$('dd').select();
 };
+function enteredDate(){
+ const [dd,mm,year]=['dd','mm','yyyy'].map(id=>latin($(id).value));
+ if(!/^\d{1,2}$/.test(dd)||!/^\d{1,2}$/.test(mm)||!/^\d{4}$/.test(year))return null;
+ const v=year+'-'+pad(mm)+'-'+pad(dd);
+ return civil(v)?v:null
+}
+// Only dismiss an existing alert once the whole correction is valid.
+// Announcements, focus changes and applying the draft wait for confirmation.
+$('digits').oninput=()=>{
+ if($('entryError').textContent&&enteredDate())set('entryError','')
+};
 $('digits').onsubmit=e=>{
  e.preventDefault();
- const [dd,mm,year]=['dd','mm','yyyy'].map(id=>latin($(id).value));
- if(!/^\d{1,2}$/.test(dd)||!/^\d{1,2}$/.test(mm)||!/^\d{4}$/.test(year)){set('entryError',copy.invalid);return}
- const v=year+'-'+pad(mm)+'-'+pad(dd);
- if(!civil(v)){set('entryError',copy.invalid);return}
+ const v=enteredDate();
+ if(!v){set('entryError',copy.invalid);return}
  if($('who').value==='birth')linkedBirth=null;
  $($('who').value).value=v;
  $('entry').close();confirmEnteredDate()

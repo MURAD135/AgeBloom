@@ -32,6 +32,10 @@ final class BasicAge {
         activity=a;
         scroll=new ScrollView(a);
         scroll.setFitsSystemWindows(true);
+        // Keep a selectable address at the foot of the page from taking
+        // initial input focus and scrolling a short viewport past the title.
+        scroll.setFocusableInTouchMode(true);
+        scroll.requestFocus();
         body=new LinearLayout(a);body.setOrientation(LinearLayout.VERTICAL);
         body.setPadding(dp(24),dp(36),dp(24),dp(36));scroll.addView(body);
         title=text("",26);

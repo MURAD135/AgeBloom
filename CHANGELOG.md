@@ -2,6 +2,20 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta11 · build 31 · development
+
+- The date editor clears its previous error once the corrected date is valid. The date stays in the editor until you confirm. Cancelling keeps the previous date.
+- Added a regression check for the 17 languages and the system language setting, including Arabic and Persian digits, century leap years, keyboard focus and edits to the second date.
+- يختفي تنبيه التاريخ السابق عند تصحيح التاريخ بالكامل. تظل الأرقام في نافذة التحرير حتى تعتمدها، ويمكنك الإلغاء للاحتفاظ بالتاريخ السابق.
+
+## 0.9.3-beta10 · build 30 · development
+
+- Keep the title and date button in view when the Android basic calculator opens on a short display. The support address remains selectable and keyboard navigation still reaches it.
+- Added a screen hierarchy check for initial placement and keyboard focus in the English basic calculator. See the usage notes in `checks/basic_focus.py`.
+- تبقى بداية الحاسبة ظاهرة عند فتح الوضع الأساسي في شاشة أفقية قصيرة. يظل بريد الدعم قابلًا للتحديد، ويمكن الانتقال إليه بلوحة المفاتيح.
+
+This development update retains the calendar, data storage and release limitations below.
+
 ## 0.9.3-beta09 · build 29 · development
 
 - Added Android source, local reminders, widgets, a protected transfer flow and a Gregorian fallback for devices without a recent WebView.
