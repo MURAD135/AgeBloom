@@ -24,7 +24,7 @@
         <provider android:name=".CardProvider" android:authorities="${applicationId}.card"
             android:exported="false" android:grantUriPermissions="true"/>
         <activity android:name=".BloomActivity" android:exported="true" android:resizeableActivity="true"
-            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|density|screenLayout"
+            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode|density|screenLayout|fontScale"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

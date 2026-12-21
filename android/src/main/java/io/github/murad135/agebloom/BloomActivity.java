@@ -33,6 +33,7 @@ public final class BloomActivity extends Activity {
     private boolean recovery,settingsKnown;
     private volatile boolean mainAssetFailed;
     private int nativeNightMode;
+    private float fontScale;
     private void appearance(String key,String value){
         if(value==null)return;
         if("language".equals(key)&&value.matches("ar|ckb|de|en|es|fr|it|nl|pt|tr|pl|cs|el|sv|ro|uk|ru|system"))
@@ -298,6 +299,7 @@ public final class BloomActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        fontScale=getResources().getConfiguration().fontScale;
         if(state!=null){
             nextPicker=state.getInt("nextPicker",100);
             interrupted=state.getBoolean("wasPicking",false);
@@ -568,6 +570,19 @@ public final class BloomActivity extends Activity {
     }
     @Override public void onConfigurationChanged(android.content.res.Configuration config){
         super.onConfigurationChanged(config);
+        if(fontScale!=config.fontScale && config.fontScale>0f && Float.isFinite(config.fontScale)){
+            fontScale=config.fontScale;
+            if(isFinishing()||isDestroyed())return;
+            // Text in the fallback screens uses Android sp units. Let Android
+            // inflate it with the updated metrics, as it did before.
+            if(page==null){recreate();return;}
+            // Retain the live document and its accessibility tree. Derive an
+            // absolute zoom from the current scale, never from the previous zoom.
+            WebSettings settings=page.getSettings();
+            int percent=Math.max(1,(int)(fontScale*100f));
+            if(settings.getTextZoom()!=percent)settings.setTextZoom(percent);
+            page.invalidate();
+        }
         if((basic!=null||recovery)&&"system".equals(uiTheme)&&nativeNightMode!=nightMode())
             updateNative();
     }

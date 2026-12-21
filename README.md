@@ -2,9 +2,11 @@
 
 **إنشاء وتطوير مراد عدنان خيون** · **Created & Developed by Murad Adnan Khayoon**
 
-هذا فرع تطوير للإصدار التجريبي **0.9.3-beta19**، البناء 39. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
+هذا فرع تطوير للإصدار التجريبي **0.9.3-beta20**، البناء 40. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
 
-This development branch contains the web app, Android source and offline packaging tools. Build 39 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
+This development branch contains the web app, Android source and offline packaging tools. Build 40 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
+
+في نسخة Android 40 يمكن تعديل حجم خط النظام داخل شاشة الأشخاص. لا يزال التحقق من قارئ الشاشة بعد إعادة إنشاء النشاط لأسباب أخرى مفتوحًا. لا تستخدم بيانات حقيقية في اختبارات التطوير.
 
 ## التشغيل بالعربية
 
@@ -72,3 +74,9 @@ For the home-screen countdown, compile `checks/WidgetDays.java` as separate test
 ## الدعم · Support
 
 murad.support@gmail.com · لا ترسل تواريخ ميلاد أو نسخًا احتياطية أو عبارات مرور. Please omit personal records, backups and passphrases from reports.
+
+### Android font changes
+
+`checks/FontScale.java` is a separate test-only instrumentation class. Target `io.github.murad135.agebloom.preview` in a disposable profile using the development certificate, a recent WebView and the normal 100% system font size. The class exercises the activity callback with 115%, 85%, 150%, 200% and 100%. Check `handlesFontScale=true`, `retainedAndScaled=5` and the success result. The test does not change system settings.
+
+Also use the system font control while People is open. Check that the text actually changes, Search stays reachable by touch exploration, the next swipe reaches the first record and the list returns to its previous position. Check a full activity recreation independently. Verify that covered content remains inaccessible before the next frame and that saved records and reminders do not change.

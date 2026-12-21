@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta20 · build 40 · development
+
+- Changing Android's font size now resizes the text inside the current WebView. This keeps the People screen and its search field in place. The native fallback still uses Android's text scaling.
+- Check text zoom and page retention separately from full activity recreation. On the Android 16 tablet emulator, a full recreation sometimes left visible controls out of the screen reader's navigation. Keep that case open for verification on other devices and WebView versions.
+- عند تغيير حجم خط Android يتغير حجم النص داخل الصفحة المفتوحة. يبقى تبويب الأشخاص وحقل البحث متاحين دون إعادة إنشاء الشاشة لهذا التغيير. يستخدم الوضع الأساسي مقياس النص في النظام.
+- يبقى اختبار إعادة إنشاء الشاشة بالكامل مستقلًا عن تغيير الخط. غابت بعض عناصر الواجهة المرئية عن تنقّل قارئ الشاشة في محاكي تابلت Android 16 بعد إعادة إنشاء الشاشة. يلزم التحقق على أجهزة وإصدارات أخرى من WebView.
+
 ## 0.9.3-beta19 · build 39 · development
 
 - Return focus to the button that opened About. If you move on immediately, closing About no longer redirects the next keystroke or takes focus from the answer.
