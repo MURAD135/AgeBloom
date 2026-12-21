@@ -2,6 +2,14 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta18 · build 38 · development
+
+- Move focus to the answer on every explicit calculation, even when a screen reader activates the button twice without changing the date. Keep calendar and projection updates from interrupting the answer. Direct requests for those values still announce changes.
+- On Android, return from the scrolled results to the calculation button. Closing either date dialog returns focus to its own button. Confirming a date still moves to the result or to a missing field.
+- Exercise both calculators, the calendar tabs, projections, date dialogs and validation in 17 languages at three viewport sizes.
+- عند تكرار الحساب ينتقل التركيز إلى النتيجة حتى لو بقي التاريخ نفسه. تبقى تفاصيل التقويم والعمر في تاريخ آخر متاحة للقراءة عند طلبها.
+- في أندرويد يعيد زر الرجوع التركيز من النتائج إلى زر الحساب عند تمرير الصفحة. ويعيد إلغاء إدخال التاريخ الميلادي أو الهجري التركيز إلى الزر الذي فتح النافذة.
+
 ## 0.9.3-beta17 · build 37 · development
 
 - Keep the focused text field in view when the available height of a dialog changes, including when rotating a phone with the keyboard open. Reposition the dialog contents without refocusing the control or reading the entry.

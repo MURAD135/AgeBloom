@@ -197,7 +197,12 @@ function showDates(){
  label.textContent=L?L[['gregory','hijri','chinese','solar'][i]]:name;value.textContent=translated(date,system);row.append(label,value);return row;
  }));
 }
-document.querySelectorAll('[data-which]').forEach(btn=>btn.onclick=()=>{which=btn.dataset.which;showDates()});
+// Re-enable an announcement when the user asks for that particular value.
+function liveValue(id,enabled){
+ const el=$(id),priority=enabled?'polite':'off';
+ if(el.getAttribute('aria-live')!==priority)el.setAttribute('aria-live',priority)
+}
+document.querySelectorAll('[data-which]').forEach(btn=>btn.onclick=()=>{liveValue('dates',true);which=btn.dataset.which;showDates()});
 let comparing=false,shownDate='',birth=null,birthClock='',stamp='';
 function set(id,value){if($(id).textContent!==value)$(id).textContent=value}
 function compare(){
@@ -282,6 +287,9 @@ function sameBirth(){
  return !!birth&&!comparing&&$('birth').value===iso(birth)&&$('time').value===birthClock&&validClock(birth,birthClock)
 }
 function calculate(explicit){
+ // The heading carries the result. A simultaneous live ISO date, calendar
+ // or projection can interrupt it. Keep validation alerts independent.
+ for(const id of ['dateHint','dates','reach','future'])liveValue(id,!explicit);
  if(!explicit||!sameBirth())clearResult();
  else if(birth<=new Date()){
   if(which!=='birth'){which='birth';showDates()}tick();showResult();return
@@ -295,8 +303,14 @@ function calculate(explicit){
  set('msg',L?L.invalid:'اختر تاريخًا من عام 1800 حتى اليوم، ووقتًا لا يتجاوز اللحظة الحالية.');return}
  birth=b;birthClock=clock;which='birth';$('results').hidden=$('more').hidden=false;tick();compare();showGoal();if(explicit)showResult()
 };
+function focusAnswer(heading){
+ // A screen reader may activate a visible control without moving DOM
+ // focus off the previous answer. A deliberate repeat needs a new event.
+ if(document.activeElement===heading)heading.blur();
+ heading.focus({preventScroll:true})
+}
 function showResult(){
- $('age').focus({preventScroll:true});
+ focusAnswer($('age'));
  $('summary').scrollIntoView({block:'start',behavior:'instant'});
  resultAnchor=true;
 }
@@ -351,7 +365,7 @@ $('gregOpen').onclick=()=>{
  target.focus();try{target.showPicker?.()}catch{}
 };
 $('form').onsubmit=e=>{e.preventDefault();calculate(true)};
-$('target').oninput=$('target').onchange=compare;
+$('target').oninput=$('target').onchange=()=>{liveValue('future',true);compare()};
 $('example').onclick=()=>{linkedBirth=null;$('birth').value='2000-02-29';$('time').value='08:30';if(comparing)$('other').value='2003-05-01';calculate(true)};
 function eraseResultText(){
  for(const id of ['born','age','birthday','mark','when','assumption','gapAge','gapDays','older','percent','count','reach','distance'])set(id,'');
@@ -436,7 +450,7 @@ function comparePeople(explicit){
  set('gapAge',days?phrase(a<b?calendar(a,b):calendar(b,a)):quantity(0,'day'));
  set('gapDays',copy.elapsed+' · '+num(days));
  $('gap').hidden=false;
- if(explicit){$('gapAge').focus({preventScroll:true});$('gap').scrollIntoView({block:'center'})}
+ if(explicit){focusAnswer($('gapAge'));$('gap').scrollIntoView({block:'center'})}
 }
 function latin(value){
  return value.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
@@ -451,14 +465,23 @@ function showGoal(){
  const d=shift(birth,Number(v)*12),days=serial(d)-serial(new Date());
  set('reach',fmt(d));set('distance',days===0?copy.today:(days>0?copy.remaining:copy.ago)+' · '+num(Math.abs(days)));
 }
-$('goal').oninput=showGoal;
-document.querySelectorAll('[data-years]').forEach(b=>b.onclick=()=>{$('goal').value=b.dataset.years;showGoal()});
+function readGoal(){liveValue('reach',true);showGoal()}
+$('goal').oninput=readGoal;
+document.querySelectorAll('[data-years]').forEach(b=>b.onclick=()=>{$('goal').value=b.dataset.years;readGoal()});
 function fillDigits(){
  const [year,month,date]=$($('who').value).value.split('-');
  $('dd').value=date||'';$('mm').value=month||'';$('yyyy').value=year||'';
  set('entryError','');
 }
 $('who').onchange=fillDigits;
+// An accessibility click need not focus its button. Give showModal the
+// correct return target even if the previous answer still has focus.
+for(const id of ['typeDate','hijriOpen']){
+ const opener=$(id);
+ opener.addEventListener('click',()=>{
+  if(document.activeElement!==opener)opener.focus()
+ },true)
+}
 $('typeDate').onclick=()=>{
  $('who').value=comparing&&$('birth').value&&!$('other').value?'other':'birth';
  fillDigits();$('entry').showModal();$('dd').focus();$('dd').select();
@@ -547,7 +570,17 @@ afterClose('about',()=>{$('policy').open=false;source.focus()});
 $('closeAbout').onclick=()=>$('about').close();
 function bloomBack(){
  const modal=document.querySelector('dialog[open]');if(modal){modal.close();return true}
- if(window.scrollY>20){window.scrollTo(0,0);return true}
+ if(window.scrollY>20){
+  const focused=document.activeElement;
+  window.scrollTo(0,0);
+  if(!$('calculator').hidden&&$('readingPane').contains(focused)){
+   resultAnchor=false;
+   const control=$('form').querySelector('button');
+   control.focus({preventScroll:true});
+   control.scrollIntoView({block:'nearest',behavior:'instant'})
+  }
+  return true
+ }
  if(comparing||$('calculator').hidden){mode(false);return true}
  return false;
 }
