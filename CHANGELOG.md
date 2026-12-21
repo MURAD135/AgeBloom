@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta21 · build 41 · development
+
+- Keep scrolling inside an open dialog when you reach its top or bottom. The page behind the dialog should stay where you left it. Support for the backdrop and short dialogs varies by browser and WebView version.
+- Check both About buttons, both scroll directions, the backdrop, keyboard dismissal, focus and normal scrolling after closing. Keep the previous font change and full recreation tests separate.
+- عند بلوغ بداية نافذة مفتوحة أو نهايتها يبقى التمرير داخلها في المحركات الداعمة. يختلف التعامل مع النوافذ القصيرة والخلفية باختلاف المتصفح وإصدار WebView.
+- شملت الاختبارات فتح نافذة المعلومات من أعلى الصفحة وأسفلها، والرجوع بالزر ولوحة المفاتيح، والتأكد من عودة التمرير بعد الإغلاق. تبقى فحوص تغيير حجم الخط وإعادة إنشاء الشاشة مستقلة.
+
 ## 0.9.3-beta20 · build 40 · development
 
 - Changing Android's font size now resizes the text inside the current WebView. This keeps the People screen and its search field in place. The native fallback still uses Android's text scaling.

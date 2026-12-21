@@ -82,7 +82,9 @@ footer{display:grid;justify-items:center;gap:6px}
 footer button{background:none;border:0}
 summary{min-height:48px;padding-block:10px}
 dialog{color:var(--ink);width:min(450px,94%);padding:22px;border-radius:24px;border:1px solid var(--line);max-height:90dvh}
-dialog::backdrop{background:#031813a6}
+/* Keep vertical swipes within the open window without freezing the page or changing its width. */
+dialog[open]{overscroll-behavior-y:contain}
+dialog::backdrop{background:#031813a6;overflow:hidden;overscroll-behavior-y:contain;touch-action:pan-x pinch-zoom}
 dialog h2{margin:0 0 12px}
 dialog p{overflow-wrap:anywhere}
 #digits{display:grid;grid-template-columns:1fr;margin:0}
@@ -606,9 +608,9 @@ header .settings{max-width:100%;margin-inline-start:auto;gap:4px}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta20</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta21</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta20 (40)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta21 (41)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>

@@ -2,11 +2,11 @@
 
 **إنشاء وتطوير مراد عدنان خيون** · **Created & Developed by Murad Adnan Khayoon**
 
-هذا فرع تطوير للإصدار التجريبي **0.9.3-beta20**، البناء 40. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
+هذا فرع تطوير للإصدار التجريبي **0.9.3-beta21**، البناء 41. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
 
-This development branch contains the web app, Android source and offline packaging tools. Build 40 is a test build. [Changes and limitations](CHANGELOG.md) explain the current scope.
+This development branch contains the web app, Android source and offline packaging tools. Build 41 is a test build. It keeps vertical scrolling inside open dialogs on supported browsers. [Changes and limitations](CHANGELOG.md) explain the current scope.
 
-في نسخة Android 40 يمكن تعديل حجم خط النظام داخل شاشة الأشخاص. لا يزال التحقق من قارئ الشاشة بعد إعادة إنشاء النشاط لأسباب أخرى مفتوحًا. لا تستخدم بيانات حقيقية في اختبارات التطوير.
+في Android يمكن تغيير حجم الخط مع بقاء شاشة الأشخاص مفتوحة. يحافظ هذا البناء على موضع الصفحة عند التمرير داخل النوافذ في المحركات الداعمة. لا يزال التحقق من قارئ الشاشة بعد إعادة إنشاء النشاط لأسباب أخرى مفتوحًا. لا تستخدم بيانات حقيقية في اختبارات التطوير.
 
 ## التشغيل بالعربية
 
