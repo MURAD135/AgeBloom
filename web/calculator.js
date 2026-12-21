@@ -474,9 +474,9 @@ function fillDigits(){
  set('entryError','');
 }
 $('who').onchange=fillDigits;
-// An accessibility click need not focus its button. Give showModal the
-// correct return target even if the previous answer still has focus.
-for(const id of ['typeDate','hijriOpen']){
+// A click need not focus its button. Set the return target before
+// showModal: a queued close event may run after the user's next action.
+for(const id of ['typeDate','hijriOpen','aboutOpen','aboutLink']){
  const opener=$(id);
  opener.addEventListener('click',()=>{
   if(document.activeElement!==opener)opener.focus()
@@ -557,16 +557,15 @@ afterClose('entry',()=>{
  if(document.activeElement===document.body)$('typeDate').focus()
 });
 $('cancel').onclick=()=>$('entry').close();
-let source;
 function renderPolicy(){
  set('storageInfo',androidBook?copy.androidStorage:copy.webStorage);
  set('privacyUse',copy.privacyUse);
  set('privacyScope',androidBook?copy.privacyDevice:copy.privacyHost)
 }
 for(const id of ['aboutOpen','aboutLink'])$(id).onclick=()=>{
- source=$(id);renderPolicy();$('policy').open=false;$('about').showModal();$('about').scrollTop=0
+ renderPolicy();$('policy').open=false;$('about').showModal();$('about').scrollTop=0
 };
-afterClose('about',()=>{$('policy').open=false;source.focus()});
+afterClose('about',()=>{$('policy').open=false});
 $('closeAbout').onclick=()=>$('about').close();
 function bloomBack(){
  const modal=document.querySelector('dialog[open]');if(modal){modal.close();return true}

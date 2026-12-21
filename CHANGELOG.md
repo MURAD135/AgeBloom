@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta19 · build 39 · development
+
+- Return focus to the button that opened About. If you move on immediately, closing About no longer redirects the next keystroke or takes focus from the answer.
+- Test both About buttons and both ways of closing the dialog in 17 languages on narrow and wide screens.
+- عند إغلاق نافذة «حول التطبيق» يعود التركيز إلى الزر الذي فتحها. إذا انتقلت فورًا إلى زر آخر أو أجريت حسابًا، يبقى التركيز على اختيارك الجديد.
+- يشمل الاختبار زرّي فتح النافذة وإغلاقها بزر الإغلاق أو بالرجوع في 17 لغة على شاشات ضيقة وعريضة.
+
 ## 0.9.3-beta18 · build 38 · development
 
 - Move focus to the answer on every explicit calculation, even when a screen reader activates the button twice without changing the date. Keep calendar and projection updates from interrupting the answer. Direct requests for those values still announce changes.

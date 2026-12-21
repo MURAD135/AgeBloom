@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-lGEwZ6u9syyuaEi6HNz47OHK/21x1aZzkw7QbaDZyXg='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-jIjLticGA2uVu1UBrzx2R472/1W84aL16yumdBr92H4='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -606,9 +606,9 @@ header .settings{max-width:100%;margin-inline-start:auto;gap:4px}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta18</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta19</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta18 (38)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta19 (39)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -1106,9 +1106,9 @@ function fillDigits(){
  set('entryError','');
 }
 $('who').onchange=fillDigits;
-// An accessibility click need not focus its button. Give showModal the
-// correct return target even if the previous answer still has focus.
-for(const id of ['typeDate','hijriOpen']){
+// A click need not focus its button. Set the return target before
+// showModal: a queued close event may run after the user's next action.
+for(const id of ['typeDate','hijriOpen','aboutOpen','aboutLink']){
  const opener=$(id);
  opener.addEventListener('click',()=>{
   if(document.activeElement!==opener)opener.focus()
@@ -1189,16 +1189,15 @@ afterClose('entry',()=>{
  if(document.activeElement===document.body)$('typeDate').focus()
 });
 $('cancel').onclick=()=>$('entry').close();
-let source;
 function renderPolicy(){
  set('storageInfo',androidBook?copy.androidStorage:copy.webStorage);
  set('privacyUse',copy.privacyUse);
  set('privacyScope',androidBook?copy.privacyDevice:copy.privacyHost)
 }
 for(const id of ['aboutOpen','aboutLink'])$(id).onclick=()=>{
- source=$(id);renderPolicy();$('policy').open=false;$('about').showModal();$('about').scrollTop=0
+ renderPolicy();$('policy').open=false;$('about').showModal();$('about').scrollTop=0
 };
-afterClose('about',()=>{$('policy').open=false;source.focus()});
+afterClose('about',()=>{$('policy').open=false});
 $('closeAbout').onclick=()=>$('about').close();
 function bloomBack(){
  const modal=document.querySelector('dialog[open]');if(modal){modal.close();return true}
