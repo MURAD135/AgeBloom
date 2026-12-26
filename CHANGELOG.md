@@ -2,6 +2,12 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta32 · build 52 · Android preview
+
+- تراعي أزرار التصدير والاستيراد والإلغاء في النافذة القصيرة عرض الكلمات، وتنتقل إلى سطر إضافي عند الحاجة. بقي ترتيب الانتقال بلوحة المفاتيح كما هو، دون تصغير الخط أو مساحة اللمس.
+- Short backup dialogs let words determine the space each action needs. Buttons can move to a new line while keeping text size, minimum touch area and focus order.
+- Added double-size text and activation checks in all 17 languages. Existing checks, calculations, storage, Android permissions and signing settings are unchanged.
+
 ## 0.9.3-beta31 · build 51 · Android preview
 
 - في نافذة النسخة الاحتياطية على الهاتف القصير تجتمع أزرار التصدير والاستيراد والإلغاء في صف واحد فوق لوحة المفاتيح، حتى عند ظهور تنبيه طول عبارة المرور. يبقى التمرير متاحًا عند تضييق المساحة أو تكبير الخط.

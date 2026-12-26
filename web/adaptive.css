@@ -50,13 +50,14 @@
  #vaultStatus{margin-block:2px;line-height:1.35}
  #vaultStatus:empty{margin:0}
  #vault[open]:has(>#review[hidden]):has(>#restoreCheck[hidden]){
-  display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);
-  align-content:start;column-gap:8px
+  display:flex;flex-wrap:wrap;align-content:flex-start;column-gap:8px;
+  max-width:calc(100% - 12px)
  }
- #vaultTitle,#vault>small,#vault>label,#vaultStatus{grid-column:1/-1}
- #vault>.actions{margin-block:6px 0;align-items:stretch;gap:8px}
- #vault>.actions button{min-width:0;padding-inline:5px}
- #vault>[data-close]{margin-block:6px 0;padding-inline:5px}
+ #vaultTitle,#vault>small,#vault>label,#vaultStatus{flex:0 0 100%;min-width:0}
+ #vault>.actions{flex:2 1 auto;min-width:0;margin:0;gap:0 8px;align-items:stretch}
+ #vault>.actions button,#vault>[data-close]{
+  flex:1 1 auto;min-width:0;max-width:100%;padding-inline:5px;margin-block:6px 0
+ }
 }
 #names{overflow-wrap:anywhere;max-height:22vh;overflow-y:auto}
 #options{margin-top:14px}#allowAlerts{margin-top:10px}
