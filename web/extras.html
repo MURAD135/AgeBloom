@@ -6,9 +6,10 @@
 <label><span data-t="month"></span><input id="hMonth" inputmode="numeric" maxlength="2" placeholder="09"></label>
 <label><span data-t="year"></span><input id="hYear" inputmode="numeric" maxlength="4" placeholder="1446"></label>
 </div>
-<p data-t="lunarRule"></p><small data-t="note"></small>
 <p id="converted" role="status"></p>
-<div class="actions"><button class="primary" id="useHijri" data-t="use" disabled></button><button data-close data-t="cancel"></button></div>
+<small id="lunarCheck" data-t="lunarCheck"></small>
+<div class="actions"><button class="primary" id="useHijri" data-t="use" aria-describedby="converted lunarCheck" disabled></button><button data-close data-t="cancel"></button></div>
+<p data-t="lunarRule"></p>
 </dialog>
 <dialog id="palette" aria-labelledby="appearanceTitle">
 <h2 id="appearanceTitle" data-t="themeTitle"></h2>

@@ -1,4 +1,25 @@
 let nativePort=null;
+// Scroll and show the result immediately. Let the WebView confirm its own
+// drawing state before the document hands off focus. Only an opaque sequence
+// number crosses the existing private port. At most one request can win.
+let frameSequence=0,answerFrame=null;
+function whenAnswerDrawable(signal,action){
+ if(!nativePort||!bookReady){action();return}
+ const id=++frameSequence;
+ function clear(){
+  clearTimeout(watchdog);
+  if(answerFrame?.id===id)answerFrame=null
+ }
+ function advance(){
+  if(signal.aborted||answerFrame?.id!==id)return;
+  clear();action()
+ }
+ // A lost response must never leave keyboard navigation waiting indefinitely.
+ const watchdog=setTimeout(advance,800);
+ answerFrame={id,advance};
+ signal.addEventListener('abort',clear,{once:true});
+ try{postNative('answerFrame',id)}catch{advance()}
+}
 let widgetSlots=null,choiceVersion='',editorVersion='';
 let pendingCommit=null;
 let legacyCache=false;
@@ -217,6 +238,10 @@ window.addEventListener('message',event=>{
  nativePort=event.ports[0];
  nativePort.onmessage=({data})=>{
   const msg=JSON.parse(data);
+  if(msg.type==='answerFrame'){
+   if(answerFrame&&answerFrame.id===msg.payload)answerFrame.advance();
+   return
+  }
   if(['data','saved','cancelled','error'].includes(msg.type)&&msg.request){
    documentResult(msg);return
   }

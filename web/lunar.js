@@ -39,19 +39,27 @@ function lunarPeriod(a,z){
  if(anchor(delta)>serial(z))delta--;
  return [Math.floor(delta/12),delta%12,serial(z)-anchor(delta)];
 }
-function previewLunar(){
+function previewLunar(editingYear=false){
  $('useHijri').disabled=true;
  const fields=['hYear','hMonth','hDay'].map(id=>latin($(id).value.trim()));
+ // Keep the live region quiet while the date is incomplete. Invalidate
+ // the previous preview immediately, including when a digit is erased.
+ if(!fields.every(Boolean)||(editingYear&&/^\d{1,3}$/.test(fields[0]))){
+  set('converted','');return null
+ }
  try{
   if(!fields.every(s=>/^\d+$/.test(s)))throw Error('input');
   const date=fromLunar(...fields.map(Number));
-  if(!civil(iso(date)))throw Error('future');
+  if(!civil(iso(date))){set('converted',copy.futureBirth);return null}
   set('converted',fmt(date)+' · '+translated(date,'islamic-umalqura'));
   $('useHijri').disabled=false;
   return iso(date);
- } catch{set('converted',fields.some(Boolean)?copy.invalid:'');return null}
+ } catch{set('converted',umm?copy.lunarInvalid:copy.unavailable);return null}
 }
-$('lunarDialog').oninput=previewLunar;
+$('lunarDialog').oninput=event=>previewLunar(event.target===$('hYear'));
+$('hYear').onblur=()=>{
+ if($('lunarDialog').open&&/^\d{1,3}$/.test(latin($('hYear').value.trim())))previewLunar()
+};
 function clearLunarEntry(){
  for(const id of ['hYear','hMonth','hDay'])$(id).value='';
  set('converted','')

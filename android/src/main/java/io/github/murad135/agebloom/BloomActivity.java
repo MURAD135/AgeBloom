@@ -115,6 +115,27 @@ public final class BloomActivity extends Activity {
         try{channel.postMessage(new WebMessage(new JSONObject().put("type",type).put("payload",value).toString()));}
         catch(Exception ignored){}
     }
+    // The packaged document can ask whether its latest state is drawable.
+    // No user data or accessibility settings are needed for this exchange.
+    private int answerFrame;
+    private void awaitAnswerFrame(int sequence){
+        final WebView view=page;
+        final WebMessagePort port=channel;
+        if(sequence<=0||view==null||port==null||!admitting||!resumed||!hasWindowFocus())return;
+        answerFrame=sequence;
+        try{
+            view.postVisualStateCallback(sequence,new WebView.VisualStateCallback(){
+                @Override public void onComplete(long id){
+                    if(view!=page||channel!=port||answerFrame!=id||id!=sequence)return;
+                    answerFrame=0;
+                    if(admitting&&resumed&&hasWindowFocus()&&!isDestroyed()&&!isFinishing())
+                        reply("answerFrame",sequence);
+                }
+            });
+        }catch(IllegalStateException unavailable){
+            answerFrame=0; // The document also tolerates a missing response.
+        }
+    }
     private void handle(WebMessage message){
         String op="",requestId="";
         try{
@@ -132,6 +153,12 @@ public final class BloomActivity extends Activity {
                 stopDocument();protectContent(hasWindowFocus());return;
             }
             if(!ready&&!"readBook".equals(operation))return;
+            if("answerFrame".equals(operation)){
+                Object ticket=m.opt("payload");
+                if(raw.length()<=64&&m.length()==2&&ticket instanceof Integer)
+                    awaitAnswerFrame((Integer)ticket);
+                return;
+            }
             if("readBook".equals(operation)||"writeBook".equals(operation)||"preference".equals(operation)){
                 JSONObject body=m.getJSONObject("payload");
                 if("preference".equals(operation))appearance(body.optString("key"),body.optString("value"));
@@ -432,7 +459,7 @@ public final class BloomActivity extends Activity {
         }
         if(allow==admitting)return;
         admitting=allow;
-        if(!allow){frames.cover();return;}
+        if(!allow){answerFrame=0;frames.cover();return;}
         // A split-screen tap can give us focus *before* Android delivers the
         // original touch. Admit gestures begun after the uncovered frame only.
         final int ticket=frames.begin();

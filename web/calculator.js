@@ -345,6 +345,10 @@ function focusAnswer(heading){
  for(const name of ['pointerdown','wheel','keydown','input','change','focusin','visibilitychange','pagehide'])
   window.addEventListener(name,cancelAnswerFocus,options);
  const top=scrollY;
+ // A reader who left and returned before the host reply still owns the page.
+ window.addEventListener('scroll',()=>{
+  if(Math.abs(scrollY-top)>1)cancelAnswerFocus()
+ },options);
  function afterRender(action){
   requestAnimationFrame(()=>{
    if(!task.signal.aborted)requestAnimationFrame(()=>{if(!task.signal.aborted)action()})
@@ -354,7 +358,7 @@ function focusAnswer(heading){
   return !document.hidden&&document.activeElement===origin&&!document.querySelector('dialog[open]')&&
    Math.abs(scrollY-top)<=1
  }
- afterRender(()=>{
+ whenAnswerDrawable(task.signal,()=>afterRender(()=>{
   if(!current()){cancelAnswerFocus();return}
   const position=heading.getBoundingClientRect().top;
   // Recheck the next presentation. Never pull the reader back after
@@ -366,7 +370,7 @@ function focusAnswer(heading){
    if(box.height&&box.bottom>0&&box.top<innerHeight&&Math.abs(position-box.top)<=1)
     moveAnswerFocus(heading)
   })
- })
+ }))
 }
 function moveAnswerFocus(heading){
  // A screen reader may activate a visible control without moving DOM

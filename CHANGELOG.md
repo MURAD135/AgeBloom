@@ -2,6 +2,15 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta30 · build 50 · Android preview
+
+- يظهر المقابل الميلادي تحت حقول التاريخ الهجري مباشرة. يظل تنبيه اختلاف الرؤية ظاهرًا، ويمكنك التمرير إلى شرح مرجع أم القرى. بقي شرح التقاويم الأربعة في صفحة النتائج.
+- تتوقف المعاينة عند حذف رقم. تميّز الرسائل في اللغات الـ17 بين التاريخ غير الصحيح وتاريخ الميلاد المستقبلي، وتترك لك مجالًا لإكمال السنة.
+- يظهر العمر فور الحساب. يطلب التطبيق إشارة جاهزية الرسم من WebView عبر القناة المحلية قبل نقل التركيز. تحمل الرسالة رقمًا متسلسلًا فقط، ويُلغي التمرير أو تغيير الاختيار الطلب القديم.
+- Gregorian previews appear next to the Hijri fields. The local sighting warning remains by the action. Scroll for the full calendar guidance.
+- Incomplete Hijri entries clear the previous preview. Future birthdays and invalid dates get distinct guidance in all 17 languages.
+- The Android page waits for the rendering acknowledgement before handing off focus. Scrolling and subsequent input take priority. Calendar tables, data formats and permissions are unchanged.
+
 ## 0.9.3-beta29 · build 49 · Android preview
 
 - يظهر العمر بتدرّج لوني من دون تحريك العنوان رأسيًا. تحتفظ النتيجة بمكانها عند اختيار تقليل الحركة.
