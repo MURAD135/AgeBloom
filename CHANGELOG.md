@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta28 · build 48 · Android preview
+
+- يظهر العمر أو فرق العمر فور الحساب. ينتقل التركيز بعد تنشيط الزر وإتاحة رسم النتيجة. إذا بدأت بالتمرير أو التحرير أو فتحت نافذة أخرى، تحافظ الصفحة على موضعك.
+- تبقى الحاسبة والتقويمات والمحطات في مسار تمرير واحد. لم تتغير طرق الحساب أو بيانات الأشخاص أو الصلاحيات.
+- Android positions the result immediately and lets the button activation finish before moving focus. New navigation, input or a dialog cancels the pending move. This applies to age and age difference.
+- The calendar methods, stored records, permissions and scrolling layout are unchanged. This is an internal preview.
+
 ## 0.9.3-beta27 · build 47 · Android preview
 
 - تظهر النتيجة في موضع القراءة قبل أن ينتقل إليها تركيز لوحة المفاتيح أو قارئ الشاشة. يشمل ذلك العمر وفرق العمر.

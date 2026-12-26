@@ -292,6 +292,7 @@ function tick(){
  set('count',(serial(prev)===serial(now)?(L?L.happy+' ':'اليوم عيد ميلادك! '):'')+(L?L.left+' ':'المتبقي ')+quantity(Math.floor(left/86400),'day')+' • '+[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(pad).join(':'));
 }
 function clearResult(){
+ cancelAnswerFocus();
  for(const id of ['yearStart','yearEnd']){set(id,'');$(id).removeAttribute('datetime')}
  $('bar').removeAttribute('aria-valuetext');
  $('gap').hidden=$('birthdayStrip').hidden=$('dateHint').hidden=true;
@@ -328,7 +329,34 @@ function calculate(explicit){
  set('msg','');$('gap').hidden=true;stamp='';
  birth=b;birthClock=clock;which='birth';$('results').hidden=$('more').hidden=false;tick();compare();showGoal();if(explicit)showResult()
 };
+let pendingAnswer=null;
+function cancelAnswerFocus(){
+ if(!pendingAnswer)return;
+ pendingAnswer.abort();
+ pendingAnswer=null
+}
 function focusAnswer(heading){
+ cancelAnswerFocus();
+ if(!androidBook){moveAnswerFocus(heading);return}
+ // WebView also forwards focus for the initiating button. Let its activation
+ // finish and give the newly visible result a render opportunity first.
+ // The scroll and the calculation have already happened synchronously.
+ const task=pendingAnswer=new AbortController(),origin=document.activeElement;
+ const options={capture:true,passive:true,signal:task.signal};
+ for(const name of ['pointerdown','wheel','keydown','input','change','focusin','visibilitychange','pagehide'])
+  window.addEventListener(name,cancelAnswerFocus,options);
+ requestAnimationFrame(()=>{
+  if(task.signal.aborted)return;
+  requestAnimationFrame(()=>{
+   if(task.signal.aborted)return;
+   cancelAnswerFocus();
+   if(document.hidden||document.activeElement!==origin||document.querySelector('dialog[open]'))return;
+   const box=heading.getBoundingClientRect();
+   if(box.height&&box.bottom>0&&box.top<innerHeight)moveAnswerFocus(heading)
+  })
+ })
+}
+function moveAnswerFocus(heading){
  // A screen reader may activate a visible control without moving DOM
  // focus off the previous answer. A deliberate repeat needs a new event.
  if(document.activeElement===heading)heading.blur();
@@ -467,6 +495,7 @@ function translateTools(){
  showGoal();
 }
 function mode(pair){
+ cancelAnswerFocus();
  panel('calculator');
  if(!pair&&sameBirth()&&birth<=new Date()){
   if(which!=='birth'){which='birth';showDates()}
@@ -624,11 +653,13 @@ for(const id of ['aboutOpen','aboutLink'])$(id).onclick=()=>{
 afterClose('about',()=>{$('policy').open=false});
 $('closeAbout').onclick=()=>$('about').close();
 function bloomBack(){
+ const handingOff=!!pendingAnswer;
+ cancelAnswerFocus();
  const modal=document.querySelector('dialog[open]');if(modal){modal.close();return true}
  if(window.scrollY>20){
   const focused=document.activeElement;
   window.scrollTo(0,0);
-  if(!$('calculator').hidden&&$('readingPane').contains(focused)){
+  if(!$('calculator').hidden&&(handingOff||$('readingPane').contains(focused))){
    resultAnchor=false;
    const control=$('form').querySelector('button');
    control.focus({preventScroll:true});
