@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta31 · build 51 · Android preview
+
+- في نافذة النسخة الاحتياطية على الهاتف القصير تجتمع أزرار التصدير والاستيراد والإلغاء في صف واحد فوق لوحة المفاتيح، حتى عند ظهور تنبيه طول عبارة المرور. يبقى التمرير متاحًا عند تضييق المساحة أو تكبير الخط.
+- بقيت أحجام الخط وأهداف اللمس كما هي، وتظل مراجعة السجلات وتأكيد الاستعادة في ترتيبهما السابق. لم تتغيّر البيانات أو صيغتها أو الحسابات أو الأذونات.
+- The compact backup dialog groups export, import and cancel above the keyboard. It keeps the passphrase guidance visible, with scrolling available on smaller or enlarged layouts.
+- Text size, tap targets, record review and restore confirmation order are preserved. Calculation, data format and permissions remain unchanged.
+
 ## 0.9.3-beta30 · build 50 · Android preview
 
 - يظهر المقابل الميلادي تحت حقول التاريخ الهجري مباشرة. يظل تنبيه اختلاف الرؤية ظاهرًا، ويمكنك التمرير إلى شرح مرجع أم القرى. بقي شرح التقاويم الأربعة في صفحة النتائج.

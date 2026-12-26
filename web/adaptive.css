@@ -39,14 +39,24 @@
 #cardBox .check{margin:0}
 #cardName,#alias{direction:inherit}
 #vault label,#widgetBox label,#palette label,#lunarFor{margin-block:12px}
-/* Keep the entry and all three actions in view above a phone keyboard.
-   The dialog still scrolls with longer translations or enlarged text. */
-@media(max-height:500px){
- #vault{padding:12px 16px;max-height:calc(100dvh - 16px)}
+/* Keep the encrypted backup field, its warning and all three actions
+   together above the keyboard. The review and confirmation still use the
+   original document order and scrolling, including on older WebViews. */
+@media(max-height:540px){
+ #vault{padding:10px 12px;width:min(540px,96%);max-height:calc(100dvh - 12px)}
  #vaultTitle{margin-bottom:6px}
- #vault label{margin-block:6px}
+ #vault>small{line-height:1.45}
+ #vault label{margin-block:5px}
+ #vaultStatus{margin-block:2px;line-height:1.35}
  #vaultStatus:empty{margin:0}
- #vault>.actions{margin-block:8px}
+ #vault[open]:has(>#review[hidden]):has(>#restoreCheck[hidden]){
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+  align-content:start;column-gap:8px
+ }
+ #vaultTitle,#vault>small,#vault>label,#vaultStatus{grid-column:1/-1}
+ #vault>.actions{margin-block:6px 0;align-items:stretch;gap:8px}
+ #vault>.actions button{min-width:0;padding-inline:5px}
+ #vault>[data-close]{margin-block:6px 0;padding-inline:5px}
 }
 #names{overflow-wrap:anywhere;max-height:22vh;overflow-y:auto}
 #options{margin-top:14px}#allowAlerts{margin-top:10px}
