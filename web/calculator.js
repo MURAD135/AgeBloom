@@ -346,8 +346,10 @@ function alignAnswer(){
  alignedEnd=alignedY+innerHeight
 }
 function showResult(){
- focusAnswer($('age'));
+ // A reader can query the bounds at the instant of focus. Move first,
+ // so the heading is already inside the viewport at that instant.
  alignAnswer();
+ focusAnswer($('age'));
  resultAnchor=true
 }
 // Android can retain the previous pixel offset as one column becomes two.
@@ -498,7 +500,7 @@ function comparePeople(explicit){
  set('gapAge',days?phrase(a<b?calendar(a,b):calendar(b,a)):quantity(0,'day'));
  set('gapDays',copy.elapsed+' · '+num(days));
  $('gap').hidden=false;
- if(explicit){focusAnswer($('gapAge'));$('gap').scrollIntoView({block:'center'})}
+ if(explicit){$('gap').scrollIntoView({block:'center',behavior:'instant'});focusAnswer($('gapAge'))}
 }
 function latin(value){
  return value.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));

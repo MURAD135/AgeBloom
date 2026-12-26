@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta27 · build 47 · Android preview
+
+- تظهر النتيجة في موضع القراءة قبل أن ينتقل إليها تركيز لوحة المفاتيح أو قارئ الشاشة. يشمل ذلك العمر وفرق العمر.
+- عندما تقلّ المساحة المتاحة بسبب لوحة المفاتيح، تتقارب عناصر نافذة النسخة المشفّرة لتسهيل الوصول إلى حقل الإدخال والتصدير والاستيراد والإلغاء. بقي حجم الأزرار والخط كما هو.
+- The page positions the age or age gap before focusing its heading. The focus event can refer to the result at its final reading position.
+- The encrypted backup dialog uses tighter spacing on short screens. Text size, touch targets, date calculations, file formats and permissions are unchanged.
+
 ## 0.9.3-beta26 · build 46 · Android preview
 
 - على الشاشات عالية الكثافة تُرسم البتلات الاثنتا عشرة بخط بيضاوي مباشر. يظل سُمك الخط بعد التحجيم 1.25 بكسل CSS، وتبقى حقول التاريخ وزر الحساب والنتيجة في مواضعها.

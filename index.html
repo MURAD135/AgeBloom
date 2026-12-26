@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-SaiCDR5GEhBCW8K/fNj4SshmVbt9dKdT5h9QlFdjxLA='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-j9XbfmZV5tWh6aqGgPKwzL9VbOVVQQH/uzpvY7gpO/w='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -200,6 +200,15 @@ input,select{min-width:0}
 #cardBox .check{margin:0}
 #cardName,#alias{direction:inherit}
 #vault label,#widgetBox label,#palette label,#lunarFor{margin-block:12px}
+/* Keep the entry and all three actions in view above a phone keyboard.
+   The dialog still scrolls with longer translations or enlarged text. */
+@media(max-height:500px){
+ #vault{padding:12px 16px;max-height:calc(100dvh - 16px)}
+ #vaultTitle{margin-bottom:6px}
+ #vault label{margin-block:6px}
+ #vaultStatus:empty{margin:0}
+ #vault>.actions{margin-block:8px}
+}
 #names{overflow-wrap:anywhere;max-height:22vh;overflow-y:auto}
 #options{margin-top:14px}#allowAlerts{margin-top:10px}
 #options select,dialog select{width:100%}
@@ -703,9 +712,9 @@ html:has(#age:focus){overflow-anchor:none}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta26</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta27</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta26 (46)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta27 (47)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -1075,8 +1084,10 @@ function alignAnswer(){
  alignedEnd=alignedY+innerHeight
 }
 function showResult(){
- focusAnswer($('age'));
+ // A reader can query the bounds at the instant of focus. Move first,
+ // so the heading is already inside the viewport at that instant.
  alignAnswer();
+ focusAnswer($('age'));
  resultAnchor=true
 }
 // Android can retain the previous pixel offset as one column becomes two.
@@ -1227,7 +1238,7 @@ function comparePeople(explicit){
  set('gapAge',days?phrase(a<b?calendar(a,b):calendar(b,a)):quantity(0,'day'));
  set('gapDays',copy.elapsed+' · '+num(days));
  $('gap').hidden=false;
- if(explicit){focusAnswer($('gapAge'));$('gap').scrollIntoView({block:'center'})}
+ if(explicit){$('gap').scrollIntoView({block:'center',behavior:'instant'});focusAnswer($('gapAge'))}
 }
 function latin(value){
  return value.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
