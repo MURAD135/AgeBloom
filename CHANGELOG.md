@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta29 · build 49 · Android preview
+
+- يظهر العمر بتدرّج لوني من دون تحريك العنوان رأسيًا. تحتفظ النتيجة بمكانها عند اختيار تقليل الحركة.
+- تنتقل الصفحة إلى النتيجة فور الحساب. يتحقق Android من ثبات موضع القراءة قبل نقل التركيز. إذا بدأت التمرير أو عدت إلى التحرير، يبقى اختيارك الجديد هو المعتمد.
+- The age heading fades in at a fixed position. Reduced motion still shows the result without animation.
+- The page scrolls to the result immediately. The embedded page rechecks the reading position before handing off focus. Further input, scrolling or navigation cancels the handoff. No changes to calendar methods, permissions or record formats.
+
 ## 0.9.3-beta28 · build 48 · Android preview
 
 - يظهر العمر أو فرق العمر فور الحساب. ينتقل التركيز بعد تنشيط الزر وإتاحة رسم النتيجة. إذا بدأت بالتمرير أو التحرير أو فتحت نافذة أخرى، تحافظ الصفحة على موضعك.

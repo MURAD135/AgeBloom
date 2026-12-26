@@ -338,21 +338,33 @@ function cancelAnswerFocus(){
 function focusAnswer(heading){
  cancelAnswerFocus();
  if(!androidBook){moveAnswerFocus(heading);return}
- // WebView also forwards focus for the initiating button. Let its activation
- // finish and give the newly visible result a render opportunity first.
- // The scroll and the calculation have already happened synchronously.
+ // Keep the immediate scroll independent of accessibility focus. A WebView
+ // can still be finishing the button activation on the first rendered frame.
  const task=pendingAnswer=new AbortController(),origin=document.activeElement;
  const options={capture:true,passive:true,signal:task.signal};
  for(const name of ['pointerdown','wheel','keydown','input','change','focusin','visibilitychange','pagehide'])
   window.addEventListener(name,cancelAnswerFocus,options);
- requestAnimationFrame(()=>{
-  if(task.signal.aborted)return;
+ const top=scrollY;
+ function afterRender(action){
   requestAnimationFrame(()=>{
-   if(task.signal.aborted)return;
+   if(!task.signal.aborted)requestAnimationFrame(()=>{if(!task.signal.aborted)action()})
+  })
+ }
+ function current(){
+  return !document.hidden&&document.activeElement===origin&&!document.querySelector('dialog[open]')&&
+   Math.abs(scrollY-top)<=1
+ }
+ afterRender(()=>{
+  if(!current()){cancelAnswerFocus();return}
+  const position=heading.getBoundingClientRect().top;
+  // Recheck the next presentation. Never pull the reader back after
+  // a scroll, a different selection, or a change to the active pane.
+  afterRender(()=>{
    cancelAnswerFocus();
-   if(document.hidden||document.activeElement!==origin||document.querySelector('dialog[open]'))return;
+   if(!current())return;
    const box=heading.getBoundingClientRect();
-   if(box.height&&box.bottom>0&&box.top<innerHeight)moveAnswerFocus(heading)
+   if(box.height&&box.bottom>0&&box.top<innerHeight&&Math.abs(position-box.top)<=1)
+    moveAnswerFocus(heading)
   })
  })
 }

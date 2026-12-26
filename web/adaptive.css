@@ -116,7 +116,8 @@ button:disabled{opacity:.58;cursor:default}
 #age:focus-visible{outline:2px solid var(--active);outline-offset:3px}
 #lunarSummary{border-color:currentColor;border-width:0;padding:12px 0 0}
 #lunarAge{font-size:17px}
-@media(prefers-reduced-motion:no-preference){#age:focus{animation:reveal .16s ease-out}@keyframes reveal{from{opacity:.55;transform:translateY(4px)}}}
+/* Keep the focused heading's accessibility bounds fixed during the fade. */
+@media(prefers-reduced-motion:no-preference){#age:focus{animation:reveal .16s ease-out}@keyframes reveal{from{opacity:.55}}}
 #conflictList{overflow:auto;max-height:24vh;padding-inline-start:20px;overflow-wrap:anywhere}
 #conflicts{background:var(--wash);padding:10px;border-radius:12px}
 #peopleTools{display:none}
