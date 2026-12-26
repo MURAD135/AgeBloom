@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta26 · build 46 · Android preview
+
+- على الشاشات عالية الكثافة تُرسم البتلات الاثنتا عشرة بخط بيضاوي مباشر. يظل سُمك الخط بعد التحجيم 1.25 بكسل CSS، وتبقى حقول التاريخ وزر الحساب والنتيجة في مواضعها.
+- يستمر عرض العمر في صفحة واحدة يمكن تمريرها. لم تتغيّر الحسابات أو السجلات أو الأذونات. هذا بناء اختبار داخلي.
+- On dense displays the twelve petals use the SVG ellipse stroke at its natural scale. The final stroke stays 1.25 CSS pixels wide. The input controls, results, calculations, storage and permissions are unchanged.
+- This Android preview supersedes build 45, which was held back after slow first-result measurements on the Android 17 test phone.
+
 ## 0.9.3-beta25 · build 45 · Android preview
 
 - حافظت البطاقة على زهرتها ذات البتلات الاثنتي عشرة. أصبحت الزهرة رسمًا متجهيًا ثابتًا داخل الصفحة عند البناء، ولا تعترض لمس الحقول أو تنقّل قارئ الشاشة.

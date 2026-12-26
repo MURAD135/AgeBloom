@@ -150,12 +150,12 @@ button:disabled{opacity:.58;cursor:default}
 #inputPane .hero{background:#0e483d}
 [data-tone=iris] #inputPane .hero{background:#543161}
 [data-tone=sea] #inputPane .hero{background:#104866}
-.flower{width:177px;height:177px;top:-53px;left:-46px}
+.flower{--flower-side:177;top:-53px;left:-46px}
 html[dir=ltr] .flower{right:-46px}
 .brand strong small:not([hidden]){display:inline-block;vertical-align:baseline;direction:ltr;letter-spacing:0;font-size:13px;color:var(--active)}
 @media(max-width:414px){
  .brand strong small:not([hidden]){font-size:12px;margin-inline-start:3px}
- .flower{width:142px;height:142px;top:-43px}
+ .flower{--flower-side:142;top:-43px}
 }
 #entry form .parts label{font-weight:650}
 #dates>div{padding-block:9px}
