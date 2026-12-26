@@ -1,24 +1,34 @@
 # AgeBloom · عُمري
 
-A browser-based age calculator by **Murad Adnan Khayoon · مراد عدنان خيون**.
+**إنشاء وتطوير مراد عدنان خيون** · **Created & Developed by Murad Adnan Khayoon**
+
+[جرّب عُمري مباشرة · Open AgeBloom](https://murad135.github.io/AgeBloom/) · [خصوصية الويب · Web privacy](https://murad135.github.io/AgeBloom/privacy.html)
+
+نسخة الويب التجريبية **0.9.3-beta21**، البناء **41**. افتح الرابط في Safari أو متصفح حديث يدعم JavaScript. لا تحتاج إلى تنزيل ملفات أو إنشاء حساب.
 
 ## التشغيل بالعربية
 
-نزّل المشروع من **Code → Download ZIP** وفك الضغط، ثم افتح ملف **index.html** في متصفح حديث يدعم JavaScript. قد لا يعمل التطبيق في معاينة الملفات على الهاتف.
+اختر «جرّب مثالًا» أو أدخل تاريخ الميلاد الميلادي والوقت إن كان معلومًا. ينقلك «احسب عمري» إلى النتيجة. يمكنك أيضًا اختيار «كتابة التاريخ» وإدخال اليوم والشهر والسنة بالأرقام.
 
-أدخل تاريخ الميلاد الميلادي والوقت إن كان معلومًا، أو اختر «جرّب مثالًا». تظهر النتيجة تلقائيًا وينقلك زر الحساب إليها. يمكنك تبديل اللغة من أعلى الصفحة ومقارنة تاريخ الميلاد واليوم وعيد الميلاد القادم بأربعة تقويمات.
+يعتمد الحساب على تاريخ الجهاز وتوقيته المحليين. عند ترك الوقت فارغًا يبدأ التقدير عند منتصف الليل أو أول وقت متاح. قد تختلف التحويلات التاريخية وتقويم أم القرى عن المراجع الأخرى والرؤية المحلية.
 
-يُفترض منتصف الليل عند ترك الوقت فارغًا. يعتمد الحساب على توقيت الجهاز، وقد يختلف تقويم أم القرى عن الرؤية المحلية. يعمل الملف محليًا ولا يرسل تاريخ الميلاد أو يخزّنه.
+لا يرسل التطبيق مدخلات الحاسبة إلى خادم. الحساب السريع مؤقت، أما التفضيلات والأشخاص الذين تحفظهم فيبقون في تخزين المتصفح دون تشفير إضافي. قد تصل إليها صفحات أخرى على المضيف نفسه. استخدم بيانات افتراضية للتجربة. يتلقى GitHub طلبات تحميل الموقع.
 
-## Run locally
+## Use the web preview
 
-Download and extract the ZIP, then open [index.html](index.html) in a modern browser with JavaScript enabled. No build, account or runtime dependencies are required. File previews may disable scripts.
+Open the link above in a modern JavaScript-enabled browser. No account or installation is needed. For a local copy, extract the ZIP and open [index.html](index.html) in a browser. File previews may disable scripts.
 
-- Arabic, Sorani Kurdish, English, Turkish and French.
+- 17 languages including Arabic, Sorani Kurdish, English, Turkish and French.
 - Calendar age, live elapsed seconds, birthday countdown, thousand-day milestones and age on a chosen date.
 - Gregorian, Umm al-Qura, Chinese and Solar Hijri date displays using browser calendar data. Availability and historical conversions depend on the browser.
 
-Age and birthdays use local Gregorian dates. Short months clamp to their last day. February 29 birthdays fall on February 28 in ordinary years. The time defaults to local midnight. Elapsed days are complete 24-hour periods, so they can differ from calendar days across daylight saving changes. The standalone app does not persist or transmit birth dates.
+Age and birthdays use local Gregorian dates. Short months clamp to their last day. February 29 birthdays fall on February 28 in ordinary years. A missing time defaults to local midnight or the first time available. Elapsed time can differ from calendar days across daylight saving changes.
+
+Quick calculations are temporary. The app does not send calculator entries to a server. Preferences and people you choose to save remain in browser storage without additional encryption and may be accessible to other pages on the same origin. Use synthetic dates for testing. GitHub receives site requests.
+
+## Pages build
+
+The site uses the static Pages output from [build 41](https://github.com/MURAD135/AgeBloom/tree/ab2ed778a1e9652af983281bddc936d724cca2a3). In a separate checkout of that revision, set the narrow form input size in `web/shell.html` to 16px and label the web notice in `distribution/templates/PolicyWeb.html` as “مسودة إشعار الخصوصية” and “Draft privacy notice”. Run `python assemble.py` and `python distribution/build_web.py dist/site`. Only the three files in `dist/site/Pages` belong in the web package. This is a web preview. The application script is unchanged.
 
 ## Browser tests
 
