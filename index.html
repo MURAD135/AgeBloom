@@ -3,13 +3,14 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-b5DJwgVPWXvB0HJHCx/B+TUHM0wfp+qFKSKsA+LSRBk='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-SaiCDR5GEhBCW8K/fNj4SshmVbt9dKdT5h9QlFdjxLA='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
 .hero{background:radial-gradient(ellipse at 5% 99%,#267a66,transparent 65%),#103e37;color:white;border-radius:27px;padding:clamp(20px,4vw,36px);position:relative;overflow:hidden;isolation:isolate}
-.flower{position:absolute;left:-45px;top:-67px;width:240px;height:240px;z-index:-1;opacity:.42;transform:rotate(12deg)}
-i{position:absolute;width:27%;height:49%;left:36.5%;top:1%;border:1.5px solid #c8f5b4;border-radius:100%;transform-origin:center bottom}
+.flower{position:absolute;left:-45px;top:-67px;width:240px;height:240px;z-index:-1;opacity:.42;transform:rotate(12deg);pointer-events:none;fill:none;stroke:#c8f5b4;stroke-width:1px}
+.flower ellipse{vector-effect:non-scaling-stroke}
+@media(min-resolution:1.5dppx){.flower{stroke-width:1.25px}}
 h1{font-size:clamp(26px,5vw,39px);margin:0;line-height:1.45}p{margin:6px 0}.hero p{color:#e0f5e9;max-width:80%}
 form,.grid,.pair{display:grid;gap:12px}form{margin-top:22px;grid-template-columns:1.3fr 1fr auto;align-items:end}label{display:grid;gap:6px;font-size:14px;min-width:0}input{width:100%;direction:ltr;color:#173c34;font-size:16px}form button{background:#d4f69f;color:#123c32;border:none;padding-inline:22px}
 #msg{color:#ffdfae}h2{font-size:19px;margin:22px 0 10px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pair{grid-template-columns:1fr 1fr}
@@ -594,7 +595,7 @@ html:has(#age:focus){overflow-anchor:none}
 <dialog id="confirmDelete" aria-labelledby="deleteQuestion"><h2 id="deleteQuestion" data-t="confirm"></h2><p id="deleting"></p><div class="actions"><button id="keep" autofocus data-t="cancel"></button><button id="erase" data-t="remove"></button></div></dialog>
 
 <div id="calculator">
-<div id="inputPane"><div class="hero"><div class="flower" aria-hidden="true"></div>
+<div id="inputPane"><div class="hero"><svg class="flower" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(0 100 100)"/><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(30 100 100)"/><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(60 100 100)"/><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(90 100 100)"/><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(120 100 100)"/><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(150 100 100)"/><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(180 100 100)"/><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(210 100 100)"/><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(240 100 100)"/><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(270 100 100)"/><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(300 100 100)"/><ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate(330 100 100)"/></svg>
 <h1>كم مضى من عمرك؟</h1><p>اكتشف يوم ميلادك، وشاهد ثواني عمرك تتغيّر أمامك.</p>
 <form id="form" autocomplete="off" novalidate>
 <label>الميلاد (ميلادي)<input id="birth" type="date" required min="1800-01-01" aria-describedby="dateHint"></label>
@@ -697,9 +698,9 @@ html:has(#age:focus){overflow-anchor:none}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta24</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta25</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta24 (44)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta25 (45)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -792,9 +793,6 @@ function phrase(a){
 }
 
 
-for(let j=0;j<12;j++){
- const petal=document.createElement('i');petal.style.transform='rotate('+j*30+'deg)';document.querySelector('.flower').append(petal);
-}
 const cells=['شهر تقويمي مكتمل','أسبوع مكتمل','يوم كامل','ساعة','دقيقة','ثانية'].map(label=>{
  const tile=document.createElement('div'),v=document.createElement('b'),s=document.createElement('span');
  tile.className='tile';s.textContent=label;v.dir='ltr';v.style.textAlign='right';tile.append(v,s);$('grid').append(tile);return v;

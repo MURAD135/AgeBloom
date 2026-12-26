@@ -69,9 +69,6 @@ function phrase(a){
 }
 
 
-for(let j=0;j<12;j++){
- const petal=document.createElement('i');petal.style.transform='rotate('+j*30+'deg)';document.querySelector('.flower').append(petal);
-}
 const cells=['شهر تقويمي مكتمل','أسبوع مكتمل','يوم كامل','ساعة','دقيقة','ثانية'].map(label=>{
  const tile=document.createElement('div'),v=document.createElement('b'),s=document.createElement('span');
  tile.className='tile';s.textContent=label;v.dir='ltr';v.style.textAlign='right';tile.append(v,s);$('grid').append(tile);return v;

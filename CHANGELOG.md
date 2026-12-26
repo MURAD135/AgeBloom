@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta25 · build 45 · Android preview
+
+- حافظت البطاقة على زهرتها ذات البتلات الاثنتي عشرة. أصبحت الزهرة رسمًا متجهيًا ثابتًا داخل الصفحة عند البناء، ولا تعترض لمس الحقول أو تنقّل قارئ الشاشة.
+- يُبقي هذا التغيير حساب العمر والتقويمات والتذكيرات وقاعدة البيانات والأذونات كما هي.
+- The calculator keeps its twelve-petal motif. It is now an inline vector drawn from the bundled page, without constructing rotated borders at startup.
+- The ornament has no external resources and stays outside pointer and accessibility navigation. Calculation, storage, reminders and permissions are unchanged.
+
 ## 0.9.3-beta24 · build 44 · Android preview
 
 - في الهاتف الضيق عند تكبير الخط، تظهر أيقونات التنقل إلى جانب التسميات ويجتمع خيارا اللغة والمظهر في عمود. يوفر ذلك مساحة للتاريخ وزر الحساب عند الرجوع من النتيجة.

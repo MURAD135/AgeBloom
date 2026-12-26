@@ -13,6 +13,10 @@ gradle=(root/'android/build.gradle').read_text()
 version=re.search(r"versionName '([^']+)'",gradle)[1]
 code=re.search(r"versionCode (\d+)",gradle)[1]
 html=read('shell.html').replace('%%STYLE%%',read('style.css')).replace('%%PANELS%%',read('panels.html'))
+# Keep the ornament in the offline page. Each petal occupies 27% by 49%
+# of the square, with its stroke inset and its tip at the shared centre.
+petals=''.join(f'<ellipse cx="100" cy="51" rx="26.2" ry="48.2" transform="rotate({angle} 100 100)"/>' for angle in range(0,360,30))
+html=html.replace('%%PETALS%%',petals)
 html=html.replace('%%VERSION%%',version).replace('%%CODE%%',code)
 html=html.replace('%%EXTRA%%',read('extras.html')).replace('%%WIDE%%',read('adaptive.css'))
 scripts=['calculator.js','people.js','lunar.js','extras.js','vault.js','native.js','startup.js']
