@@ -17,7 +17,7 @@ section,.tile{padding:18px;border:1px solid #e1e5dc;background:#fffefa;border-ra
 section{margin-top:14px}.tile b,section b{display:block;font-size:clamp(18px,3.6vw,26px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.tile span{font-size:14px;color:#49655e}.tile:last-child{background:#daf2df}
 #summary{background:#e4efda;border:none}#age{font-size:clamp(22px,4.7vw,35px);line-height:1.5;margin:8px 0}
 progress{width:100%;height:10px;border:0;border-radius:8px;overflow:hidden;background:#c2d6bc;accent-color:#216958}progress::-webkit-progress-bar{background:#c2d6bc}progress::-webkit-progress-value{background:#216958;border-radius:8px}
-#celebrate{background:#ffe5d4}#milestone{background:#fff3c9}.pair section{border:0}footer{text-align:center;margin:24px 0}details{margin:20px 0;font-size:14px}summary{cursor:pointer}#example{font-size:14px;border:none;background:transparent;text-decoration:underline;text-underline-offset:5px}#reset{background:transparent;font-size:13px;min-height:39px} [hidden]{display:none!important}
+footer{text-align:center;margin:24px 0}details{margin:20px 0;font-size:14px}summary{cursor:pointer}#example{font-size:14px;border:none;background:transparent;text-decoration:underline;text-underline-offset:5px}#reset{background:transparent;font-size:13px;min-height:39px} [hidden]{display:none!important}
 @media(max-width:620px){form{grid-template-columns:1.25fr 1fr;gap:10px}form button{grid-column:1/-1}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile,section{padding:13px}.pair{grid-template-columns:1fr;gap:0}.flower{opacity:.23}header small{display:none}input{padding:7px 3px}}
 
 .tabs{display:flex;background:#eef1e9;border-radius:14px;padding:4px;margin:12px 0 4px}
@@ -70,7 +70,6 @@ section,.tile{background:var(--panel);border-color:var(--line)}
 #dates>div{border-color:var(--line);padding-block:10px}
 #dates>div:last-child{border:none}
 #dates span{font-size:16px}
-.dark #celebrate{background:#50352b}.dark #milestone{background:#433c21}
 .dark progress{accent-color:#d5f799;background:#405c4a}
 .dark progress::-webkit-progress-value{background:#d5f799}
 .dark progress::-webkit-progress-bar{background:#405c4a}
@@ -103,7 +102,7 @@ dialog p{overflow-wrap:anywhere}
  #form.two{grid-template-columns:repeat(2,minmax(0,1fr))}
  #form button{grid-column:1/-1}
  #form label{font-size:13px}
- #form input{padding-inline:4px;font-size:15px}
+ #form input{padding-inline:4px;font-size:16px}
  .choices{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:414px){#form,#form.two{grid-template-columns:1fr}.brand svg{display:none}.brand{display:block}.brand span{display:block}.settings select{max-width:88px;padding:4px}.brand strong{font-size:19px}.brand span{font-size:11.5px}}
@@ -139,34 +138,47 @@ dialog p{overflow-wrap:anywhere}
 <div class="settings">
 <button id="theme"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg></button>
 <select id="language" aria-label="اللغة"><option value="ar">العربية</option><option value="ckb">کوردی</option><option value="en">English</option><option value="tr">Türkçe</option><option value="fr">Français</option></select></div></header>
-<nav class="tabs modes"><button id="single" aria-pressed="true"></button><button id="pair" aria-pressed="false"></button><button id="durationTab" data-t="interval"></button><button id="peopleTab" data-t="people"></button></nav>
+<nav class="tabs modes">
+<div class="modePair"><button id="single" aria-pressed="true"></button><button id="pair" aria-pressed="false"></button></div>
+<div class="modePair"><button id="durationTab" data-t="interval"></button><button id="peopleTab" data-t="people"></button></div>
+</nav>
 %%PANELS%%
 <div id="calculator">
 <div id="inputPane"><div class="hero"><div class="flower" aria-hidden="true"></div>
 <h1>كم مضى من عمرك؟</h1><p>اكتشف يوم ميلادك، وشاهد ثواني عمرك تتغيّر أمامك.</p>
-<div class="entryModes">
- <button id="gregOpen" data-t="gregory"></button>
- <button id="hijriOpen" aria-haspopup="dialog" data-t="hijri"></button>
- <button id="typeDate" aria-haspopup="dialog"></button>
-</div>
 <form id="form" autocomplete="off" novalidate>
 <label>الميلاد (ميلادي)<input id="birth" type="date" required min="1800-01-01" aria-describedby="dateHint"></label>
 <label>الوقت (اختياري)<input id="time" type="time"></label>
 <label id="otherLabel" hidden><span id="otherTitle"></span><input type="date" id="other" min="1800-01-01"></label>
 <output dir="ltr" id="dateHint" hidden></output>
 <button>احسب عمري</button>
-</form><div class="actionline"><button id="example">جرّب مثالًا</button><button id="reset">مسح البيانات</button></div><div role="alert" id="msg"></div></div>
+</form><div role="alert" id="msg"></div>
+<div class="entryModes">
+ <button id="gregOpen" data-t="gregory"></button>
+ <button id="hijriOpen" aria-haspopup="dialog" data-t="hijri"></button>
+ <button id="typeDate" aria-haspopup="dialog"></button>
+</div>
+<div class="actionline"><button id="example">جرّب مثالًا</button><button id="reset">مسح البيانات</button></div></div>
 <div class="line"><small>حساب محلي بلا حفظ أو إرسال</small><button id="paletteOpen" data-t="themeTitle"></button></div>
-<div id="birthdayStrip" hidden><div><small data-t="next"></small><strong id="nextLine"></strong></div><bdi id="daysLeft"></bdi></div></div>
+</div>
 <div id="readingPane"><section id="gap" hidden><small id="older"></small><b tabindex="-1" id="gapAge"></b><div id="gapDays"></div></section>
 <div id="results" hidden>
 <section id="summary"><div class="resultHead"><div id="born"></div><button id="editDate" data-t="editDate" type="button"></button></div><b tabindex="-1" id="age" role="heading" aria-level="2"></b>
+<div id="lunarSummary"><small data-t="lunar"></small><b id="lunarAge"></b></div>
 <div class="line"><span>من عامك الحالي</span><span id="percent"></span></div>
 <progress id="bar" max="1" aria-label="نسبة ما مضى من سنة العمر الحالية"></progress>
 <div id="yearScale" aria-hidden="true"><time id="yearStart" dir="ltr"></time><time id="yearEnd" dir="ltr"></time></div>
-<small id="assumption"></small><div id="lunarSummary"><small data-t="lunar"></small><b id="lunarAge"></b></div>
+<small id="assumption"></small>
 <div class="actions"><button id="makeCard" data-t="card"></button><button id="goTimeline" data-t="timeline"></button></div></section>
-
+<section id="birthdayStrip" hidden aria-labelledby="celebrate">
+<div class="occasion"><h2 id="celebrate">🎂 عيد ميلادك القادم</h2><bdi id="turns"></bdi></div>
+<b id="birthday"></b><div id="count"></div>
+</section>
+<section id="totals" aria-labelledby="unitsTitle">
+<h2 id="unitsTitle">عمرك بوحدات مختلفة</h2>
+<div class="grid" id="grid"></div>
+<div id="milestone">✦ محطتك القادمة<b id="mark"></b><div id="when"></div></div>
+</section>
 </div><section id="calendars">
 <h2 style="margin:0">تاريخك عبر التقويمات</h2>
 <div class="tabs" role="group" aria-label="التاريخ المعروض">
@@ -174,15 +186,11 @@ dialog p{overflow-wrap:anywhere}
 <button type="button" data-which="today" aria-pressed="false">اليوم</button>
 <button type="button" data-which="next" aria-pressed="false">عيدك القادم</button>
 </div>
-<div id="dates" aria-live="polite">الميلادي · الهجري القمري · الصيني التقليدي · الهجري الشمسي</div>
+<div id="dates" class="dayList" aria-live="polite">الميلادي · الهجري القمري · الصيني التقليدي · الهجري الشمسي</div>
 <details id="monthView"><summary id="monthTitle"></summary><div id="monthGrid" aria-hidden="true"></div></details>
+<div id="otherDates"></div>
 <small>الهجري حسب أم القرى وقد يختلف عن الرؤية المحلية. السنة الصينية معروضة بسنة بدايتها الميلادية.</small>
-</section><div id="more" hidden><h2>عمرك بوحدات مختلفة</h2>
-<div class="grid" id="grid"></div>
-<div class="pair">
-<section id="celebrate">🎂 عيد ميلادك القادم<b id="birthday"></b><div id="count"></div></section>
-<section id="milestone">✦ محطتك القادمة<b id="mark"></b><div id="when"></div></section>
-</div>
+</section><div id="more" hidden>
 <section><label>كم سيكون عمرك في تاريخ آخر؟<input autocomplete="off" id="target" type="date" max="9999-12-31"></label><b id="future" role="status"></b></section>
 <section id="milestones">
 <label><span id="goalTitle"></span><input id="goal" type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="30"></label>
@@ -190,7 +198,7 @@ dialog p{overflow-wrap:anywhere}
 <b id="reach" role="status"></b><small id="distance"></small>
 </section>
 <section id="history"><h2 tabindex="-1" data-t="timeline" id="storyTitle"></h2><ol id="timeline"></ol></section>
-<section id="plan"><h2 id="upcomingTitle"></h2><ol id="upcoming"></ol></section>
+<section id="plan"><h2 id="upcomingTitle"></h2><small id="daysLeft"></small><ol id="upcoming"></ol></section>
 </div>
 <details id="math"><summary>كيف يُحسب العمر؟</summary>الإدخال والعمر وعيد الميلاد القادم بالتقويم الميلادي حسب تاريخ اليوم، مع اعتماد آخر يوم متاح للشهور القصيرة و28 فبراير لمواليد 29 فبراير في السنوات العادية. تُحسب الوحدات من الأسابيع إلى الثواني كمدد كاملة من لحظة الولادة بتوقيت جهازك، واليوم يساوي 24 ساعة. يبدأ عيد الميلاد عند منتصف الليل. محطات الألف يوم تُحسب بأيام التقويم.</details>
 </div>

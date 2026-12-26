@@ -171,10 +171,10 @@ function weekdayLabels(first){
 function monthView(date){
  const key=lang+'|'+iso(date);
  const grid=$('monthGrid');
+ $('monthView').open=monthChoice??(!!birth||wideCalendar.matches);
  if(grid.dataset.date===key)return;
  grid.dataset.date=key;
  set('monthTitle',fmt(date));
- $('monthView').open=monthChoice??wideCalendar.matches;
  const year=date.getFullYear(),month=date.getMonth();
  const start=new Date(Date.UTC(year,month,1)),length=new Date(Date.UTC(year,month+1,0)).getUTCDate();
  let first=lang==='en'?0:['ar','ckb'].includes(lang)?6:1;
@@ -185,17 +185,40 @@ function monthView(date){
  grid.replaceChildren(...parts)
 }
 $('monthTitle').addEventListener('click',()=>{monthChoice=!$('monthView').open});
-wideCalendar.addEventListener('change',()=>{if(monthChoice===null)$('monthView').open=wideCalendar.matches});
+wideCalendar.addEventListener('change',()=>{if(monthChoice===null)$('monthView').open=!!birth||wideCalendar.matches});
+let mathChoice=null;
+$('math').querySelector('summary').addEventListener('click',()=>{mathChoice=!$('math').open});
+function dateRows(date){
+ return systems.map(([system,name],i)=>{
+  const row=node('div'),label=node('small',L?L[['gregory','hijri','chinese','solar'][i]]:name);
+  row.append(label,node('span',translated(date,system)));
+  return row
+ })
+}
 function showDates(){
  if(!birth)which='today';
  const now=new Date();shownDate=iso(now);
- const date=which==='today'?now:which==='next'?shift(birth,12*(calendar(birth,now)[0]+1)):birth;
- monthView(date);
+ const dates={today:now};
+ if(birth){
+  dates.birth=birth;
+  dates.next=shift(birth,12*(calendar(birth,now)[0]+1))
+ }
+ monthView(dates[which]);
+ $('math').open=mathChoice??!!birth;
  document.querySelectorAll('[data-which]').forEach(btn=>{btn.disabled=!birth&&btn.dataset.which!=='today';btn.setAttribute('aria-pressed',String(btn.dataset.which===which))});
- $('dates').replaceChildren(...systems.map(([system,name],i)=>{
- const row=document.createElement('div'),label=document.createElement('small'),value=document.createElement('span');
- label.textContent=L?L[['gregory','hijri','chinese','solar'][i]]:name;value.textContent=translated(date,system);row.append(label,value);return row;
- }));
+ // Keep a single live region for the selected month. The other dates are
+ // ordinary document content, available in reading order without any taps.
+ $('dates').replaceChildren(...dateRows(dates[which]));
+ const rest=[];
+ if(birth)for(const key of ['birth','today','next']){
+  if(key===which)continue;
+  const group=node('div'),list=node('div',null,'dayList');
+  group.dataset.also=key;
+  list.append(...dateRows(dates[key]));
+  group.append(node('h3',key==='birth'?copy.birthday:copy[key]),list);
+  rest.push(group)
+ }
+ $('otherDates').replaceChildren(...rest)
 }
 // Re-enable an announcement when the user asks for that particular value.
 function liveValue(id,enabled){
@@ -245,7 +268,8 @@ function tick(){
  for(const [id,date] of [['yearStart',prev],['yearEnd',next]]){
   const value=iso(date);$(id).dateTime=value;set(id,value)
  }
- set('nextLine',fmt(serial(now)===serial(prev)?prev:next));set('daysLeft',serial(now)===serial(prev)?copy.today:quantity(serial(next)-serial(now),'day'));
+ set('turns',quantity(y+1,'year'));
+ set('daysLeft',copy.calendarDays+' · '+num(serial(next)-serial(now)));
  $('birthdayStrip').hidden=false;
  updateExtras(now);
  $('upcoming').replaceChildren(...Array.from({length:5},(_,i)=>{
@@ -274,7 +298,7 @@ function clearResult(){
  for(const id of ['yearStart','yearEnd']){set(id,'');$(id).removeAttribute('datetime')}
  $('bar').removeAttribute('aria-valuetext');
  $('gap').hidden=$('birthdayStrip').hidden=$('dateHint').hidden=true;
- for(const key of ['nextLine','daysLeft','dateHint'])set(key,'');
+ for(const key of ['turns','daysLeft','dateHint'])set(key,'');
  which='today';birth=null;birthClock='';stamp='';$('results').hidden=$('more').hidden=true;showDates();set('msg','');set('future','')
  planClock()
 }
@@ -290,17 +314,21 @@ function calculate(explicit){
  // The heading carries the result. A simultaneous live ISO date, calendar
  // or projection can interrupt it. Keep validation alerts independent.
  for(const id of ['dateHint','dates','reach','future'])liveValue(id,!explicit);
- if(!explicit||!sameBirth())clearResult();
- else if(birth<=new Date()){
+ if(explicit&&sameBirth()&&birth<=new Date()){
   if(which!=='birth'){which='birth';showDates()}tick();showResult();return
- }else clearResult();
+ }
+ // Preparing a complete answer does not need a transient "today" page.
+ // Validate before changing the visible date or creating calendar rows.
+ const date=$('birth').value,clock=$('time').value,b=new Date(date+'T'+(clock||'00:00'));
+ const valid=!comparing&&date.length===10&&date>='1800-01-01'&&Number.isFinite(+b)&&b<=new Date()&&iso(b)===date&&validClock(b,clock);
+ if(!valid)clearResult();
  const inputDates=[civil($('birth').value),comparing?civil($('other').value):null].filter(Boolean);
  if(inputDates.length){set('dateHint',inputDates.map(iso).join('  ·  '));$('dateHint').hidden=false}
  if(!$('birth').value&&!explicit)return;
  if(comparing){comparePeople(explicit);return}
- const date=$('birth').value,clock=$('time').value,b=new Date(date+'T'+(clock||'00:00'));
- if(date.length!==10||date<'1800-01-01'||!Number.isFinite(+b)||b>new Date()||iso(b)!==date||!validClock(b,clock)){
+ if(!valid){
  set('msg',L?L.invalid:'اختر تاريخًا من عام 1800 حتى اليوم، ووقتًا لا يتجاوز اللحظة الحالية.');return}
+ set('msg','');$('gap').hidden=true;stamp='';
  birth=b;birthClock=clock;which='birth';$('results').hidden=$('more').hidden=false;tick();compare();showGoal();if(explicit)showResult()
 };
 function focusAnswer(heading){
@@ -358,6 +386,10 @@ for(const id of ['birth','personDate']){
 }
 $('form').oninput=$('form').onchange=e=>{
  if(e?.target===$('birth'))linkedBirth=null;
+ // Native controls commonly dispatch input and change for the same value.
+ // Only coalesce the second event when it denotes the same local instant.
+ if(e?.type==='change'&&sameBirth()&&birth<=new Date()&&stamp===iso(new Date())&&
+    +birth===+new Date($('birth').value+'T'+(birthClock||'00:00')))return;
  calculate(false)
 };
 $('gregOpen').onclick=()=>{
@@ -377,7 +409,7 @@ $('reset').onclick=()=>{
  $('form').reset();$('digits').reset();$('goal').value='';$('target').value='';clearResult();
  eraseResultText();$('birth').focus();
 };
-const nodes=['#reset','h1','.hero>p','#form label:first-child','#form label:nth-child(2)','#form button','#inputPane>.line small','#example','#summary span','#calendars h2','[data-which=birth]','[data-which=today]','[data-which=next]','#calendars>small','#more h2','#celebrate','#milestone','#more label','#math summary'].map(q=>document.querySelector(q).firstChild);
+const nodes=['#reset','h1','.hero>p','#form label:first-child','#form label:nth-child(2)','#form button','#inputPane>.line small','#example','#summary span','#calendars h2','[data-which=birth]','[data-which=today]','[data-which=next]','#calendars>small','#unitsTitle','#celebrate','#milestone','#more label','#math summary'].map(q=>document.querySelector(q).firstChild);
 nodes.push(document.querySelector('#math').lastChild,...cells.map(v=>v.nextElementSibling.firstChild));
 
 const bindings="reset title intro birthLabel time calculate local example percent dates birthday today next note numbers party milestone target help rules months weeks days hours minutes seconds".split(" ");
@@ -479,6 +511,12 @@ $('who').onchange=fillDigits;
 for(const id of ['typeDate','hijriOpen','aboutOpen','aboutLink']){
  const opener=$(id);
  opener.addEventListener('click',()=>{
+  // A tap on a partially visible date button must leave room for its
+  // focus outline when the dialog closes. Align it before opening so a
+  // delayed close event cannot move a later action or a confirmed result.
+  if(id==='typeDate'||id==='hijriOpen'){
+   opener.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})
+  }
   if(document.activeElement!==opener)opener.focus()
  },true)
 }

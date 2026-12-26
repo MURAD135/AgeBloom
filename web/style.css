@@ -1,7 +1,10 @@
 #calculator>.line{padding-inline:4px}
-.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:8px 16px}
-.modes button{font-weight:650;font-size:14px;hyphens:auto;min-height:50px}
-@media(max-width:520px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}.modes button{min-height:48px}}
+/* Keep related actions together when a translated label or enlarged type
+   needs more space. Use the text's actual width instead of a device list. */
+.tabs.modes{display:flex;flex-wrap:wrap;margin-block:8px 16px}
+.modePair{display:flex;flex-wrap:wrap;flex:1 1 max-content;min-width:min(100%,101px);max-width:100%;gap:inherit}
+.modePair button{font-weight:650;font-size:14px;min-height:50px}
+.tabs.modes .modePair button{flex:1 1 48px;min-width:min-content;max-width:100%;overflow-wrap:break-word;hyphens:manual}
 @media(max-width:400px){.brand{min-width:0}.brand strong{font-size:17px}.brand span{font-size:12px}.brand small{display:none}}
 @media(max-width:480px){#form{grid-template-columns:1fr}}
 #language{max-width:min(30vw,150px);text-overflow:ellipsis}

@@ -98,9 +98,10 @@ button:disabled{opacity:.58;cursor:default}
 #form{margin-top:12px}
 #dateHint{grid-column:1/-1;text-align:center;font-size:14px;font-weight:600;letter-spacing:1px;font-variant-numeric:tabular-nums}
 #paletteOpen{font-size:14px;background:transparent;border:0;color:var(--active)}
-#birthdayStrip{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:18px;padding:14px 18px;background:var(--panel);border:1px solid var(--line)}
-#nextLine{display:block;font-size:16px}
-#daysLeft{font-weight:700;color:var(--selected);background:var(--active);border-radius:15px;text-align:center;padding:6px 12px;flex-shrink:0;max-width:45%}
+#birthdayStrip{background:var(--panel)}
+#birthdayStrip .occasion{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
+#turns{font-weight:700;color:var(--active);background:var(--soft);border-radius:14px;text-align:center;padding:4px 11px;max-width:100%}
+#daysLeft{display:block;margin-bottom:12px;color:var(--muted);font-size:15px}
 #summary{padding:clamp(17px,3vw,30px)}
 #age{font-size:clamp(26px,3.2vw,39px);color:var(--active);margin:10px 0 16px;line-height:1.4}
 #age:focus-visible{outline:2px solid var(--active);outline-offset:3px}
@@ -125,7 +126,6 @@ button:disabled{opacity:.58;cursor:default}
 @media(min-width:760px){
  #readingPane #summary{min-height:320px}
  #birthdayStrip{padding:20px}
- #daysLeft{font-size:19px}
 }
 @media(min-width:1140px){
  #people{grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr)}
@@ -302,3 +302,47 @@ header .settings{max-width:100%;margin-inline-start:auto;gap:4px}
 .parts label:last-child{flex:1.35 1 7ch}
 #entry .buttons,#lunarDialog .actions{flex-wrap:wrap;align-items:stretch}
 #entry .buttons button,#lunarDialog .actions button{flex:1 1 7ch;max-width:100%}
+/* Phone navigation stays in the document, so shorter windows and the
+   keyboard never cover the result or the last option in a dialog. */
+@media(max-width:759px){
+ main>header{margin-bottom:10px}
+ .tabs.modes{margin:0 0 14px;gap:3px;background:transparent;padding:0}
+ .modes button{display:flex;flex-direction:column;gap:4px;line-height:1.35;font-size:14px;padding:8px 3px;min-height:58px;color:var(--muted)}
+ .modes button[aria-pressed=true]{background:var(--wash);color:var(--active)}
+ .modes svg{display:block;width:20px;height:20px}
+ #inputPane h1{line-height:1.35}
+ #inputPane .hero p{margin:4px 0 10px}
+ #inputPane .hero{padding-top:17px}
+}
+@media(max-width:354px){
+ .modes button{font-size:13px}
+}
+#inputPane .entryModes{margin:7px 0 0;gap:3px 6px}
+#hijriOpen,#typeDate{scroll-margin-block:8px}
+#inputPane .entryModes button{border:none;background:transparent;color:#f1fbef;font-weight:600;padding-block:7px}
+#inputPane .entryModes button:is(:hover,:focus-visible){background:#ffffff21}
+#inputPane .actionline{border-top:1px solid #ffffff38;margin-top:2px;padding-top:2px}
+#inputPane #msg:not(:empty){padding-block:6px}
+#summary #age{margin-block:8px 6px}
+#summary #lunarSummary{margin:0 0 14px;padding:0 0 12px;border:0;border-bottom:1px solid var(--line)}
+#summary .line{margin:0}
+#summary .actions{margin-top:12px}
+#birthdayStrip h2,#totals h2{margin:0;color:var(--ink);background:none;font-size:18px;line-height:1.5}
+#birthday{margin:7px 0 2px;font-size:clamp(19px,3.8vw,23px);line-height:1.5}
+#count{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+#totals #grid{margin-block:14px;gap:9px}
+#totals #grid .tile{padding:11px 13px;border:0;border-radius:12px;justify-content:start;gap:2px}
+#totals .tile:not(:last-child){background:var(--wash)}
+#totals .tile span{font-size:14px;text-align:center}
+#totals .tile b[dir]{text-align:center!important;font-size:clamp(16px,4.15vw,20px)}
+#totals #milestone{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding-top:12px;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:16px;font-weight:650}
+#milestone #mark{margin-inline-start:auto;color:var(--active);font-size:18px}
+#milestone #when{flex-basis:100%;font-size:15px;font-weight:400;color:var(--muted)}
+#otherDates h3{font-size:17px;line-height:1.55;color:var(--active);margin:0 0 4px}
+#otherDates [data-also]{padding-block:14px;border-top:1px solid var(--line)}
+#otherDates .dayList>div{display:flex;align-items:baseline;justify-content:space-between;gap:2px 12px;flex-wrap:wrap;line-height:1.6;padding-block:5px}
+#otherDates small{font-size:14px}
+#otherDates span{font-weight:600}
+#calendars>small{display:block;line-height:1.65}
+#math{color:var(--muted)}
+#math summary{font-weight:650;color:var(--ink)}

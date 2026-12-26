@@ -2,9 +2,9 @@
 
 **إنشاء وتطوير مراد عدنان خيون** · **Created & Developed by Murad Adnan Khayoon**
 
-هذا فرع تطوير للإصدار التجريبي **0.9.3-beta21**، البناء 41. يضم مصدر الويب وAndroid وأدوات إعداد موقع ثابت ونسخة PWA. لم يُعتمد للإصدار المستقر. لا تتطلب تجربة الحاسبة تثبيت تطبيق أو إنشاء حساب.
+هذا فرع تطوير لمعاينة Android **0.9.3-beta22**، البناء 42. أدخل تاريخ الميلاد في الحقل الأول أو اختر «كتابة التاريخ» أو «الهجري القمري». بعد التأكيد يظهر العمر، ويمكنك التمرير إلى عيد الميلاد والإحصائيات والتقويمات ومحطات العمر. تعمل الحاسبة دون حساب أو اتصال بالإنترنت.
 
-This development branch contains the web app, Android source and offline packaging tools. Build 41 is a test build. It keeps vertical scrolling inside open dialogs on supported browsers. [Changes and limitations](CHANGELOG.md) explain the current scope.
+Build 42 is an Android test build. Start with your birth date, confirm it and scroll down for your age, next birthday, totals, calendar dates and timeline. The calendar buttons let you bring a particular date to the top. The live countdown uses elapsed time while the list of future birthdays uses calendar days. This branch also includes the embedded page source and offline packaging tools. See [changes and limitations](CHANGELOG.md).
 
 في Android يمكن تغيير حجم الخط مع بقاء شاشة الأشخاص مفتوحة. يحافظ هذا البناء على موضع الصفحة عند التمرير داخل النوافذ في المحركات الداعمة. لا يزال التحقق من قارئ الشاشة بعد إعادة إنشاء النشاط لأسباب أخرى مفتوحًا. لا تستخدم بيانات حقيقية في اختبارات التطوير.
 

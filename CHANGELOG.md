@@ -2,6 +2,16 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta22 · build 42 · Android preview
+
+- Enter the date and optional time directly. The calendar picker, Hijri entry and typed date remain available below the main action. Navigation wraps around long translated labels and enlarged text.
+- Scroll through Gregorian and Hijri age, the next birthday and age, countdown, totals, calendars, milestones and upcoming birthdays. The three date selectors still change the featured month. The month and calculation notes initially expand with a result, and you can collapse them.
+- The birthday countdown measures time remaining to the instant. The upcoming birthdays list separately shows the difference between local calendar dates. The same date can be one calendar day away with less than 24 hours remaining.
+- The Android package IDs, data format, calendar algorithms and permissions are unchanged. This local preview does not update the public website.
+- يظهر حقل الميلاد والوقت قبل طرق الإدخال البديلة. تتوزع أدوات التنقل بحسب مساحة النص، وتبقى المقارنة والمدة والأشخاص متاحة.
+- مرّر من العمر إلى موعد الميلاد والعدّادات والتقويمات والمحطات دون تبديل التبويب. تبقى أزرار اختيار التاريخ لاختصار الوصول إلى الشهر المطلوب.
+- يعرض العدّ التنازلي المدة حتى لحظة الميلاد القادمة. يبيّن جدول الأعياد الفرق بين التاريخين بالأيام التقويمية. قد يكون الموعد غدًا وتبقى ساعات فقط.
+
 ## 0.9.3-beta21 · build 41 · development
 
 - Keep scrolling inside an open dialog when you reach its top or bottom. The page behind the dialog should stay where you left it. Support for the backdrop and short dialogs varies by browser and WebView version.
