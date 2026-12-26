@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta24 · build 44 · Android preview
+
+- في الهاتف الضيق عند تكبير الخط، تظهر أيقونات التنقل إلى جانب التسميات ويجتمع خيارا اللغة والمظهر في عمود. يوفر ذلك مساحة للتاريخ وزر الحساب عند الرجوع من النتيجة.
+- لم يتغير حجم الخط أو ترتيب التنقل أو أي من طرق الإدخال. قد تتطلب الترجمات الأطول تمريرًا رأسيًا.
+- On narrow phones with enlarged text, the navigation icons sit beside their labels and the appearance and language controls stack. Returning to the calculation leaves more room for the date and action.
+- Font sizes, focus order, calculation logic, Android permissions and storage stay unchanged. Some longer translations still require vertical scrolling.
+
 ## 0.9.3-beta23 · build 43 · Android preview
 
 - عند تكبير الخط، تتقدّم حقول الميلاد وزر الحساب على الإرشاد إذا ضاق العمود. تظل جميع خيارات الإدخال متاحة.

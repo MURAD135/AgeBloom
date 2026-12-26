@@ -360,3 +360,23 @@ html:has(#age:focus){overflow-anchor:none}
  #inputPane #dateHint{order:4}
  #inputPane #form button{scroll-margin-block:6px}
 }
+/* On a narrow phone with enlarged type, spend fewer rows on navigation.
+   Key this to the space available per character, not the viewport height
+   that changes when the keyboard opens. Keep the text and touch targets. */
+@media(max-width:480px){
+ main{container:phone-page / inline-size}
+ @container phone-page (width < 28ch){
+  main>header{column-gap:6px;row-gap:4px;margin-bottom:6px}
+  header .brand{line-height:1.18}
+  header .settings{flex-direction:column;gap:3px}
+  .settings #language{padding-block:5px;line-height:1.3}
+  .tabs.modes{margin-bottom:6px}
+  .tabs.modes .modePair button{flex-direction:row;gap:4px;line-height:1.25;padding:5px 3px;min-height:48px}
+  #inputPane .hero{padding:10px 14px 7px}
+  #inputPane .hero h1{line-height:1.15}
+  #inputPane #form{margin-top:6px;row-gap:8px}
+  #inputPane #form label{line-height:1.22}
+  #inputPane #form input{padding-block:3px;line-height:1.23}
+  #inputPane #form button{min-height:48px;line-height:1.23;padding-block:4px}
+ }
+}
