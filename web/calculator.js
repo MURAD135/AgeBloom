@@ -337,18 +337,32 @@ function focusAnswer(heading){
  if(document.activeElement===heading)heading.blur();
  heading.focus({preventScroll:true})
 }
+function alignAnswer(){
+ $('summary').scrollIntoView({block:'start',behavior:'instant'});
+ // Keep the full date and edit action above the age whenever they fit.
+ // With enlarged text in a short window, give the answer its own line
+ // of sight, including room for the keyboard focus outline.
+ const box=$('age').getBoundingClientRect();
+ if(box.bottom>innerHeight-6||box.top<6)
+  $('age').scrollIntoView({block:'start',behavior:'instant'});
+ alignedY=scrollY;
+ alignedEnd=alignedY+innerHeight
+}
 function showResult(){
  focusAnswer($('age'));
- $('summary').scrollIntoView({block:'start',behavior:'instant'});
- resultAnchor=true;
+ alignAnswer();
+ resultAnchor=true
 }
 // Android can retain the previous pixel offset as one column becomes two.
 // Follow an explicitly focused result, never a reader who scrolled away.
-let resultAnchor=false,viewWidth=innerWidth,resizeFrame=0;
+let resultAnchor=false,viewWidth=innerWidth,resizeFrame=0,alignedY=0,alignedEnd=0;
+function leftAnswer(){
+ const box=$('age').getBoundingClientRect();
+ return box.bottom<=0||box.top>=innerHeight
+}
 window.addEventListener('scroll',()=>{
  if(!resultAnchor||resizeFrame||innerWidth!==viewWidth)return;
- const box=$('age').getBoundingClientRect();
- if(box.bottom<=0||box.top>=innerHeight)resultAnchor=false
+ if(leftAnswer())resultAnchor=false
 },{passive:true});
 window.addEventListener('resize',()=>{
  if(viewWidth===innerWidth)return;
@@ -357,8 +371,13 @@ window.addEventListener('resize',()=>{
  cancelAnimationFrame(resizeFrame);
  resizeFrame=requestAnimationFrame(()=>{
   resizeFrame=requestAnimationFrame(()=>{
-   if(document.activeElement===$('age')&&birth&&!$('calculator').hidden&&!$('results').hidden)
-    $('summary').scrollIntoView({block:'start',behavior:'instant'});
+   // A mobile browser may adjust the scroll offset during rotation. The
+   // visible range can still overlap the previous view of the answer.
+   // A reader already in another section must not be pulled back.
+   const overlap=scrollY<alignedEnd&&scrollY+innerHeight>alignedY;
+   if(resultAnchor&&document.activeElement===$('age')&&birth&&!$('calculator').hidden&&!$('results').hidden&&
+     (overlap||!leftAnswer()))
+    alignAnswer();
    else resultAnchor=false;
    resizeFrame=0
   })

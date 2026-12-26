@@ -2,6 +2,14 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta23 · build 43 · Android preview
+
+- عند تكبير الخط، تتقدّم حقول الميلاد وزر الحساب على الإرشاد إذا ضاق العمود. تظل جميع خيارات الإدخال متاحة.
+- بعد تدوير الهاتف، يبقى العمر كاملًا في حدود الشاشة حين يتّسع لها. يمكنك مواصلة قراءة التفاصيل دون أن تسحبك الصفحة إلى أول النتيجة.
+- On a narrow column with enlarged type, the birth date and primary action come before the hint. The remaining options stay available.
+- When the date and age cannot fit together, the focused age gets priority. Resizing while reading lower sections preserves your place.
+- No change to date calculations, storage, permissions, or package IDs. This is a local Android preview.
+
 ## 0.9.3-beta22 · build 42 · Android preview
 
 - Enter the date and optional time directly. The calendar picker, Hijri entry and typed date remain available below the main action. Navigation wraps around long translated labels and enlarged text.

@@ -346,3 +346,17 @@ header .settings{max-width:100%;margin-inline-start:auto;gap:4px}
 #calendars>small{display:block;line-height:1.65}
 #math{color:var(--muted)}
 #math summary{font-weight:650;color:var(--ink)}
+#age{scroll-margin-block:7px}
+/* Keep the primary action in place while filling a date on large text.
+   The hint remains available and the controls stay in tab order. */
+#inputPane{container:entry-size / inline-size}
+/* While the age owns focus, the rotation handler aligns it explicitly.
+   Don't also anchor the viewport to a different column during reflow. */
+html:has(#age:focus){overflow-anchor:none}
+@container entry-size (width < 28ch){
+ #inputPane .hero{display:flex;flex-direction:column}
+ #inputPane .hero h1{line-height:1.22}
+ #inputPane .hero p{order:1;margin:6px 0 10px;max-width:100%}
+ #inputPane #dateHint{order:4}
+ #inputPane #form button{scroll-margin-block:6px}
+}

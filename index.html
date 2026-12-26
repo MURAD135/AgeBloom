@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-LFaT4mA2xvwUEOVOyH5k+1Y13OdisSW63KwEvHzjoe4='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-b5DJwgVPWXvB0HJHCx/B+TUHM0wfp+qFKSKsA+LSRBk='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -501,6 +501,20 @@ header .settings{max-width:100%;margin-inline-start:auto;gap:4px}
 #calendars>small{display:block;line-height:1.65}
 #math{color:var(--muted)}
 #math summary{font-weight:650;color:var(--ink)}
+#age{scroll-margin-block:7px}
+/* Keep the primary action in place while filling a date on large text.
+   The hint remains available and the controls stay in tab order. */
+#inputPane{container:entry-size / inline-size}
+/* While the age owns focus, the rotation handler aligns it explicitly.
+   Don't also anchor the viewport to a different column during reflow. */
+html:has(#age:focus){overflow-anchor:none}
+@container entry-size (width < 28ch){
+ #inputPane .hero{display:flex;flex-direction:column}
+ #inputPane .hero h1{line-height:1.22}
+ #inputPane .hero p{order:1;margin:6px 0 10px;max-width:100%}
+ #inputPane #dateHint{order:4}
+ #inputPane #form button{scroll-margin-block:6px}
+}
 
 </style>
 <div id="warning">
@@ -663,9 +677,9 @@ header .settings{max-width:100%;margin-inline-start:auto;gap:4px}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta22</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta23</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta22 (42)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta23 (43)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -1026,18 +1040,32 @@ function focusAnswer(heading){
  if(document.activeElement===heading)heading.blur();
  heading.focus({preventScroll:true})
 }
+function alignAnswer(){
+ $('summary').scrollIntoView({block:'start',behavior:'instant'});
+ // Keep the full date and edit action above the age whenever they fit.
+ // With enlarged text in a short window, give the answer its own line
+ // of sight, including room for the keyboard focus outline.
+ const box=$('age').getBoundingClientRect();
+ if(box.bottom>innerHeight-6||box.top<6)
+  $('age').scrollIntoView({block:'start',behavior:'instant'});
+ alignedY=scrollY;
+ alignedEnd=alignedY+innerHeight
+}
 function showResult(){
  focusAnswer($('age'));
- $('summary').scrollIntoView({block:'start',behavior:'instant'});
- resultAnchor=true;
+ alignAnswer();
+ resultAnchor=true
 }
 // Android can retain the previous pixel offset as one column becomes two.
 // Follow an explicitly focused result, never a reader who scrolled away.
-let resultAnchor=false,viewWidth=innerWidth,resizeFrame=0;
+let resultAnchor=false,viewWidth=innerWidth,resizeFrame=0,alignedY=0,alignedEnd=0;
+function leftAnswer(){
+ const box=$('age').getBoundingClientRect();
+ return box.bottom<=0||box.top>=innerHeight
+}
 window.addEventListener('scroll',()=>{
  if(!resultAnchor||resizeFrame||innerWidth!==viewWidth)return;
- const box=$('age').getBoundingClientRect();
- if(box.bottom<=0||box.top>=innerHeight)resultAnchor=false
+ if(leftAnswer())resultAnchor=false
 },{passive:true});
 window.addEventListener('resize',()=>{
  if(viewWidth===innerWidth)return;
@@ -1046,8 +1074,13 @@ window.addEventListener('resize',()=>{
  cancelAnimationFrame(resizeFrame);
  resizeFrame=requestAnimationFrame(()=>{
   resizeFrame=requestAnimationFrame(()=>{
-   if(document.activeElement===$('age')&&birth&&!$('calculator').hidden&&!$('results').hidden)
-    $('summary').scrollIntoView({block:'start',behavior:'instant'});
+   // A mobile browser may adjust the scroll offset during rotation. The
+   // visible range can still overlap the previous view of the answer.
+   // A reader already in another section must not be pulled back.
+   const overlap=scrollY<alignedEnd&&scrollY+innerHeight>alignedY;
+   if(resultAnchor&&document.activeElement===$('age')&&birth&&!$('calculator').hidden&&!$('results').hidden&&
+     (overlap||!leftAnswer()))
+    alignAnswer();
    else resultAnchor=false;
    resizeFrame=0
   })
