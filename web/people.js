@@ -5,15 +5,21 @@ const androidBook=location.origin==='https://appassets.androidplatform.net';
 let bookReady=!androidBook;
 const durableSettings=new Map();
 let compatibilityWarning=false,backgroundWarning=false;
-function message(v=''){
- set('notice',[v,compatibilityWarning?copy.legacyIssue:'',backgroundWarning?copy.syncIssue:''].filter(Boolean).join(' · '))
+// Retain the reason so a restored language can supply the visible text.
+let noticeKey='';
+function renderNotice(){
+ set('notice',[noticeKey?copy[noticeKey]:'',compatibilityWarning?copy.legacyIssue:'',backgroundWarning?copy.syncIssue:''].filter(Boolean).join(' · '))
 }
+function message(key=''){
+ noticeKey=key;renderNotice()
+}
+document.addEventListener('translated',renderNotice);
 function prefs(name,def){if(durableSettings.has(name))return durableSettings.get(name);try{return localStorage.getItem('agebloom.'+name)||def}catch{return def}}
 function remember(name,v){
  if(androidBook&&bookReady&&['language','theme','tone'].includes(name)){
   durableSettings.set(name,v);postNative('preference',{key:name,value:v})
  }
- try{localStorage.setItem('agebloom.'+name,v)}catch{message(copy.failed)}
+ try{localStorage.setItem('agebloom.'+name,v)}catch{message('failed')}
 }
 const unitFormats=new Map();
 function quantity(n,unit){
@@ -118,7 +124,7 @@ function loadPeople(){
   sortedBook=null;
   snapshot=data===null?{version:1,rev:'',people:[]}:validateBook(JSON.parse(data),true);
   if(!androidBook){webBook=snapshot;webBytes=data}
- }catch{webBook=sortedBook=snapshot=null;webBytes=undefined;message(copy.failed)}
+ }catch{webBook=sortedBook=snapshot=null;webBytes=undefined;message('failed')}
  if(prior&&prior!==snapshot){
   const interrupted=editing||removing||$('vault').open;
   retireBookViews(false,prior);
@@ -126,7 +132,7 @@ function loadPeople(){
    clearReview();$('pass').value='';set('vaultStatus',copy.failed);
    if(!snapshot)$('vault').close()
   }
-  if(interrupted)message(copy.failed)
+  if(interrupted)message('failed')
  }
 }
 async function writeBook(records,expected,replace=false){
@@ -170,7 +176,7 @@ async function writeBook(records,expected,replace=false){
    await navigator.locks.request(storeKey,run);
   }
   message();renderPeople();document.dispatchEvent(new Event('bookchange'));return true;
- }catch{message(copy.failed);return false}
+ }catch{message('failed');return false}
 }
 function upcoming(p,now=new Date()){
  const d=civil(p.date);
@@ -290,8 +296,8 @@ $('searchPeople').oninput=()=>{pageIndex=0;renderPeople()};
 $('personForm').onsubmit=async e=>{
  e.preventDefault();
  const name=$('alias').value.trim(),date=$('personDate').value;
- if(!snapshot||!name||!civil(date)){message(copy.invalid);return}
- if(editing&&editingRevision!==snapshot.rev){message(copy.failed);return}
+ if(!snapshot||!name||!civil(date)){message('invalid');return}
+ if(editing&&editingRevision!==snapshot.rev){message('failed');return}
  const p={name,date,id:editing||uid()};
  document.dispatchEvent(new CustomEvent('editorread',{detail:p}));
  const next=editing?snapshot.people.map(old=>old.id===editing?p:old):[...snapshot.people,p];

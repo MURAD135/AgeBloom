@@ -125,7 +125,7 @@ function failedRead(){
  $('personChoice').replaceChildren();$('searchPeople').value='';pageIndex=0;
  resetEditor();renderPeople();
  if(!$('people').hidden)mode(false);
- message(copy.failed);$('readAgain').hidden=false;
+ message('failed');$('readAgain').hidden=false;
  $('peopleTab').disabled=$('backupOpen').disabled=$('savePerson').disabled=true;
  $('readAgain').scrollIntoView({block:'nearest'})
 }
@@ -145,11 +145,11 @@ function readyBook(payload){
   if(!$('people').hidden)renderPeople();
   for(const [k,v] of Object.entries(payload.options))durableSettings.set(k,v);
   // Only existing installations have a legacy cache. It is never authoritative after migration.
-  updateLegacy(snapshot);message();
+  updateLegacy(snapshot);noticeKey='';
   bookReady=true;$('readAgain').hidden=true;$('backupOpen').disabled=false;
   for(const id of ['peopleTab','theme','language','paletteOpen'])$(id).disabled=false;
   $('language').value=prefs('language','ar');if(!$('language').value)$('language').value='ar';
-  if(chooseLanguage($('language').value)!==lang)refreshLanguage();
+  if(chooseLanguage($('language').value)!==lang)refreshLanguage();else renderNotice();
   applyTheme();postNative('status',{language:$('language').value,theme:prefs('theme','system')},restored.rev);
  }catch{failedRead()}
 }
@@ -263,7 +263,7 @@ window.addEventListener('message',event=>{
     if(!pendingCommit||pendingCommit.request!==msg.request)return;
     pendingCommit(null);failedRead();return
    }
-   message(copy.failed)
+   message('failed')
   }
   if(msg.type==='restorePosition')restorePosition(msg.payload);
   if(msg.type==='error'||msg.type==='backgroundStatus'&&!msg.payload)lastPresentation='';
@@ -280,7 +280,7 @@ window.addEventListener('message',event=>{
    if($('alertAhead').disabled!==!msg.payload)$('alertAhead').disabled=!msg.payload;
    updateClock()
   }
-  if(msg.type==='error'||msg.type==='interrupted')message(copy.failed);
+  if(msg.type==='error'||msg.type==='interrupted')message('failed');
   if(msg.type==='shareError'&&$('cardBox').open)set('cardStatus',copy.failed)
  };
  $('options').hidden=$('widgetOpen').hidden=$('share').hidden=false;
@@ -322,7 +322,7 @@ function refreshSlots(){
  else if(selected)$('widgetSlot').onchange();
 }
 $('widgetOpen').onclick=()=>{
- if(!snapshot||!widgetSlots){message(copy.failed);return}
+ if(!snapshot||!widgetSlots){message('failed');return}
  editorVersion=choiceVersion;postNative('status');$('widgetSlot').value='';refreshSlots();
  $('personChoice').replaceChildren(new Option(copy.off,''),...snapshot.people.map(p=>new Option(p.name+' · '+p.date+' #'+p.id.slice(-6),p.id)));
  $('widgetSlot').onchange();$('widgetBox').showModal()

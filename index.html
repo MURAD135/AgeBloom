@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-gMxiz3H7uEtE94+AZ96AWeb/spHaML0bXYsaowqfiMU='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-Ju5wVHB4nVFBYfjisLsS39R3FDMsaI8MSq2jPhjLFxE='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -740,9 +740,9 @@ html:has(#age:focus){overflow-anchor:none}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta32</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta33</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta32 (52)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta33 (53)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -1512,15 +1512,21 @@ const androidBook=location.origin==='https://appassets.androidplatform.net';
 let bookReady=!androidBook;
 const durableSettings=new Map();
 let compatibilityWarning=false,backgroundWarning=false;
-function message(v=''){
- set('notice',[v,compatibilityWarning?copy.legacyIssue:'',backgroundWarning?copy.syncIssue:''].filter(Boolean).join(' · '))
+// Retain the reason so a restored language can supply the visible text.
+let noticeKey='';
+function renderNotice(){
+ set('notice',[noticeKey?copy[noticeKey]:'',compatibilityWarning?copy.legacyIssue:'',backgroundWarning?copy.syncIssue:''].filter(Boolean).join(' · '))
 }
+function message(key=''){
+ noticeKey=key;renderNotice()
+}
+document.addEventListener('translated',renderNotice);
 function prefs(name,def){if(durableSettings.has(name))return durableSettings.get(name);try{return localStorage.getItem('agebloom.'+name)||def}catch{return def}}
 function remember(name,v){
  if(androidBook&&bookReady&&['language','theme','tone'].includes(name)){
   durableSettings.set(name,v);postNative('preference',{key:name,value:v})
  }
- try{localStorage.setItem('agebloom.'+name,v)}catch{message(copy.failed)}
+ try{localStorage.setItem('agebloom.'+name,v)}catch{message('failed')}
 }
 const unitFormats=new Map();
 function quantity(n,unit){
@@ -1625,7 +1631,7 @@ function loadPeople(){
   sortedBook=null;
   snapshot=data===null?{version:1,rev:'',people:[]}:validateBook(JSON.parse(data),true);
   if(!androidBook){webBook=snapshot;webBytes=data}
- }catch{webBook=sortedBook=snapshot=null;webBytes=undefined;message(copy.failed)}
+ }catch{webBook=sortedBook=snapshot=null;webBytes=undefined;message('failed')}
  if(prior&&prior!==snapshot){
   const interrupted=editing||removing||$('vault').open;
   retireBookViews(false,prior);
@@ -1633,7 +1639,7 @@ function loadPeople(){
    clearReview();$('pass').value='';set('vaultStatus',copy.failed);
    if(!snapshot)$('vault').close()
   }
-  if(interrupted)message(copy.failed)
+  if(interrupted)message('failed')
  }
 }
 async function writeBook(records,expected,replace=false){
@@ -1677,7 +1683,7 @@ async function writeBook(records,expected,replace=false){
    await navigator.locks.request(storeKey,run);
   }
   message();renderPeople();document.dispatchEvent(new Event('bookchange'));return true;
- }catch{message(copy.failed);return false}
+ }catch{message('failed');return false}
 }
 function upcoming(p,now=new Date()){
  const d=civil(p.date);
@@ -1797,8 +1803,8 @@ $('searchPeople').oninput=()=>{pageIndex=0;renderPeople()};
 $('personForm').onsubmit=async e=>{
  e.preventDefault();
  const name=$('alias').value.trim(),date=$('personDate').value;
- if(!snapshot||!name||!civil(date)){message(copy.invalid);return}
- if(editing&&editingRevision!==snapshot.rev){message(copy.failed);return}
+ if(!snapshot||!name||!civil(date)){message('invalid');return}
+ if(editing&&editingRevision!==snapshot.rev){message('failed');return}
  const p={name,date,id:editing||uid()};
  document.dispatchEvent(new CustomEvent('editorread',{detail:p}));
  const next=editing?snapshot.people.map(old=>old.id===editing?p:old):[...snapshot.people,p];
@@ -2068,7 +2074,7 @@ function readyForTransfer(){
  return false
 }
 $('backupOpen').onclick=()=>{
- if(!bookReady||!snapshot){message(copy.failed);return}
+ if(!bookReady||!snapshot){message('failed');return}
  clearReview();$('pass').value='';$('vault').showModal()
 };
 afterClose('vault',()=>{clearReview();$('pass').value=''});
@@ -2289,7 +2295,7 @@ function failedRead(){
  $('personChoice').replaceChildren();$('searchPeople').value='';pageIndex=0;
  resetEditor();renderPeople();
  if(!$('people').hidden)mode(false);
- message(copy.failed);$('readAgain').hidden=false;
+ message('failed');$('readAgain').hidden=false;
  $('peopleTab').disabled=$('backupOpen').disabled=$('savePerson').disabled=true;
  $('readAgain').scrollIntoView({block:'nearest'})
 }
@@ -2309,11 +2315,11 @@ function readyBook(payload){
   if(!$('people').hidden)renderPeople();
   for(const [k,v] of Object.entries(payload.options))durableSettings.set(k,v);
   // Only existing installations have a legacy cache. It is never authoritative after migration.
-  updateLegacy(snapshot);message();
+  updateLegacy(snapshot);noticeKey='';
   bookReady=true;$('readAgain').hidden=true;$('backupOpen').disabled=false;
   for(const id of ['peopleTab','theme','language','paletteOpen'])$(id).disabled=false;
   $('language').value=prefs('language','ar');if(!$('language').value)$('language').value='ar';
-  if(chooseLanguage($('language').value)!==lang)refreshLanguage();
+  if(chooseLanguage($('language').value)!==lang)refreshLanguage();else renderNotice();
   applyTheme();postNative('status',{language:$('language').value,theme:prefs('theme','system')},restored.rev);
  }catch{failedRead()}
 }
@@ -2427,7 +2433,7 @@ window.addEventListener('message',event=>{
     if(!pendingCommit||pendingCommit.request!==msg.request)return;
     pendingCommit(null);failedRead();return
    }
-   message(copy.failed)
+   message('failed')
   }
   if(msg.type==='restorePosition')restorePosition(msg.payload);
   if(msg.type==='error'||msg.type==='backgroundStatus'&&!msg.payload)lastPresentation='';
@@ -2444,7 +2450,7 @@ window.addEventListener('message',event=>{
    if($('alertAhead').disabled!==!msg.payload)$('alertAhead').disabled=!msg.payload;
    updateClock()
   }
-  if(msg.type==='error'||msg.type==='interrupted')message(copy.failed);
+  if(msg.type==='error'||msg.type==='interrupted')message('failed');
   if(msg.type==='shareError'&&$('cardBox').open)set('cardStatus',copy.failed)
  };
  $('options').hidden=$('widgetOpen').hidden=$('share').hidden=false;
@@ -2486,7 +2492,7 @@ function refreshSlots(){
  else if(selected)$('widgetSlot').onchange();
 }
 $('widgetOpen').onclick=()=>{
- if(!snapshot||!widgetSlots){message(copy.failed);return}
+ if(!snapshot||!widgetSlots){message('failed');return}
  editorVersion=choiceVersion;postNative('status');$('widgetSlot').value='';refreshSlots();
  $('personChoice').replaceChildren(new Option(copy.off,''),...snapshot.people.map(p=>new Option(p.name+' · '+p.date+' #'+p.id.slice(-6),p.id)));
  $('widgetSlot').onchange();$('widgetBox').showModal()

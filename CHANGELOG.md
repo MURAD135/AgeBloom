@@ -2,6 +2,12 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta33 · build 53 · Android preview
+
+- تظهر رسائل التخزين باللغة الحالية بعد استعادة تفضيلات التطبيق. تتحدث الرسائل المفتوحة عند تبديل اللغة مع بقاء تحذيرات التوافق والمزامنة.
+- Storage notices follow the restored display language and update on language changes. The warning remains visible when an older storage copy cannot be verified.
+- The new regression test exercises all 289 language pairs. This change preserves the backup format, matching rules, application IDs, Android permissions, and calendar calculations.
+
 ## 0.9.3-beta32 · build 52 · Android preview
 
 - تراعي أزرار التصدير والاستيراد والإلغاء في النافذة القصيرة عرض الكلمات، وتنتقل إلى سطر إضافي عند الحاجة. بقي ترتيب الانتقال بلوحة المفاتيح كما هو، دون تصغير الخط أو مساحة اللمس.

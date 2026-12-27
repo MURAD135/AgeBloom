@@ -49,7 +49,7 @@ function readyForTransfer(){
  return false
 }
 $('backupOpen').onclick=()=>{
- if(!bookReady||!snapshot){message(copy.failed);return}
+ if(!bookReady||!snapshot){message('failed');return}
  clearReview();$('pass').value='';$('vault').showModal()
 };
 afterClose('vault',()=>{clearReview();$('pass').value=''});
