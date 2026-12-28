@@ -268,6 +268,15 @@ html[dir=ltr] .flower{right:-46px}
 #policy[open] summary{background:var(--active);color:var(--selected)}
 #policy summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 #policy p{font-size:.95em;line-height:1.7}
+/* Keep the last action reachable in the dialog's own scrollport. Leave
+   room for the focus ring when the disclosure is scrolled into view. */
+#about{scroll-padding-block-end:76px}
+#about>p{margin-block:10px}
+#about #closeAbout{position:sticky;bottom:0;box-shadow:0 9px 0 4px var(--panel)}
+@media(max-height:680px){
+ #about{padding-block:14px}
+ #about>p,#about>h2{margin-block:8px}
+}
 /* The parser can reach a paint before the inline script. Keep the inactive
    form out of layout and focus until its existing ready signal arrives. */
 #warning:not([hidden])+main{display:none}

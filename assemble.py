@@ -20,7 +20,7 @@ html=html.replace('%%PETALS%%',petals)
 html=html.replace('%%VERSION%%',version).replace('%%CODE%%',code)
 html=html.replace('%%EXTRA%%',read('extras.html')).replace('%%WIDE%%',read('adaptive.css'))
 scripts=['calculator.js','people.js','lunar.js','extras.js','vault.js','native.js','startup.js']
-html+='\n<script>\nconst catalog='+json.dumps(catalog,ensure_ascii=False).replace('<','\\u003c')+';\n'+'\n'.join(read(js) for js in scripts)+'\n</script></html>\n'
+html+='\n<script>\nconst catalog='+json.dumps(catalog,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'+'\n'.join(read(js) for js in scripts)+'\n</script></html>\n'
 body=html.split('<script>',1)[1].split('</script>',1)[0]
 digest=base64.b64encode(hashlib.sha256(body.encode('utf8')).digest()).decode('ascii')
 html=html.replace("script-src 'unsafe-inline'","script-src 'sha256-"+digest+"'")

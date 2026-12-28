@@ -50,17 +50,25 @@ function resetExtras(){
  set('lunarAge','');$('timeline').replaceChildren();clearArt()
 }
 let cardTone='leaf',artVersion=0;
-const canvas=$('art'),ctx=canvas.getContext('2d');
+const canvas=$('art');
 function clearArt(){
  artVersion++;
  invalidateDocument('cardBox');
- ctx.clearRect(0,0,1080,1080);$('cardName').value='';
+ // Discard the private bitmap on close. Ordinary age calculations and
+ // resets must never instantiate the optional card rendering context.
+ if(canvas.width||canvas.height){canvas.width=0;canvas.height=0}
+ $('cardName').value='';
  $('withName').checked=$('withDate').checked=false;$('cardLabel').hidden=true;set('cardStatus','')
 }
 function drawCard(){
  if(!birth)return;
  artVersion++;
  invalidateDocument('cardBox');set('cardStatus','');
+ if(!canvas.width){canvas.width=1080;canvas.height=1080}
+ const ctx=canvas.getContext('2d');
+ const unavailable=!ctx||!!ctx.isContextLost?.();
+ $('download').disabled=$('share').disabled=unavailable;
+ if(unavailable){set('cardStatus',copy.failed);return}
  toneButtons('card',cardTone);
  const [a,b,c]=tones[cardTone];
  const paint=ctx.createLinearGradient(0,1080,1080,0);
@@ -90,6 +98,7 @@ function saveBlob(blob,name){
  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 function currentArt(action){
+ if(!canvas.width||!canvas.height||$(action).disabled)return;
  const version=artVersion;
  const current=()=>version===artVersion&&$('cardBox').open&&birth&&birth<=new Date();
  if(!current())return;

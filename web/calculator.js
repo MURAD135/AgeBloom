@@ -249,6 +249,9 @@ function birthBasis(d){
  if(!$('time').value)items.push(copy.estimatedClock);
  return items.join(' · ')
 }
+// Only numbers for the current civil day. Invalidate with the date stamp
+// on input, language, zone and local-day changes, and release on reset.
+let clockBasis=null;
 function tick(){
  planClock();
  const now=new Date(),today=iso(now);
@@ -256,8 +259,9 @@ function tick(){
  if(!birth&&shownDate!==today)showDates();
  if(birth && today!==stamp)showGoal();
  if(!birth)return;
- const [y,m,d]=calendar(birth,now),prev=shift(birth,y*12),next=shift(birth,(y+1)*12);
  if(stamp!==today){
+ const [y,m,d]=calendar(birth,now),prev=shift(birth,y*12),next=shift(birth,(y+1)*12);
+ clockBasis={months:y*12+m,prev:+prev,next:+next,birthday:serial(prev)===serial(now)};
  stamp=today;showDates();
  set('age',phrase([y,m,d]));
  set('born',(L?L.born+' • ':'يوم ميلادك • ')+fmt(birth));
@@ -280,6 +284,7 @@ function tick(){
  set('mark',quantity(goal,'day'));set('when',fmt(when));
  set('assumption',birthBasis(birth));
  }
+ const {prev,next,months,birthday}=clockBasis;
  const fraction=(now-prev)/(next-prev);
  const indicator=Math.floor(fraction*1000)/1000;
  if($('bar').value!==indicator)$('bar').value=indicator;
@@ -287,11 +292,17 @@ function tick(){
  const progress=$('percent').textContent+' · '+copy.start+' '+$('yearStart').dateTime+' · '+copy.end+' '+$('yearEnd').dateTime;
  if($('bar').getAttribute('aria-valuetext')!==progress)$('bar').setAttribute('aria-valuetext',progress);
  const sec=Math.max(0,Math.floor((now-birth)/1000));
- [y*12+m,Math.floor(sec/604800),Math.floor(sec/86400),Math.floor(sec/3600),Math.floor(sec/60),sec].forEach((value,i)=>{const text=num(value);if(cells[i].textContent!==text)cells[i].textContent=text});
+ const values=[months,Math.floor(sec/604800),Math.floor(sec/86400),Math.floor(sec/3600),Math.floor(sec/60),sec];
+ values.forEach((value,i)=>{if(value!==clockBasis.totals?.[i])cells[i].textContent=num(value)});
+ clockBasis.totals=values;
  const left=Math.ceil((next-now)/1000);
- set('count',(serial(prev)===serial(now)?(L?L.happy+' ':'اليوم عيد ميلادك! '):'')+(L?L.left+' ':'المتبقي ')+quantity(Math.floor(left/86400),'day')+' • '+[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(pad).join(':'));
+ if(left!==clockBasis.left){
+  set('count',(birthday?(L?L.happy+' ':'اليوم عيد ميلادك! '):'')+(L?L.left+' ':'المتبقي ')+quantity(Math.floor(left/86400),'day')+' • '+[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(pad).join(':'));
+  clockBasis.left=left
+ }
 }
 function clearResult(){
+ clockBasis=null;
  cancelAnswerFocus();
  for(const id of ['yearStart','yearEnd']){set(id,'');$(id).removeAttribute('datetime')}
  $('bar').removeAttribute('aria-valuetext');
@@ -327,7 +338,7 @@ function calculate(explicit){
  if(!valid){
  set('msg',L?L.invalid:'اختر تاريخًا من عام 1800 حتى اليوم، ووقتًا لا يتجاوز اللحظة الحالية.');return}
  set('msg','');$('gap').hidden=true;stamp='';
- birth=b;birthClock=clock;which='birth';$('results').hidden=$('more').hidden=false;tick();compare();showGoal();if(explicit)showResult()
+ birth=b;birthClock=clock;which='birth';$('results').hidden=$('more').hidden=false;tick();compare();if(explicit)showResult()
 };
 let pendingAnswer=null;
 function cancelAnswerFocus(){

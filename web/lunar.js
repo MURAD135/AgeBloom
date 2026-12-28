@@ -12,9 +12,20 @@ function lunarParts(n){
  return [p.year,p.month,p.day];
 }
 const monthStarts=new Map();
-function lunarStart(k){
+function lunarStart(k,near){
  if(!Number.isInteger(k)||k<1356*12||k>1501*12)throw Error('bounds');
  if(monthStarts.has(k))return monthStarts.get(k);
+ // When converting a known civil day we already have a point inside the
+ // requested month. Confirm its first day with the calendar itself. A
+ // missing or inconsistent hint still takes the full inverse search.
+ if(Number.isInteger(near)){
+  const [y,m,d]=lunarParts(near);
+  if(y*12+m-1===k&&d>=1&&d<=30){
+   const first=near-d+1;
+   const [fy,fm,fd]=lunarParts(first);
+   if(fy===y&&fm===m&&fd===1){monthStarts.set(k,first);return first}
+  }
+ }
  let a=Date.UTC(1936,0,1)/day,b=Date.UTC(2078,0,1)/day;
  while(a<b){
   const n=Math.floor((a+b)/2),[y,m]=lunarParts(n);
@@ -24,20 +35,27 @@ function lunarStart(k){
  if(yy*12+mm-1!==k||dd!==1)throw Error('unavailable');
  monthStarts.set(k,a);return a;
 }
-function fromLunar(y,m,d){
+function fromLunar(y,m,d,near){
  if(![y,m,d].every(Number.isInteger)||y<1356||y>1500||m<1||m>12||d<1||d>30)throw Error('date');
- const n=lunarStart(y*12+m-1)+d-1;
+ const n=lunarStart(y*12+m-1,near)+d-1;
  if(lunarParts(n).join('/')!==[y,m,d].join('/')||serial(localDay(n))!==n)throw Error('round trip');
  return localDay(n);
 }
 function lunarPeriod(a,z){
- const [y,m,d]=lunarParts(serial(a)),[ey,em,ed]=lunarParts(serial(z));
- if(serial(fromLunar(y,m,d))!==serial(a)||serial(fromLunar(ey,em,ed))!==serial(z))throw Error('mismatch');
- const start=y*12+m-1;
- const anchor=k=>Math.min(lunarStart(start+k)+d-1,lunarStart(start+k+1)-1);
+ const first=serial(a),last=serial(z);
+ const [y,m,d]=lunarParts(first),[ey,em,ed]=lunarParts(last);
+ if(serial(fromLunar(y,m,d,first))!==first||serial(fromLunar(ey,em,ed,last))!==last)throw Error('mismatch');
+ const current=ey*12+em-1,start=lunarStart(current);
+ // Thirty days past day one lies inside the following 29/30-day month.
+ // Use that only as a search hint. Keep clamping at the actual boundary.
+ const next=lunarStart(current+1,start+30);
  let delta=(ey-y)*12+em-m;
- if(anchor(delta)>serial(z))delta--;
- return [Math.floor(delta/12),delta%12,serial(z)-anchor(delta)];
+ let anchor=Math.min(start+d-1,next-1);
+ if(anchor>last){
+  delta--;
+  anchor=Math.min(lunarStart(current-1,start-1)+d-1,start-1)
+ }
+ return [Math.floor(delta/12),delta%12,last-anchor];
 }
 function previewLunar(editingYear=false){
  $('useHijri').disabled=true;

@@ -2,6 +2,14 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta34 · build 54 · Android preview
+
+- حدّثنا العداد ليعيد حساب حدود السنة عند الحاجة، مع استمرار عرض الثواني. تبدأ البطاقة بمساحة رسم فارغة وتُمسح عند إغلاقها. يسهل الوصول إلى إغلاق نافذة «حول» على الشاشات القصيرة.
+- يتحقق حساب الفترات الهجرية من أول يوم للشهر ومن التحويل العكسي. يظل البحث الكامل متاحًا إذا لم يمكن تأكيد البداية المقترحة، ويظل اختلاف الجداول التاريخية قائمًا.
+- Live totals reuse the current civil-day calculation. Calendar and language changes invalidate the current values. Hijri periods verify month starts near known dates and preserve the full inverse search and round-trip checks.
+- The optional card allocates its bitmap on demand. Dismissal resets the bitmap and input choices. About keeps its Close action within reach. Added regression checks for repeated ticks, calendar work, card reset and compact dialogs.
+- Internal test build. No change to the native database, encrypted backup format, permission set or package identifiers. Device performance, historical dates and accessibility still need qualification.
+
 ## 0.9.3-beta33 · build 53 · Android preview
 
 - تظهر رسائل التخزين باللغة الحالية بعد استعادة تفضيلات التطبيق. تتحدث الرسائل المفتوحة عند تبديل اللغة مع بقاء تحذيرات التوافق والمزامنة.
