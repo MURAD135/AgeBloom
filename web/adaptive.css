@@ -164,7 +164,15 @@ button:disabled{opacity:.58;cursor:default}
 #age{font-weight:750;letter-spacing:normal}
 #lunarSummary{border-top:1px solid var(--line)}
 #lunarSummary small,#born{font-weight:600}
-#birthdayStrip{border-inline-start:5px solid var(--active)}
+/* A uniform rounded border and a solid offset reproduce the leading
+   accent without a thick asymmetric curve. The margin keeps every
+   content edge in its original position, even after a direction change. */
+#birthdayStrip{margin-inline-start:4px;border-inline-start:1px solid var(--line);box-shadow:4px 0 var(--active)}
+html[dir=ltr] #birthdayStrip{box-shadow:-4px 0 var(--active)}
+/* High contrast modes can suppress shadows. Restore the real border. */
+@media(forced-colors:active){
+ html[dir] #birthdayStrip{margin-inline-start:0;border-inline-start:5px solid CanvasText;box-shadow:none}
+}
 .person .actions{align-items:stretch}
 #daysLeft,.countdown span{font-variant-numeric:tabular-nums}
 .hero #form:focus-within input:focus{border-color:#22463e}

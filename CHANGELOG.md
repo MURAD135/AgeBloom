@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta35 · build 55 · Android preview
+
+- تُرسم حافة بطاقة عيد الميلاد دون جمع حدّ سميك مع حدود أرفع داخل الزوايا المستديرة. بقي موضع المحتوى والتدرج واتجاه النص، وتُستعمل حدود فعلية حين يفرض النظام ألوانه.
+- The birthday panel now uses a uniform rounded border with a solid four-pixel offset at the leading edge. A matching logical margin preserves the content box. High-contrast mode retains the full-width border.
+- Added regression coverage for the accent side and colour, the outer edge, content positions and page overflow. JavaScript, native logic, translations, storage, encryption, permissions and packaging identities are unchanged.
+- Internal preview only. Outstanding physical-device, long-session, keyboard, calendar and independent review requirements still apply.
+
 ## 0.9.3-beta34 · build 54 · Android preview
 
 - حدّثنا العداد ليعيد حساب حدود السنة عند الحاجة، مع استمرار عرض الثواني. تبدأ البطاقة بمساحة رسم فارغة وتُمسح عند إغلاقها. يسهل الوصول إلى إغلاق نافذة «حول» على الشاشات القصيرة.
