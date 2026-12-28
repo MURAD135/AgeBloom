@@ -246,7 +246,8 @@ input,select{min-width:0}
  }
 }
 #names{overflow-wrap:anywhere;max-height:22vh;overflow-y:auto}
-#names:focus-visible,#conflictList:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#reviewTitle,#names,#conflictList{scroll-margin-block:8px}
+#reviewTitle:focus-visible,#names:focus-visible,#conflictList:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .reviewPages{margin-block:8px 16px}
 .reviewPages .actions{margin:4px 0;gap:8px;flex-wrap:wrap;align-items:stretch}
 .reviewPages button{flex:1 1 9ch;min-width:0;max-width:100%;min-height:48px;padding-inline:6px}
@@ -803,9 +804,9 @@ html:has(#age:focus){overflow-anchor:none}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta37</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta38</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta37 (57)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta38 (58)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>

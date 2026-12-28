@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta38 · build 58 · Android preview
+
+- يترك التطبيق تحديد التركيز عند البدء للنظام. عند التنقل بلوحة المفاتيح، تظهر حدود التركيز حول عنوان معاينة النسخة الاحتياطية مع مسافة إضافية على الشاشات القصيرة.
+- Leave initial input focus to Android. Keep space for the keyboard focus indicator on the backup review title and lists when scrolling inside the dialog.
+- يشمل التحقق من قارئ الشاشة موضع المؤشر بعد الحساب. يبقى الاختبار السمعي على هاتف حقيقي مطلوبًا قبل اعتماد الإصدار.
+- Verify the screen reader's cursor after a calculation. Spoken output still needs review on a physical phone.
+
 ## 0.9.3-beta37 · build 57 · Android preview
 
 - عند ظهور لوحة المفاتيح في الوضع الأفقي يمكن أن تظهر تعليمات النسخ الاحتياطي إلى جانب الحقل والأزرار. اتّسع زر «إلغاء» في معاينة البيانات. يمكن التمرير عند تكبير النص.

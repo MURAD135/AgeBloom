@@ -444,10 +444,8 @@ public final class BloomActivity extends Activity {
             });
         }
         setContentView(root);
-        // Establish focus on the sole content view before an HTML dialog
-        // can focus an editor. Otherwise the first tap can be spent only
-        // on activating WebView. Leave keyboard visibility to Android.
-        page.requestFocus();
+        // Leave initial input focus to Android. Requesting it here can
+        // compete with a screen reader's virtual cursor before interaction.
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::navigateBack);
