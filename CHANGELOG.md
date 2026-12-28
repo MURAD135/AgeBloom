@@ -2,6 +2,14 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta36 · build 56 · Android preview
+
+- أُعيد استخدام عناصر التقويم عند التبديل بين التواريخ، وتُمسح النتائج التي لم تعد صالحة. رُوجع تركيز لوحة المفاتيح وعرض الصفحة بجوار شريط النظام.
+- تعرض معاينة النسخ الاحتياطي الأسماء والاختلافات على صفحات. على Android تُفرّغ خانة عبارة المرور قبل فتح منتقي الملفات، وتُمسح المعاينة الخاصة عند الانتقال إلى الخلفية.
+- Reuse calendar cells and the three displayed date sets, release stale result text and scope formatters to the selected language. Give WebView input focus on creation and keep the last fractional column clear of a side inset.
+- Clear temporary byte buffers after Web Crypto operations. The Android file request retains a single non-extractable key locally. Limit mounted rows in the preview while retaining the full validated selection. Keep the v1 file format, SQLite schema, package IDs and permissions.
+- Exclude the WebView from content capture on API 30 and above and filter touches through overlays. The local database remains in app-private storage without additional app-level encryption. This is an internal development build.
+
 ## 0.9.3-beta35 · build 55 · Android preview
 
 - تُرسم حافة بطاقة عيد الميلاد دون جمع حدّ سميك مع حدود أرفع داخل الزوايا المستديرة. بقي موضع المحتوى والتدرج واتجاه النص، وتُستعمل حدود فعلية حين يفرض النظام ألوانه.

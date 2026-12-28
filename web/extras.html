@@ -32,7 +32,23 @@
 <p role="status" id="vaultStatus"></p>
 <div class="actions"><button id="exportBook" class="primary" data-t="export"></button><button id="importBook" data-t="importBtn"></button></div>
 <input type="file" id="pick" hidden accept=".abloom,application/octet-stream">
-<div id="review" hidden><h3 data-t="preview"></h3><p id="counts"></p><div id="conflicts" hidden><p data-t="conflictRule"></p><ol id="conflictList"></ol></div><ul id="names"></ul>
+<div id="review" hidden><h3 id="reviewTitle" tabindex="-1" data-t="preview"></h3><p id="counts"></p>
+<div id="conflicts" hidden><p id="conflictRule" data-t="conflictRule"></p>
+<ol id="conflictList" tabindex="0" aria-labelledby="conflictRule"></ol>
+<div class="reviewPages" id="conflictListPager" hidden>
+<small id="conflictListRange" role="status" dir="ltr"></small>
+<div class="actions">
+<button type="button" id="conflictListPrev" data-t="previousPage" aria-controls="conflictList" aria-describedby="conflictRule"></button>
+<button type="button" id="conflictListNext" data-t="nextPage" aria-controls="conflictList" aria-describedby="conflictRule"></button>
+</div></div>
+</div>
+<ul id="names" tabindex="0" aria-labelledby="reviewTitle"></ul>
+<div class="reviewPages" id="namesPager" hidden>
+<small id="namesRange" role="status" dir="ltr"></small>
+<div class="actions">
+<button type="button" id="namesPrev" data-t="previousPage" aria-controls="names" aria-describedby="reviewTitle"></button>
+<button type="button" id="namesNext" data-t="nextPage" aria-controls="names" aria-describedby="reviewTitle"></button>
+</div></div>
 <div class="actions"><button id="merge" data-t="merge"></button><button id="replace" data-t="replace"></button></div></div>
 <div id="restoreCheck" hidden><b id="checkText"></b><div class="actions"><button id="commitRestore" class="primary" data-t="use"></button></div></div>
 <button data-close data-t="cancel"></button></dialog>

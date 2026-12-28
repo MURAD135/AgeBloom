@@ -52,7 +52,10 @@ function durationResult(){
  const a=$('fromDay'),b=$('toDay'),inc=$('inclusive').checked;
  set('endRule',inc?'✓ '+copy.inclusive:copy.inclusive+' · '+copy.exclusive);
  $('period').hidden=true;
- if(!a.value||!b.value||!a.validity.valid||!b.validity.valid)return;
+ if(!a.value||!b.value||!a.validity.valid||!b.validity.valid){
+  for(const id of ['spanAge','spanDays','spanWeeks'])set(id,'');
+  return
+ }
  const [start,end]=[a.value,b.value].sort().map(v=>new Date(v+'T00:00Z'));
  const total=(end-start)/day+Number(inc);
  if(inc)end.setUTCDate(end.getUTCDate()+1);
@@ -110,7 +113,7 @@ function retireBookViews(replace=false,externalPrior=null){
   }
   if($('birth').value===old.date){
    if($('cardBox').open)$('cardBox').close();
-   $('birth').value='';startDateEntry($('birth'));clearResult();eraseResultText()
+   $('birth').value='';startDateEntry($('birth'));clearResult()
   }
  }
 }

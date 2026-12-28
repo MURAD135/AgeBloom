@@ -91,6 +91,7 @@
   "pair": "Écart d’âge",
   "party": "🎂 Prochain anniversaire",
   "passLength": "Utilisez entre 12 et 256 caractères. Certains symboles comptent pour deux caractères.",
+  "vaultCleared": "Pour protéger votre vie privée, l’aperçu a été effacé. Saisissez à nouveau le mot de passe.",
   "password": "Mot de passe (12 à 256 caractères)",
   "people": "Proches",
   "percent": "Part écoulée de votre année de vie",

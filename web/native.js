@@ -31,12 +31,12 @@ function invalidateDocument(dialog){
  currentDocument=null;
  nativePort?.postMessage(JSON.stringify({type:'cancelDocument',request:request.id}))
 }
-function requestDocument(kind,payload,rev){
+function requestDocument(kind,payload,rev,unlock){
  const dialog=kind==='image'?'cardBox':'vault';
  const status=dialog==='cardBox'?'cardStatus':'vaultStatus';
  if(!nativePort||!bookReady||!$(dialog).open){set(status,copy.failed);return}
  invalidateDocument(dialog);
- const request={id:uid(),kind,dialog,status,rev};
+ const request={id:uid(),kind,dialog,status,rev,unlock};
  currentDocument=request;
  set(status,'');
  try{nativePort.postMessage(JSON.stringify({type:kind,request:request.id,payload,rev}))}
@@ -47,6 +47,10 @@ function documentResult(msg){
  if(!current||msg.request!==current.id||msg.kind!==current.kind)return;
  const {kind,dialog,status,rev}=current;
  if(msg.type==='data'&&kind!=='open'||msg.type==='saved'&&kind==='open')return;
+ if(msg.type==='data'&&document.hidden&&$(dialog).open&&bookReady&&snapshot?.rev===rev&&
+   current.unlock&&typeof msg.payload==='string'&&msg.payload.length<=4*Math.ceil(maxFile/3)){
+  current.deferred??=msg;return
+ }
  currentDocument=null;
  if(!$(dialog).open)return;
  if(msg.type==='error'||rev!==undefined&&(!bookReady||snapshot?.rev!==rev)){
@@ -57,7 +61,14 @@ function documentResult(msg){
   set(status,'')
  }else if(msg.type==='saved'&&msg.payload===true)set(status,'✓ '+copy.export);
  else if(msg.type==='data'){
-  try{previewBook(Uint8Array.from(atob(msg.payload),s=>s.charCodeAt(0)))}
+  try{
+   if(!current.unlock||typeof msg.payload!=='string'||msg.payload.length>4*Math.ceil(maxFile/3))throw Error('invalid document');
+   const raw=atob(msg.payload);
+   if(raw.length>maxFile)throw Error('size');
+   const bytes=new Uint8Array(raw.length);
+   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+   previewBook(bytes,current.unlock)
+  }
   catch{$('pass').value='';set(status,copy.failed)}
  }
 }
@@ -140,6 +151,11 @@ function readyBook(payload){
   catch{legacyCache=false;compatibilityWarning=true}
   const changed=snapshot?.rev!==restored.rev;
   snapshot=restored;
+  // A reload can bring a new object even when the People panel is hidden.
+  // Its old row callbacks and sort index must not retain a superseded book.
+  if($('people').hidden&&lastList&&lastList.book!==snapshot){
+   lastList=sortedBook=null;$('list').replaceChildren();set('range','')
+  }
   if(changed)retireBookViews();
   if(editing&&(changed||editingRevision!==restored.rev))resetEditor();
   if(!$('people').hidden)renderPeople();

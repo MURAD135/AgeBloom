@@ -91,6 +91,7 @@
   "pair": "Altersunterschied",
   "party": "Nächster Geburtstag",
   "passLength": "12 bis 256 Zeichen eingeben. Manche Symbole zählen als zwei Zeichen.",
+  "vaultCleared": "Die Vorschau wurde zum Schutz deiner Daten geleert. Gib dein Passwort erneut ein.",
   "password": "Passwort (12–256 Zeichen)",
   "people": "Personen",
   "percent": "Aktuelles Lebensjahr",

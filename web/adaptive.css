@@ -60,6 +60,11 @@
  }
 }
 #names{overflow-wrap:anywhere;max-height:22vh;overflow-y:auto}
+#names:focus-visible,#conflictList:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.reviewPages{margin-block:8px 16px}
+.reviewPages .actions{margin:4px 0;gap:8px;flex-wrap:wrap;align-items:stretch}
+.reviewPages button{flex:1 1 9ch;min-width:0;max-width:100%;min-height:48px;padding-inline:6px}
+.reviewPages small{display:block;text-align:center;font-variant-numeric:tabular-nums}
 #options{margin-top:14px}#allowAlerts{margin-top:10px}
 #options select,dialog select{width:100%}
 #options button{color:var(--ink);background:var(--wash)}

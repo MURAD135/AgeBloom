@@ -91,6 +91,7 @@
   "pair": "Věkový rozdíl",
   "party": "Příští narozeniny",
   "passLength": "Použijte 12 až 256 znaků. Některé symboly se počítají jako dva znaky.",
+  "vaultCleared": "Kvůli ochraně soukromí byl náhled zálohy vymazán. Zadejte heslo znovu.",
   "password": "Heslo (12–256 znaků)",
   "people": "Lidé",
   "percent": "Aktuální rok života",

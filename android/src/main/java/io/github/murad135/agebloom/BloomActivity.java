@@ -346,6 +346,11 @@ public final class BloomActivity extends Activity {
         page.setSaveEnabled(false);
         page.setSaveFromParentEnabled(false);
         page.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        // View-level content capture opt-out starts at API 30. The
+        // window is already FLAG_SECURE on older supported releases.
+        if(Build.VERSION.SDK_INT>=30)
+            page.setImportantForContentCapture(View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS);
+        page.setFilterTouchesWhenObscured(true);
         page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         WebSettings settings = page.getSettings();
         settings.setAllowContentAccess(false);
@@ -409,7 +414,23 @@ public final class BloomActivity extends Activity {
                 return new WebResourceResponse("text/plain", "UTF-8", null);
             }
         });
-        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this){
+            @Override protected void onMeasure(int widthSpec,int heightSpec){
+                // Use the inset side for the last fractional pixel column.
+                // Recompute on rotation, resizing and display changes. Do not
+                // rescale the document, affect zoom, or move a full-width page.
+                if(page!=null&&page.getParent()==this){
+                    LayoutParams params=(LayoutParams)page.getLayoutParams();
+                    int left=getPaddingLeft(),right=getPaddingRight();
+                    int width=MeasureSpec.getSize(widthSpec)-left-right;
+                    int guard=(left+right>0&&MeasureSpec.getMode(widthSpec)==MeasureSpec.EXACTLY)
+                        ?PageWidth.edge(width,getResources().getDisplayMetrics().densityDpi):0;
+                    params.leftMargin=left>right?guard:0;
+                    params.rightMargin=right>=left?guard:0;
+                }
+                super.onMeasure(widthSpec,heightSpec);
+            }
+        };
         root.addView(page);
         loading=RenderScreen.loading(this);
         root.addView(loading);
@@ -423,6 +444,10 @@ public final class BloomActivity extends Activity {
             });
         }
         setContentView(root);
+        // Establish focus on the sole content view before an HTML dialog
+        // can focus an editor. Otherwise the first tap can be spent only
+        // on activating WebView. Leave keyboard visibility to Android.
+        page.requestFocus();
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::navigateBack);

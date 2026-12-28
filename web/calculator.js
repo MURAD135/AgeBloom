@@ -156,6 +156,7 @@ const weekdayCodes={
  el:'Κυ Δε Τρ Τε Πέ Πα Σά',sv:'sö må ti on to fr lö',uk:'нд пн вт ср чт пт сб',
  cs:'ne po út st čt pá so',ru:'вс пн вт ср чт пт сб'
 };
+let weekLayout=null;
 function weekdayLabels(first){
  const codes=weekdayCodes[lang].split(' ');
  const names=lang==='ckb'?null:new Intl.DateTimeFormat(locale,{weekday:'long',timeZone:'UTC'});
@@ -166,7 +167,7 @@ function weekdayLabels(first){
  });
 }
 function monthView(date){
- const key=lang+'|'+iso(date);
+ const key=lang+'|'+activeZone+'|'+iso(date);
  const grid=$('monthGrid');
  $('monthView').open=monthChoice??(!!birth||wideCalendar.matches);
  if(grid.dataset.date===key)return;
@@ -174,22 +175,39 @@ function monthView(date){
  set('monthTitle',fmt(date));
  const year=date.getFullYear(),month=date.getMonth();
  const start=new Date(Date.UTC(year,month,1)),length=new Date(Date.UTC(year,month+1,0)).getUTCDate();
- let first=lang==='en'?0:['ar','ckb'].includes(lang)?6:1;
- try{const loc=new Intl.Locale(locale),info=loc.getWeekInfo?.()||loc.weekInfo;if(info)first=info.firstDay%7}catch{}
- const parts=weekdayLabels(first);
- for(let i=0;i<(start.getUTCDay()-first+7)%7;i++)parts.push(node('span',''));
- for(let i=1;i<=length;i++)parts.push(node('span',String(i),i===date.getDate()?'chosen':''));
- grid.replaceChildren(...parts)
+ // Reuse the seven names and the day cells. Do not retain a pool of
+ // detached elements or a formatter for every month the user visits.
+ if(weekLayout?.lang!==lang){
+  let first=lang==='en'?0:['ar','ckb'].includes(lang)?6:1;
+  try{const loc=new Intl.Locale(locale),info=loc.getWeekInfo?.()||loc.weekInfo;if(info)first=info.firstDay%7}catch{}
+  weekLayout={lang,first};
+  grid.replaceChildren(...weekdayLabels(first))
+ }
+ const offset=(start.getUTCDay()-weekLayout.first+7)%7,count=7+offset+length;
+ while(grid.childElementCount>count)grid.lastElementChild.remove();
+ for(let i=7;i<count;i++){
+  const n=i-6-offset,value=n<1?'':String(n);
+  let cell=grid.children[i];
+  if(!cell){cell=node('span',value);grid.append(cell)}
+  else if(cell.textContent!==value)cell.textContent=value;
+  cell.classList.toggle('chosen',n===date.getDate())
+ }
 }
 $('monthTitle').addEventListener('click',()=>{monthChoice=!$('monthView').open});
 wideCalendar.addEventListener('change',()=>{if(monthChoice===null)$('monthView').open=!!birth||wideCalendar.matches});
 let mathChoice=null;
 $('math').querySelector('summary').addEventListener('click',()=>{mathChoice=!$('math').open});
-function dateRows(date){
- return systems.map(([system,name],i)=>{
-  const row=node('div'),label=node('small',L?L[['gregory','hijri','chinese','solar'][i]]:name);
-  row.append(label,node('span',translated(date,system)));
-  return row
+// Only the current answer, today and the next anniversary are retained.
+// Keep the live container in place when the selected date changes.
+let displayedDates=null;
+function dateRows(list,values){
+ if(!list.childElementCount)list.replaceChildren(...systems.map(()=>{
+  const row=node('div');row.append(node('small'),node('span'));return row
+ }));
+ systems.forEach(([,name],i)=>{
+  const row=list.children[i],label=L?L[['gregory','hijri','chinese','solar'][i]]:name;
+  if(row.firstElementChild.textContent!==label)row.firstElementChild.textContent=label;
+  if(row.lastElementChild.textContent!==values[i])row.lastElementChild.textContent=values[i]
  })
 }
 function showDates(){
@@ -205,17 +223,27 @@ function showDates(){
  document.querySelectorAll('[data-which]').forEach(btn=>{btn.disabled=!birth&&btn.dataset.which!=='today';btn.setAttribute('aria-pressed',String(btn.dataset.which===which))});
  // Keep a single live region for the selected month. The other dates are
  // ordinary document content, available in reading order without any taps.
- $('dates').replaceChildren(...dateRows(dates[which]));
- const rest=[];
- if(birth)for(const key of ['birth','today','next']){
-  if(key===which)continue;
-  const group=node('div'),list=node('div',null,'dayList');
-  group.dataset.also=key;
-  list.append(...dateRows(dates[key]));
-  group.append(node('h3',key==='birth'?copy.birthday:copy[key]),list);
-  rest.push(group)
+ const signature=[lang,activeZone,shownDate,birth?+birth:'',birth?+dates.next:''].join('|');
+ if(displayedDates?.signature!==signature){
+  const rows={};
+  for(const key of Object.keys(dates))rows[key]=systems.map(([system])=>translated(dates[key],system));
+  displayedDates={signature,rows}
  }
- $('otherDates').replaceChildren(...rest)
+ dateRows($('dates'),displayedDates.rows[which]);
+ const rest=$('otherDates');
+ if(!birth){if(rest.firstChild)rest.replaceChildren();return}
+ let index=0;
+ for(const key of ['birth','today','next']){
+  if(key===which)continue;
+  let group=rest.children[index++];
+  if(!group){
+   group=node('div');group.append(node('h3'),node('div',null,'dayList'));rest.append(group)
+  }
+  group.dataset.also=key;
+  const label=key==='birth'?copy.birthday:copy[key];
+  if(group.firstElementChild.textContent!==label)group.firstElementChild.textContent=label;
+  dateRows(group.lastElementChild,displayedDates.rows[key])
+ }
 }
 // Re-enable an announcement when the user asks for that particular value.
 function liveValue(id,enabled){
@@ -302,6 +330,7 @@ function tick(){
  }
 }
 function clearResult(){
+ if(birth||!$('gap').hidden)eraseResultText();
  clockBasis=null;
  cancelAnswerFocus();
  for(const id of ['yearStart','yearEnd']){set(id,'');$(id).removeAttribute('datetime')}
@@ -480,13 +509,16 @@ function eraseResultText(){
 $('reset').onclick=()=>{
  linkedBirth=null;
  $('form').reset();$('digits').reset();$('goal').value='';$('target').value='';clearResult();
- eraseResultText();$('birth').focus();
+ monthStarts.clear();$('birth').focus();
 };
 const nodes=['#reset','h1','.hero>p','#form label:first-child','#form label:nth-child(2)','#form button','#inputPane>.line small','#example','#summary span','#calendars h2','[data-which=birth]','[data-which=today]','[data-which=next]','#calendars>small','#unitsTitle','#celebrate','#milestone','#more label','#math summary'].map(q=>document.querySelector(q).firstChild);
 nodes.push(document.querySelector('#math').lastChild,...cells.map(v=>v.nextElementSibling.firstChild));
 
 const bindings="reset title intro birthLabel time calculate local example percent dates birthday today next note numbers party milestone target help rules months weeks days hours minutes seconds".split(" ");
 function translateTools(){
+ if(locale!==catalog[lang].tag){
+  dayFormats.clear();numberFormats.clear();unitFormats.clear()
+ }
  copy=catalog[lang]; L=lang==='ar'?null:copy;locale=copy.tag;
  document.documentElement.lang=lang;document.documentElement.dir=['ar','ckb'].includes(lang)?'rtl':'ltr';
  document.querySelector('header strong').firstChild.nodeValue=L?'AgeBloom':'عُمري ';
@@ -505,7 +537,7 @@ function translateTools(){
  $('who').options[1].textContent=copy.second;
  $('who').setAttribute('aria-label',copy.type);
  ['dd','mm','yyyy'].forEach((id,i)=>set(id+'Label',[copy.day,copy.month,copy.year][i]));
- for(const [i,key] of [[1,'heading'],[2,'hint'],[3,'first'],[5,'gap']])nodes[i].nodeValue=comparing?copy[key]:copy[bindings[i]];
+ translateMode();
  set('upcomingTitle',copy.upcoming);
  const marks={
   single:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2M8 17h2',
@@ -521,6 +553,12 @@ function translateTools(){
  }
  showGoal();
 }
+function translateMode(){
+ for(const [i,key] of [[1,'heading'],[2,'hint'],[3,'first'],[5,'gap']]){
+  const text=comparing?copy[key]:copy[bindings[i]];
+  if(nodes[i].nodeValue!==text)nodes[i].nodeValue=text
+ }
+}
 function mode(pair){
  cancelAnswerFocus();
  panel('calculator');
@@ -535,7 +573,7 @@ function mode(pair){
  $('pair').setAttribute('aria-pressed',String(pair));
  $('whoBox').hidden=!pair;
  $('form').classList.toggle('two',pair);
- translateTools();calculate(false);
+ translateMode();calculate(false);
  retainPosition();
 }
 $('single').onclick=()=>mode(false);
@@ -704,6 +742,7 @@ function dark(enabled){
 }
 function refreshCivilTime(z,now){
  activeZone=z;lastOffset=now.getTimezoneOffset();dayFormats.clear();
+ displayedDates=null;
  const previous=which;
  calculate(false);
  if(birth){which=previous;showDates();if($('cardBox').open)drawCard()}
