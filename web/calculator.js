@@ -183,15 +183,18 @@ function monthView(date){
   weekLayout={lang,first};
   grid.replaceChildren(...weekdayLabels(first))
  }
- const offset=(start.getUTCDay()-weekLayout.first+7)%7,count=7+offset+length;
- while(grid.childElementCount>count)grid.lastElementChild.remove();
- for(let i=7;i<count;i++){
-  const n=i-6-offset,value=n<1?'':String(n);
-  let cell=grid.children[i];
-  if(!cell){cell=node('span',value);grid.append(cell)}
-  else if(cell.textContent!==value)cell.textContent=value;
-  cell.classList.toggle('chosen',n===date.getDate())
- }
+ const offset=(start.getUTCDay()-weekLayout.first+7)%7;
+ let leading=weekLayout.leading??0;
+ // Align by moving only the vacant cells. Day 1 through 28 stay mounted
+ // with their existing text regardless of the month's weekday offset.
+ while(leading>offset){grid.children[7].remove();leading--}
+ while(leading<offset){grid.insertBefore(node('span',''),grid.children[7]??null);leading++}
+ weekLayout.leading=offset;
+ const prefix=7+offset;
+ while(grid.childElementCount>prefix+length)grid.lastElementChild.remove();
+ while(grid.childElementCount<prefix+length)grid.append(node('span',String(grid.childElementCount-prefix+1)));
+ const selected=grid.children[prefix+date.getDate()-1],previous=grid.querySelector('.chosen');
+ if(previous!==selected){previous?.classList.remove('chosen');selected.classList.add('chosen')}
 }
 $('monthTitle').addEventListener('click',()=>{monthChoice=!$('monthView').open});
 wideCalendar.addEventListener('change',()=>{if(monthChoice===null)$('monthView').open=!!birth||wideCalendar.matches});

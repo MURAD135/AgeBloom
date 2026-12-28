@@ -2,6 +2,14 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta37 · build 57 · Android preview
+
+- عند ظهور لوحة المفاتيح في الوضع الأفقي يمكن أن تظهر تعليمات النسخ الاحتياطي إلى جانب الحقل والأزرار. اتّسع زر «إلغاء» في معاينة البيانات. يمكن التمرير عند تكبير النص.
+- تتحرّك الخانات الفارغة مع اختلاف بداية الشهر. تبقى أرقام الأيام المشتركة في مواضعها من ترتيب القراءة.
+- Reuse day cells across months and center their contents with flex layout. Check every common day, month length and heading across the 17 locales.
+- Use the available width for short landscape backup dialogs, retain wrapping and scrolling, and give the standalone cancel action a full row in review and confirmation.
+- Android source, cryptography, permissions and backup format are unchanged from build 56. An older WebView copy can still differ from the active database after a merge. Internal review only.
+
 ## 0.9.3-beta36 · build 56 · Android preview
 
 - أُعيد استخدام عناصر التقويم عند التبديل بين التواريخ، وتُمسح النتائج التي لم تعد صالحة. رُوجع تركيز لوحة المفاتيح وعرض الصفحة بجوار شريط النظام.
