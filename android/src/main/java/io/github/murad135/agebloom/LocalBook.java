@@ -20,6 +20,9 @@ final class LocalBook extends SQLiteOpenHelper {
     private static LocalBook instance;
     private volatile String revision;
     private volatile String widgetEpoch;
+    // IO-thread only. Never contains names, dates, contact IDs or reminder values.
+    private String legacyAnchor;
+    String legacyAnchor(){return legacyAnchor;}
     static final class MigrationRequired extends JSONException {
         MigrationRequired(){super("Uninitialized");}
     }
@@ -71,6 +74,7 @@ final class LocalBook extends SQLiteOpenHelper {
             throw new IllegalStateException("Storage unavailable");
     }
     private static final java.util.regex.Pattern ID=java.util.regex.Pattern.compile("[0-9a-f]{32}");
+    private static final java.util.regex.Pattern TIME=java.util.regex.Pattern.compile("[0-9]{2}:[0-9]{2}");
     private static final java.util.regex.Pattern UNSAFE=java.util.regex.Pattern.compile("[\\x00-\\x1f\\u202a-\\u202e]");
     private static void check(JSONObject book)throws JSONException{
         JSONArray people=book.getJSONArray("people");
@@ -89,7 +93,7 @@ final class LocalBook extends SQLiteOpenHelper {
                 JSONObject alert=p.getJSONObject("alert");
                 int ahead=alert.getInt("ahead");
                 if(ahead!=0&&ahead!=1&&ahead!=7)throw new JSONException("lead");
-                if(!alert.getString("time").matches("[0-9]{2}:[0-9]{2}"))throw new JSONException("time");
+                if(!(alert.get("time") instanceof String)||!TIME.matcher(alert.getString("time")).matches())throw new JSONException("time");
                 LocalTime.parse(alert.getString("time"));
             }
         }
@@ -157,35 +161,75 @@ final class LocalBook extends SQLiteOpenHelper {
             if(!bytes.equals(read(db,"people")))throw new IllegalStateException("Readback failed");
         }
         JSONObject book=new JSONObject(bytes);check(book);markInitialized();
-        String saved=read(db,"widgetEpoch");
-        widgetEpoch=saved==null?"":saved;
-        revision=book.getString("rev");
+        // Keep compatibility metadata out of display options. Do not fetch
+        // the potentially large presentation or book a second time.
         JSONObject options=new JSONObject();
-        for(String key:OPTIONS)options.put(key,read(db,key));
-        return new JSONObject().put("book",book).put("options",options);
+        String epoch="",anchor=null;
+        try(Cursor cursor=db.rawQuery("SELECT k,v FROM entries WHERE k IN ('widgetEpoch','legacyAnchor','language','theme','tone')",null)){
+            while(cursor.moveToNext()){
+                String key=cursor.getString(0),value=cursor.getString(1);
+                if("widgetEpoch".equals(key))epoch=value;
+                else if("legacyAnchor".equals(key))anchor=value;
+                else options.put(key,value);
+            }
+        }
+        widgetEpoch=epoch;legacyAnchor=anchor;
+        revision=book.getString("rev");
+        return new JSONObject().put("book",book).put("options",options).put("legacyAnchor",anchor);
     }
     void preference(JSONObject data)throws JSONException{
         String key=data.getString("key"),value=data.getString("value");
         if(!java.util.Arrays.asList(OPTIONS).contains(key)||!value.matches("[a-z]{2,10}"))throw new JSONException("setting");
         persist(checkedDatabase(),key,value);
     }
+    // The page first verifies the legacy bytes against its current snapshot.
+    // Accept a boundary only if SQLite independently observes the same
+    // ordered rows across this transaction. A shorter prefix must already
+    // have a certificate for the generation we are replacing.
+    private static final java.util.regex.Pattern BASIS=java.util.regex.Pattern.compile(
+        "(?:[0-9a-f]{32})?/(?:[0-9a-f]{32})?/(?:0|[1-9][0-9]{0,2}|1000)");
+    private static String certify(JSONObject data,JSONObject before,JSONObject next,String previous)throws JSONException{
+        Object candidate=data.opt("legacyBasis");
+        if(data.optBoolean("replace")||!(candidate instanceof String)||before.length()!=3||next.length()!=3)return "";
+        String basis=(String)candidate;
+        if(basis.length()>70||!BASIS.matcher(basis).matches())return "";
+        int slash=basis.indexOf('/');
+        if(!before.getString("rev").equals(basis.substring(0,slash)))return "";
+        int count=Integer.parseInt(basis.substring(basis.lastIndexOf('/')+1));
+        JSONArray a=before.getJSONArray("people"),b=next.getJSONArray("people");
+        if(count>a.length()||count>b.length()||(count<a.length()&&!basis.equals(previous)))return "";
+        for(int i=0;i<count;i++){
+            JSONObject p=a.getJSONObject(i),q=b.getJSONObject(i);
+            if(p.length()!=(p.has("alert")?4:3)||q.length()!=p.length()||
+               (p.has("alert")&&p.getJSONObject("alert").length()!=2)||
+               !p.toString().equals(q.toString()))return "";
+        }
+        return next.getString("rev")+basis.substring(slash);
+    }
     String commit(JSONObject data)throws JSONException{
         SQLiteDatabase db=checkedDatabase();
         JSONObject next=data.getJSONObject("next");check(next);
         String bytes=next.toString(),expected=data.getString("expected");
         if(next.getString("rev").length()!=32||next.getString("rev").equals(expected))throw new JSONException("revision");
+        String anchor;
         db.beginTransaction();
         try{
-            String before=read(db,"people");
-            if(before==null||!new JSONObject(before).getString("rev").equals(expected))
+            String encoded=read(db,"people");
+            JSONObject before=encoded==null?null:new JSONObject(encoded);
+            if(before==null||!before.getString("rev").equals(expected))
                 throw new IllegalStateException("Stale revision");
-            checkNewDates(next,data.optBoolean("replace")?null:new JSONObject(before));
+            checkNewDates(next,data.optBoolean("replace")?null:before);
+            String previous=read(db,"legacyAnchor");
+            anchor=certify(data,before,next,previous);
             persist(db,"people",bytes);
+            if(previous!=null||!anchor.isEmpty())persist(db,"legacyAnchor",anchor);
             // A replacement must never inherit consent from a previous book with matching IDs.
             if(data.optBoolean("replace"))persist(db,"widgetEpoch",next.getString("rev"));
             db.setTransactionSuccessful();
         }finally{db.endTransaction();}
-        if(!bytes.equals(read(db,"people")))throw new IllegalStateException("Readback failed");
+        if(!bytes.equals(read(db,"people"))||!anchor.equals(java.util.Objects.toString(read(db,"legacyAnchor"),"")))
+            throw new IllegalStateException("Readback failed");
+        legacyAnchor=anchor;
         if(data.optBoolean("replace"))widgetEpoch=next.getString("rev");
         revision=next.getString("rev");return revision;
     }

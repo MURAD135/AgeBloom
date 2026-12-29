@@ -80,7 +80,7 @@ function validateBook(book,existing=false){
  const ids=new Set();
  for(const p of book.people){
   if(!p||typeof p.id!=='string'||!/^[a-f0-9]{32}$/.test(p.id)||ids.has(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.length>48||/[\x00-\x1f\u202a-\u202e]/.test(p.name)||typeof p.date!=='string'||!storedDate(p.date,existing))throw Error('entry');
-  if(p.alert!==undefined&&(![0,1,7].includes(p.alert?.ahead)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.alert.time)))throw Error('alert');
+  if(p.alert!==undefined&&(![0,1,7].includes(p.alert?.ahead)||typeof p.alert.time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.alert.time)))throw Error('alert');
   ids.add(p.id);
  }
  return book;
@@ -146,10 +146,12 @@ async function writeBook(records,expected,replace=false){
   const known=new Map(snapshot.people.map(p=>[p.id,p.date]));
   for(const p of records)if(!storedDate(p.date)&&(replace||known.get(p.id)!==p.date))throw Error('future');
   const next=validateBook({version:1,rev:uid(),people:records},true);
-  const bytes=JSON.stringify(next);
+  const bytes=androidBook?null:JSON.stringify(next);
   if(androidBook){
-   await confirmBook(expected,next,replace);
-   updateLegacy(next,before,replace);
+   const basis=legacyBasis(before,next,replace);
+   const accepted=await confirmBook(expected,next,replace,basis);
+   if(!bookReady||snapshot!==before)throw Error('changed');
+   updateLegacy(next,before,replace,basis,accepted);
   }else{
    const prior=localStorage.getItem(storeKey);
    if((prior===null?'':validateBook(JSON.parse(prior),true).rev)!==expected)throw Error('conflict');

@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta39 · build 59 · Android preview
+
+- عند إضافة أشخاص جدد إلى دفتر سبق ترحيله، يحفظ التطبيق رقمي المراجعة وعدد الصفوف التي تحقّق منها داخل معاملة SQLite. لا ينسخ أسماء المستوردين أو تواريخهم إلى مخزن التوافق. يبقى التحذير عند وجود تعارض أو غياب الدليل على مجموعة جزئية قديمة.
+- أصبحت قراءة إعدادات الواجهة ومراجعة الأدوات وبيانات التوافق في استعلام واحد. لا يستبدل التطبيق بيانات عند فتح الدفتر.
+- Preserve a verified, unchanged prefix across an interrupted append. Recheck all fields in order, including reminders. Old mismatches remain protected. Avoid serializing the Android book for a browser-only write.
+- Read the display options and revision metadata together. Keep the exported backup format and installed package identifiers unchanged.
+
 ## 0.9.3-beta38 · build 58 · Android preview
 
 - يترك التطبيق تحديد التركيز عند البدء للنظام. عند التنقل بلوحة المفاتيح، تظهر حدود التركيز حول عنوان معاينة النسخة الاحتياطية مع مسافة إضافية على الشاشات القصيرة.

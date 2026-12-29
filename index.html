@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-pSS95RD7tZyYQPYXYM91SIncDNY+9KITM0w5SaFuV1s='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-7pmmKqZYcvfk5rRSgfeYgoJW9OsQ5BAW32l6UsHHCNk='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -804,9 +804,9 @@ html:has(#age:focus){overflow-anchor:none}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta38</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta39</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta38 (58)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta39 (59)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -1704,7 +1704,7 @@ function validateBook(book,existing=false){
  const ids=new Set();
  for(const p of book.people){
   if(!p||typeof p.id!=='string'||!/^[a-f0-9]{32}$/.test(p.id)||ids.has(p.id)||typeof p.name!=='string'||!p.name.trim()||p.name.length>48||/[\x00-\x1f\u202a-\u202e]/.test(p.name)||typeof p.date!=='string'||!storedDate(p.date,existing))throw Error('entry');
-  if(p.alert!==undefined&&(![0,1,7].includes(p.alert?.ahead)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.alert.time)))throw Error('alert');
+  if(p.alert!==undefined&&(![0,1,7].includes(p.alert?.ahead)||typeof p.alert.time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(p.alert.time)))throw Error('alert');
   ids.add(p.id);
  }
  return book;
@@ -1770,10 +1770,12 @@ async function writeBook(records,expected,replace=false){
   const known=new Map(snapshot.people.map(p=>[p.id,p.date]));
   for(const p of records)if(!storedDate(p.date)&&(replace||known.get(p.id)!==p.date))throw Error('future');
   const next=validateBook({version:1,rev:uid(),people:records},true);
-  const bytes=JSON.stringify(next);
+  const bytes=androidBook?null:JSON.stringify(next);
   if(androidBook){
-   await confirmBook(expected,next,replace);
-   updateLegacy(next,before,replace);
+   const basis=legacyBasis(before,next,replace);
+   const accepted=await confirmBook(expected,next,replace,basis);
+   if(!bookReady||snapshot!==before)throw Error('changed');
+   updateLegacy(next,before,replace,basis,accepted);
   }else{
    const prior=localStorage.getItem(storeKey);
    if((prior===null?'':validateBook(JSON.parse(prior),true).rev)!==expected)throw Error('conflict');
@@ -2412,6 +2414,7 @@ function whenAnswerDrawable(signal,action){
 let widgetSlots=null,choiceVersion='',editorVersion='';
 let pendingCommit=null;
 let legacyCache=false;
+let legacyAnchor='';
 let lastPosition='',lastPresentation='';
 let currentDocument=null;
 function invalidateDocument(dialog){
@@ -2480,15 +2483,55 @@ function verifyLegacy(raw,legacy,reference){
    p.alert?.time===old.alert?.time&&p.alert?.ahead===old.alert?.ahead
  })
 }
-function updateLegacy(book,prior=null,replace=false){
+// A migrated WebView cache is not a second address book. If an append
+// preserves its exact ordered rows, SQLite can certify that boundary
+// without an asynchronous localStorage rewrite. The anchor carries only
+// two generations and a count. It never replaces the per-field checks.
+function legacyBoundary(book,legacy){
+ return book.rev+'/'+legacy.rev+'/'+legacy.people.length
+}
+function samePrefix(legacy,book){
+ return legacy.people.length<=book.people.length&&legacy.people.every((p,i)=>{
+  const current=book.people[i];
+  return p.id===current.id&&p.date===current.date&&p.name===current.name&&
+   p.alert?.time===current.alert?.time&&p.alert?.ahead===current.alert?.ahead
+ })
+}
+function anchored(raw,legacy,book,anchor){
+ return typeof anchor==='string'&&book.rev.length===32&&anchor===legacyBoundary(book,legacy)&&
+  legacyShape(legacy)&&legacyShape(book)&&JSON.stringify(legacy)===raw&&samePrefix(legacy,book)
+}
+function legacyBasis(before,next,replace){
+ if(!legacyCache||replace||!legacyShape(before)||!legacyShape(next))return '';
+ try{
+  const raw=localStorage.getItem(storeKey);
+  if(raw===null)return '';
+  const old=validateBook(JSON.parse(raw),true);
+  const certified=anchored(raw,old,before,legacyAnchor);
+  // Never create an initial certificate from an unproven subset.
+  if(!certified&&(old.people.length!==before.people.length||
+     !verifyLegacy(raw,old,before)||!samePrefix(old,before)))return '';
+  return samePrefix(old,next)?legacyBoundary(before,old):''
+ }catch{return ''}
+}
+function updateLegacy(book,prior=null,replace=false,basis='',accepted=''){
+ const previous=legacyAnchor;
+ if(prior)legacyAnchor='';
  if(!legacyCache)return;
  try{
   const raw=localStorage.getItem(storeKey);
   if(raw===null){legacyCache=compatibilityWarning=false;return}
   const legacy=validateBook(JSON.parse(raw),true);
   const reference=prior||book;
-  if(!verifyLegacy(raw,legacy,reference)||prior&&!legacyShape(book))throw Error('unverified legacy records');
+  if(!(verifyLegacy(raw,legacy,reference)||anchored(raw,legacy,reference,previous))||
+     prior&&!legacyShape(book))throw Error('unverified legacy records');
   if(prior){
+   if(basis&&basis!==legacyBoundary(prior,legacy))throw Error('changed');
+   if(!replace&&basis&&anchored(raw,legacy,book,accepted)){
+    legacyAnchor=accepted;
+    compatibilityWarning=false;
+    return
+   }
    // Only revise entries this cache already held. Never mirror a newly
    // created or imported person to WebView after a verified migration.
    const oldIds=new Set(legacy.people.map(p=>p.id));
@@ -2501,20 +2544,21 @@ function updateLegacy(book,prior=null,replace=false){
   compatibilityWarning=false
  }catch{compatibilityWarning=true}
 }
-function confirmBook(expected,next,replace=false){
+function confirmBook(expected,next,replace=false,basis=''){
  if(!nativePort||pendingCommit)return Promise.reject(Error('not ready'));
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{pendingCommit=null;failedRead();reject(Error('no confirmation'))},15000);
-  pendingCommit=rev=>{
+  pendingCommit=(rev,anchor)=>{
    clearTimeout(timer);pendingCommit=null;
-   if(rev===next.rev)resolve();else reject(Error('commit failed'));
+   if(rev===next.rev)resolve(anchor);else reject(Error('commit failed'));
   };
   pendingCommit.request=next.rev;
-  try{postNative('writeBook',{expected,next,replace})}catch{pendingCommit(null)}
+  try{postNative('writeBook',{expected,next,replace,legacyBasis:basis||undefined})}catch{pendingCommit(null)}
  })
 }
 function failedRead(){
  bookReady=false;
+ legacyAnchor='';
  lastPosition=lastPresentation='';
  snapshot=sortedBook=lastList=removing=widgetSlots=null;
  retireBookViews(true);
@@ -2536,6 +2580,7 @@ $('readAgain').onclick=()=>{
 function readyBook(payload){
  try{
   const restored=validateBook(payload.book,true);
+  legacyAnchor=typeof payload.legacyAnchor==='string'?payload.legacyAnchor:'';
   try{legacyCache=localStorage.getItem(storeKey)!==null;compatibilityWarning=false}
   catch{legacyCache=false;compatibilityWarning=true}
   const changed=snapshot?.rev!==restored.rev;
@@ -2661,7 +2706,7 @@ window.addEventListener('message',event=>{
   if(msg.type==='bookChanged'&&bookReady&&msg.payload!==snapshot?.rev){
    failedRead();$('readAgain').click();return
   }
-  if(msg.type==='committed'&&pendingCommit?.request===msg.payload)pendingCommit?.(msg.payload);
+  if(msg.type==='committed'&&pendingCommit?.request===msg.payload)pendingCommit?.(msg.payload,msg.legacyAnchor);
   if(msg.type==='storageFailure'){
    if(msg.payload==='readBook'){failedRead();return}
    if(msg.payload==='writeBook'){

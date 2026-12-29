@@ -23,6 +23,7 @@ function whenAnswerDrawable(signal,action){
 let widgetSlots=null,choiceVersion='',editorVersion='';
 let pendingCommit=null;
 let legacyCache=false;
+let legacyAnchor='';
 let lastPosition='',lastPresentation='';
 let currentDocument=null;
 function invalidateDocument(dialog){
@@ -91,15 +92,55 @@ function verifyLegacy(raw,legacy,reference){
    p.alert?.time===old.alert?.time&&p.alert?.ahead===old.alert?.ahead
  })
 }
-function updateLegacy(book,prior=null,replace=false){
+// A migrated WebView cache is not a second address book. If an append
+// preserves its exact ordered rows, SQLite can certify that boundary
+// without an asynchronous localStorage rewrite. The anchor carries only
+// two generations and a count. It never replaces the per-field checks.
+function legacyBoundary(book,legacy){
+ return book.rev+'/'+legacy.rev+'/'+legacy.people.length
+}
+function samePrefix(legacy,book){
+ return legacy.people.length<=book.people.length&&legacy.people.every((p,i)=>{
+  const current=book.people[i];
+  return p.id===current.id&&p.date===current.date&&p.name===current.name&&
+   p.alert?.time===current.alert?.time&&p.alert?.ahead===current.alert?.ahead
+ })
+}
+function anchored(raw,legacy,book,anchor){
+ return typeof anchor==='string'&&book.rev.length===32&&anchor===legacyBoundary(book,legacy)&&
+  legacyShape(legacy)&&legacyShape(book)&&JSON.stringify(legacy)===raw&&samePrefix(legacy,book)
+}
+function legacyBasis(before,next,replace){
+ if(!legacyCache||replace||!legacyShape(before)||!legacyShape(next))return '';
+ try{
+  const raw=localStorage.getItem(storeKey);
+  if(raw===null)return '';
+  const old=validateBook(JSON.parse(raw),true);
+  const certified=anchored(raw,old,before,legacyAnchor);
+  // Never create an initial certificate from an unproven subset.
+  if(!certified&&(old.people.length!==before.people.length||
+     !verifyLegacy(raw,old,before)||!samePrefix(old,before)))return '';
+  return samePrefix(old,next)?legacyBoundary(before,old):''
+ }catch{return ''}
+}
+function updateLegacy(book,prior=null,replace=false,basis='',accepted=''){
+ const previous=legacyAnchor;
+ if(prior)legacyAnchor='';
  if(!legacyCache)return;
  try{
   const raw=localStorage.getItem(storeKey);
   if(raw===null){legacyCache=compatibilityWarning=false;return}
   const legacy=validateBook(JSON.parse(raw),true);
   const reference=prior||book;
-  if(!verifyLegacy(raw,legacy,reference)||prior&&!legacyShape(book))throw Error('unverified legacy records');
+  if(!(verifyLegacy(raw,legacy,reference)||anchored(raw,legacy,reference,previous))||
+     prior&&!legacyShape(book))throw Error('unverified legacy records');
   if(prior){
+   if(basis&&basis!==legacyBoundary(prior,legacy))throw Error('changed');
+   if(!replace&&basis&&anchored(raw,legacy,book,accepted)){
+    legacyAnchor=accepted;
+    compatibilityWarning=false;
+    return
+   }
    // Only revise entries this cache already held. Never mirror a newly
    // created or imported person to WebView after a verified migration.
    const oldIds=new Set(legacy.people.map(p=>p.id));
@@ -112,20 +153,21 @@ function updateLegacy(book,prior=null,replace=false){
   compatibilityWarning=false
  }catch{compatibilityWarning=true}
 }
-function confirmBook(expected,next,replace=false){
+function confirmBook(expected,next,replace=false,basis=''){
  if(!nativePort||pendingCommit)return Promise.reject(Error('not ready'));
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{pendingCommit=null;failedRead();reject(Error('no confirmation'))},15000);
-  pendingCommit=rev=>{
+  pendingCommit=(rev,anchor)=>{
    clearTimeout(timer);pendingCommit=null;
-   if(rev===next.rev)resolve();else reject(Error('commit failed'));
+   if(rev===next.rev)resolve(anchor);else reject(Error('commit failed'));
   };
   pendingCommit.request=next.rev;
-  try{postNative('writeBook',{expected,next,replace})}catch{pendingCommit(null)}
+  try{postNative('writeBook',{expected,next,replace,legacyBasis:basis||undefined})}catch{pendingCommit(null)}
  })
 }
 function failedRead(){
  bookReady=false;
+ legacyAnchor='';
  lastPosition=lastPresentation='';
  snapshot=sortedBook=lastList=removing=widgetSlots=null;
  retireBookViews(true);
@@ -147,6 +189,7 @@ $('readAgain').onclick=()=>{
 function readyBook(payload){
  try{
   const restored=validateBook(payload.book,true);
+  legacyAnchor=typeof payload.legacyAnchor==='string'?payload.legacyAnchor:'';
   try{legacyCache=localStorage.getItem(storeKey)!==null;compatibilityWarning=false}
   catch{legacyCache=false;compatibilityWarning=true}
   const changed=snapshot?.rev!==restored.rev;
@@ -272,7 +315,7 @@ window.addEventListener('message',event=>{
   if(msg.type==='bookChanged'&&bookReady&&msg.payload!==snapshot?.rev){
    failedRead();$('readAgain').click();return
   }
-  if(msg.type==='committed'&&pendingCommit?.request===msg.payload)pendingCommit?.(msg.payload);
+  if(msg.type==='committed'&&pendingCommit?.request===msg.payload)pendingCommit?.(msg.payload,msg.legacyAnchor);
   if(msg.type==='storageFailure'){
    if(msg.payload==='readBook'){failedRead();return}
    if(msg.payload==='writeBook'){

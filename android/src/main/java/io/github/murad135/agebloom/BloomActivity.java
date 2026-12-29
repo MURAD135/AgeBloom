@@ -111,8 +111,12 @@ public final class BloomActivity extends Activity {
         reply("backgroundStatus",ok);
     }
     private void reply(String type,Object value){
+        reply(type,value,null);
+    }
+    private void reply(String type,Object value,String anchor){
         if(channel==null)return;
-        try{channel.postMessage(new WebMessage(new JSONObject().put("type",type).put("payload",value).toString()));}
+        try{channel.postMessage(new WebMessage(new JSONObject().put("type",type).put("payload",value)
+                .put("legacyAnchor",anchor).toString()));}
         catch(Exception ignored){}
     }
     // The packaged document can ask whether its latest state is drawable.
@@ -180,11 +184,12 @@ public final class BloomActivity extends Activity {
                             });
                         }else if("writeBook".equals(operation)){
                             String revision=store.commit(body);
+                            String anchor=store.legacyAnchor();
                             boolean synced=BloomSchedule.recover(getApplicationContext());
                             runOnUiThread(()->{
                                 if(!revision.equals(writingRevision)||channel==null)return;
                                 writingRevision=null;seenRevision=revision;
-                                reply("committed",revision);backgroundResult(synced);
+                                reply("committed",revision,anchor);backgroundResult(synced);
                                 protectContent(hasWindowFocus());
                             });
                         }else store.preference(body);
