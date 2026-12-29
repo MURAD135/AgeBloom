@@ -66,6 +66,8 @@
   "leap": "Intercalaire",
   "left": "Temps restant",
   "legacyIssue": "L’ancien stockage n’a pas pu être mis à jour. Des données peuvent y subsister.",
+  "estimate": "Estimation",
+  "repairLegacy": "Mettre à jour l’ancienne copie avec mes données actuelles",
   "light": "Clair",
   "local": "Calcul sur cet appareil",
   "lunar": "Âge hégirien",

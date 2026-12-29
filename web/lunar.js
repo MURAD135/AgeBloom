@@ -8,7 +8,8 @@ const umm=(()=>{try{
 function lunarParts(n){
  if(!umm)throw Error('calendar');
  const p=Object.fromEntries(umm.formatToParts(utcDay(n)).map(x=>[x.type,Number(x.value)]));
- if(!p.year||!p.month||!p.day)throw Error('parts');
+ if(!Number.isInteger(p.year)||!Number.isInteger(p.month)||!Number.isInteger(p.day)||
+    p.year<1||p.month<1||p.month>12||p.day<1||p.day>30)throw Error('parts');
  return [p.year,p.month,p.day];
 }
 const monthStarts=new Map();
@@ -41,9 +42,12 @@ function fromLunar(y,m,d,near){
  if(lunarParts(n).join('/')!==[y,m,d].join('/')||serial(localDay(n))!==n)throw Error('round trip');
  return localDay(n);
 }
-function lunarPeriod(a,z){
+// The historical table reviewed separately covers 1356–1411 AH.
+// This is a disclosure boundary, not a correction to a saved civil date.
+function lunarQualifier(y){return y>=1356&&y<=1411?copy.estimate+' · ':''}
+function lunarPeriod(a,z,initial=null){
  const first=serial(a),last=serial(z);
- const [y,m,d]=lunarParts(first),[ey,em,ed]=lunarParts(last);
+ const [y,m,d]=initial||lunarParts(first),[ey,em,ed]=lunarParts(last);
  if(serial(fromLunar(y,m,d,first))!==first||serial(fromLunar(ey,em,ed,last))!==last)throw Error('mismatch');
  const current=ey*12+em-1,start=lunarStart(current);
  // Thirty days past day one lies inside the following 29/30-day month.

@@ -66,6 +66,8 @@
   "leap": "Bisiesto",
   "left": "Faltan",
   "legacyIssue": "No se pudo actualizar el almacenamiento anterior. Puede conservar datos antiguos.",
+  "estimate": "Estimación",
+  "repairLegacy": "Actualizar la copia anterior con mis registros actuales",
   "light": "Claro",
   "local": "Cálculo local",
   "lunar": "Edad islámica",

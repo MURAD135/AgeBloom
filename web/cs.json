@@ -66,6 +66,8 @@
   "leap": "Přestupný",
   "left": "Zbývá",
   "legacyIssue": "Původní úložiště nebylo aktualizováno. Mohou v něm zůstat starší data.",
+  "estimate": "Odhad",
+  "repairLegacy": "Aktualizovat starou kopii podle aktuálních záznamů",
   "light": "Světlý",
   "local": "Místní výpočet",
   "lunar": "Islámský věk",

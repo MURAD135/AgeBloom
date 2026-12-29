@@ -66,6 +66,8 @@
   "leap": "Intercalare",
   "left": "Mancano",
   "legacyIssue": "Archivio precedente non aggiornato. Potrebbe contenere dati obsoleti.",
+  "estimate": "Stima",
+  "repairLegacy": "Aggiorna la vecchia copia con i dati attuali",
   "light": "Chiaro",
   "local": "Calcolo locale",
   "lunar": "Età islamica",

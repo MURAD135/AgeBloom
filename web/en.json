@@ -66,6 +66,8 @@
   "leap": "Leap",
   "left": "Time left",
   "legacyIssue": "Could not update legacy storage. Older data may remain.",
+  "estimate": "Estimate",
+  "repairLegacy": "Update the old copy from my current records",
   "light": "Light",
   "local": "Private · On this device",
   "lunar": "Hijri age",

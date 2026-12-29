@@ -110,51 +110,111 @@ function anchored(raw,legacy,book,anchor){
  return typeof anchor==='string'&&book.rev.length===32&&anchor===legacyBoundary(book,legacy)&&
   legacyShape(legacy)&&legacyShape(book)&&JSON.stringify(legacy)===raw&&samePrefix(legacy,book)
 }
-function legacyBasis(before,next,replace){
- if(!legacyCache||replace||!legacyShape(before)||!legacyShape(next))return '';
+// Snapshot the bytes the user actually reviewed. A same-revision subset
+// arriving while SQLite commits is still a different compatibility copy.
+function planLegacy(before,next,replace){
+ if(!legacyCache)return null;
  try{
   const raw=localStorage.getItem(storeKey);
-  if(raw===null)return '';
+  if(raw===null||!legacyShape(before)||!legacyShape(next))return null;
   const old=validateBook(JSON.parse(raw),true);
   const certified=anchored(raw,old,before,legacyAnchor);
-  // Never create an initial certificate from an unproven subset.
-  if(!certified&&(old.people.length!==before.people.length||
-     !verifyLegacy(raw,old,before)||!samePrefix(old,before)))return '';
-  return samePrefix(old,next)?legacyBoundary(before,old):''
- }catch{return ''}
+  if(!certified&&!verifyLegacy(raw,old,before))return null;
+  const exact=certified||old.people.length===before.people.length&&samePrefix(old,before);
+  const basis=!replace&&exact&&samePrefix(old,next)?legacyBoundary(before,old):'';
+  return {raw,basis,previous:!replace&&!basis&&old.people.length?raw:undefined}
+ }catch{return null}
 }
-function updateLegacy(book,prior=null,replace=false,basis='',accepted=''){
+function writeLegacySubset(raw,legacy,book,replace){
+ // Only revise entries that were already here. Newly imported people
+ // never become part of the WebView compatibility copy.
+ const oldIds=new Set(legacy.people.map(p=>p.id));
+ const people=replace?[]:book.people.filter(p=>oldIds.has(p.id));
+ const encoded=JSON.stringify({version:1,rev:book.rev,people});
+ if(localStorage.getItem(storeKey)!==raw)throw Error('changed');
+ localStorage.setItem(storeKey,encoded);
+ if(localStorage.getItem(storeKey)!==encoded)throw Error('legacy verification')
+}
+// Recovery is offered only for an observed interruption of a verified
+// edit or removal. Never write on startup or on a timeout.
+let repairState=null;
+function retireRepair(){
+ if(repairState)clearTimeout(repairState.timer);
+ repairState=null;
+ $('applyLegacy').hidden=true;
+ $('applyLegacy').disabled=false
+}
+async function provenCopy(state){
+ if(state!==repairState||!bookReady||pendingCommit||!compatibilityWarning||state.book!==snapshot)return;
+ const raw=localStorage.getItem(storeKey);
+ if(!raw||raw.length>500000)return;
+ const legacy=validateBook(JSON.parse(raw),true);
+ if(!legacyShape(legacy)||!legacyShape(snapshot)||JSON.stringify(legacy)!==raw)return;
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
+ const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+ if(state===repairState&&state.book===snapshot&&bookReady&&compatibilityWarning&&!pendingCommit&&
+    snapshot.rev+'/'+hash===state.proof&&localStorage.getItem(storeKey)===raw)return {raw,legacy}
+}
+async function offerRepair(proof){
+ if(!androidBook||!nativePort||!compatibilityWarning||typeof proof!=='string'||
+    !/^[a-f0-9]{32}\/[a-f0-9]{64}$/.test(proof)||proof.slice(0,32)!==snapshot.rev)return;
+ const state=repairState={book:snapshot,proof};
+ try{if(await provenCopy(state)&&repairState===state){$('applyLegacy').hidden=false;return}}catch{}
+ if(repairState===state)retireRepair()
+}
+$('applyLegacy').onclick=()=>{
+ const state=repairState;
+ if(!state||state.ticket||$('applyLegacy').hidden||document.hidden||!bookReady||pendingCommit)return;
+ try{
+  state.ticket=uid();
+  $('applyLegacy').disabled=true;
+  state.timer=setTimeout(()=>{if(repairState===state)retireRepair()},6000);
+  postNative('verifyLegacy',state.proof+'/'+state.ticket,state.book.rev)
+ }catch{retireRepair()}
+};
+async function finishRepair(ticket){
+ const state=repairState;
+ if(!state?.ticket)return;
+ try{
+  if(ticket!==state.proof+'/'+state.ticket||document.hidden)return;
+  const previous=await provenCopy(state);
+  if(!previous||state!==repairState||document.hidden)return;
+  writeLegacySubset(previous.raw,previous.legacy,state.book,false);
+  compatibilityWarning=false;
+  renderNotice()
+ }catch{compatibilityWarning=true;renderNotice()}
+ finally{if(state===repairState)retireRepair()}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&repairState?.ticket)retireRepair()});
+function updateLegacy(book,prior=null,replace=false,basis='',accepted='',plan=undefined,initial=undefined){
  const previous=legacyAnchor;
  if(prior)legacyAnchor='';
  if(!legacyCache)return;
  try{
-  const raw=localStorage.getItem(storeKey);
+  // Reuse only the synchronous, read-only startup observation. Always
+  // read again after a commit and immediately before changing anything.
+  const raw=!prior&&initial!==undefined?initial:localStorage.getItem(storeKey);
   if(raw===null){legacyCache=compatibilityWarning=false;return}
   const legacy=validateBook(JSON.parse(raw),true);
   const reference=prior||book;
   if(!(verifyLegacy(raw,legacy,reference)||anchored(raw,legacy,reference,previous))||
      prior&&!legacyShape(book))throw Error('unverified legacy records');
   if(prior){
+   if(plan!==undefined&&plan?.raw!==raw)throw Error('unreviewed copy');
    if(basis&&basis!==legacyBoundary(prior,legacy))throw Error('changed');
    if(!replace&&basis&&anchored(raw,legacy,book,accepted)){
     legacyAnchor=accepted;
     compatibilityWarning=false;
     return
    }
-   // Only revise entries this cache already held. Never mirror a newly
-   // created or imported person to WebView after a verified migration.
-   const oldIds=new Set(legacy.people.map(p=>p.id));
-   const people=replace?[]:book.people.filter(p=>oldIds.has(p.id));
-   const encoded=JSON.stringify({version:1,rev:book.rev,people});
-   if(localStorage.getItem(storeKey)!==raw)throw Error('changed');
-   localStorage.setItem(storeKey,encoded);
-   if(localStorage.getItem(storeKey)!==encoded)throw Error('legacy verification');
+   writeLegacySubset(raw,legacy,book,replace);
   }
   compatibilityWarning=false
  }catch{compatibilityWarning=true}
 }
-function confirmBook(expected,next,replace=false,basis=''){
+function confirmBook(expected,next,replace=false,basis='',legacyPrevious=undefined){
  if(!nativePort||pendingCommit)return Promise.reject(Error('not ready'));
+ retireRepair();
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{pendingCommit=null;failedRead();reject(Error('no confirmation'))},15000);
   pendingCommit=(rev,anchor)=>{
@@ -162,10 +222,11 @@ function confirmBook(expected,next,replace=false,basis=''){
    if(rev===next.rev)resolve(anchor);else reject(Error('commit failed'));
   };
   pendingCommit.request=next.rev;
-  try{postNative('writeBook',{expected,next,replace,legacyBasis:basis||undefined})}catch{pendingCommit(null)}
+  try{postNative('writeBook',{expected,next,replace,legacyBasis:basis||undefined,legacyPrevious})}catch{pendingCommit(null)}
  })
 }
 function failedRead(){
+ retireRepair();
  bookReady=false;
  legacyAnchor='';
  lastPosition=lastPresentation='';
@@ -187,10 +248,12 @@ $('readAgain').onclick=()=>{
  $('readAgain').hidden=true;message();postNative('readBook',{})
 };
 function readyBook(payload){
+ retireRepair();
  try{
   const restored=validateBook(payload.book,true);
   legacyAnchor=typeof payload.legacyAnchor==='string'?payload.legacyAnchor:'';
-  try{legacyCache=localStorage.getItem(storeKey)!==null;compatibilityWarning=false}
+  let initial;
+  try{initial=localStorage.getItem(storeKey);legacyCache=initial!==null;compatibilityWarning=false}
   catch{legacyCache=false;compatibilityWarning=true}
   const changed=snapshot?.rev!==restored.rev;
   snapshot=restored;
@@ -204,12 +267,14 @@ function readyBook(payload){
   if(!$('people').hidden)renderPeople();
   for(const [k,v] of Object.entries(payload.options))durableSettings.set(k,v);
   // Only existing installations have a legacy cache. It is never authoritative after migration.
-  updateLegacy(snapshot);noticeKey='';
+  updateLegacy(snapshot,null,false,'','',undefined,initial);noticeKey='';
   bookReady=true;$('readAgain').hidden=true;$('backupOpen').disabled=false;
+  if(compatibilityWarning)offerRepair(payload.legacyRepair);
   for(const id of ['peopleTab','theme','language','paletteOpen'])$(id).disabled=false;
   $('language').value=prefs('language','ar');if(!$('language').value)$('language').value='ar';
   if(chooseLanguage($('language').value)!==lang)refreshLanguage();else renderNotice();
-  applyTheme();postNative('status',{language:$('language').value,theme:prefs('theme','system')},restored.rev);
+  const theme=applyTheme();
+  postNative('status',{language:$('language').value,theme},restored.rev);
  }catch{failedRead()}
 }
 function visibleData(person,age,showName){
@@ -312,6 +377,7 @@ window.addEventListener('message',event=>{
    }catch{failedRead()}
   }
   if(msg.type==='book')readyBook(msg.payload);
+  if(msg.type==='legacyVerified'){finishRepair(msg.payload);return}
   if(msg.type==='bookChanged'&&bookReady&&msg.payload!==snapshot?.rev){
    failedRead();$('readAgain').click();return
   }

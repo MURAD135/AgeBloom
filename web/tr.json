@@ -66,6 +66,8 @@
   "leap": "Artık",
   "left": "Kalan süre",
   "legacyIssue": "Eski depolama alanı güncellenemedi. Önceki veriler kalmış olabilir.",
+  "estimate": "Tahmini",
+  "repairLegacy": "Eski kopyayı güncel kayıtlarımla güncelle",
   "light": "Açık",
   "local": "Yalnızca bu cihazda",
   "lunar": "Hicri yaş",

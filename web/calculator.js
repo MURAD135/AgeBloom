@@ -4,13 +4,12 @@ let lang='ar',locale='ar-IQ',L=null,copy;
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>[String(d.getFullYear()).padStart(4,'0'),pad(d.getMonth()+1),pad(d.getDate())].join('-');
 const serial=d=>{const u=new Date(0);u.setUTCFullYear(d.getFullYear(),d.getMonth(),d.getDate());return +u/day};
-function sorani(d,system){
+function sorani(d,system,parts){
  const months={
  gregory:'کانوونی دووەم|شوبات|ئازار|نیسان|ئایار|حوزەیران|تەممووز|ئاب|ئەیلوول|تشرینی یەکەم|تشرینی دووەم|کانوونی یەکەم',
  'islamic-umalqura':'موحەڕەم|سەفەر|ڕەبیعی یەکەم|ڕەبیعی دووەم|جومادای یەکەم|جومادای دووەم|ڕەجەب|شەعبان|ڕەمەزان|شەوال|زولقەعدە|زولحیججە',
  persian:'خاکەلێوە|گوڵان|جۆزەردان|پووشپەڕ|گەلاوێژ|خەرمانان|ڕەزبەر|گەڵاڕێزان|سەرماوەز|بەفرانبار|ڕێبەندان|ڕەشەمە'}
- const f=dateFormatter(system,'en',true);
- const v=Object.fromEntries(f.formatToParts(d).map(x=>[x.type,x.value]));
+ const v=parts||Object.fromEntries(dateFormatter(system,'en',true).formatToParts(d).map(x=>[x.type,x.value]));
  return v.day+'ی '+months[system].split('|')[Number(v.month)-1]+'ی '+v.year;
 }
 const dayFormats=new Map();
@@ -101,8 +100,14 @@ const chineseWindows=[
  ['1987-07-26',29,1987,-6],['1987-08-24',30,1987,7],
  ['1999-01-17',30,1998,12],['2012-08-17',30,2012,7],
  ['2018-11-08',29,2018,10],['2027-02-06',30,2027,1],
- ['2030-02-03',29,2030,1],['2070-03-12',30,2070,2]
+ ['2030-02-03',29,2030,1],
+ // Civil calendar convention for the near-midnight lunation. Keep the
+ // estimate visible and never substitute this date for a stored birthday.
+ ['2057-09-28',30,2057,9],['2070-03-12',30,2070,2]
 ].map(([start,length,y,m])=>[Date.parse(start+'T00:00Z')/day,length,y,m]);
+// HKO flags these future month starts as sensitive to small differences
+// near local midnight. Mark the interval, including its uncertain start.
+const uncertainMoons=[Date.UTC(2057,8,28),Date.UTC(2089,8,4),Date.UTC(2097,7,7)].map(ms=>ms/day);
 function chineseParts(date,formatter){
  const n=serial(date);
  for(const [start,length,year,month] of chineseWindows){
@@ -122,25 +127,29 @@ function dateFormatter(system,tag,numeric){
 function translated(date,system){
  try{
  const chinese=system==='chinese';
+ // Use the same civil-day and the same UTC Umm al-Qura formatter for
+ // display, inverse conversion and age. Never derive it from local time twice.
+ let parts=null;
  if(system==='islamic-umalqura'){
-  const h=lunarParts(serial(date));
-  if(h[0]<1356||h[0]>1500)throw Error();
+  const [year,month,day]=lunarParts(serial(date));
+  if(year<1356||year>1500)throw Error();
+  parts={year,month,day};
+  if(lang==='ckb')return lunarQualifier(year)+sorani(date,system,parts);
  }
- const f=calendarNames[system]&&lang!=='ckb'?dateFormatter(system,'en',true):dateFormatter(system,chinese?'en-US':locale,chinese);
- if(f.resolvedOptions().calendar!==system)throw Error();
+ const f=parts?null:calendarNames[system]&&lang!=='ckb'?dateFormatter(system,'en',true):dateFormatter(system,chinese?'en-US':locale,chinese);
+ if(f&&f.resolvedOptions().calendar!==system)throw Error();
  if(calendarNames[system]&&lang!=='ckb'){
-  const numeric=f;
-  const p=Object.fromEntries(numeric.formatToParts(date).map(part=>[part.type,part.value]));
+  const p=parts||Object.fromEntries(f.formatToParts(date).map(part=>[part.type,part.value]));
   const names=calendarNames[system],month=(names[lang]||copy[system==='persian'?'solarNames':'lunarNames']||names.en).split('|')[Number(p.month)-1];
-  if(system==='islamic-umalqura'&&(Number(p.year)<1356||Number(p.year)>1500))throw Error();
   if(!month||!Number(p.year)||!Number(p.day))throw Error();
   const suffix=system==='persian'?(lang==='ar'?'هـ.ش':'SH'):(lang==='ar'?'هـ':'AH');
-  return Number(p.day)+' '+month+' '+p.year+' '+suffix;
+  return (parts?lunarQualifier(parts.year):'')+Number(p.day)+' '+month+' '+p.year+' '+suffix;
  }
  if(!chinese)return lang==='ckb'?sorani(date,system):f.format(date);
  const [y,m,leap,d]=chineseParts(date,f);
- if(L)return L.day+' '+d+' · '+L.month+' '+m+(leap?' ('+L.leap+')':'')+' · '+L.animals.split(' ')[(y-4)%12]+' ('+y+')';
- return 'يوم '+d+' من الشهر '+m+(leap?' الكبيس':'')+' · عام '+animals[(y-4)%12]+' ('+y+')';
+ const n=serial(date),prefix=uncertainMoons.some(start=>n>=start&&n<start+30)?copy.estimate+' · ':'';
+ if(L)return prefix+L.day+' '+d+' · '+L.month+' '+m+(leap?' ('+L.leap+')':'')+' · '+L.animals.split(' ')[(y-4)%12]+' ('+y+')';
+ return prefix+'يوم '+d+' من الشهر '+m+(leap?' الكبيس':'')+' · عام '+animals[(y-4)%12]+' ('+y+')';
  }catch{return L?L.unavailable:'غير متاح في هذا المتصفح'}
 }
 const wideCalendar=matchMedia('(min-width:760px)');
@@ -166,13 +175,22 @@ function weekdayLabels(first){
   return cell;
  });
 }
-function monthView(date){
+// Preserve the text node as well as the surrounding live region. Replacing
+// the children on every date selection creates discarded WebView nodes.
+function calendarText(field,value){
+ const text=field.firstChild;
+ if(text?.nodeType===3&&!text.nextSibling){
+  if(text.data!==value)text.data=value
+ }else if(field.textContent!==value)field.textContent=value
+}
+function monthView(date,title){
  const key=lang+'|'+activeZone+'|'+iso(date);
  const grid=$('monthGrid');
- $('monthView').open=monthChoice??(!!birth||wideCalendar.matches);
+ const panel=$('monthView'),opened=monthChoice??(!!birth||wideCalendar.matches);
+ if(panel.open!==opened)panel.open=opened;
  if(grid.dataset.date===key)return;
  grid.dataset.date=key;
- set('monthTitle',fmt(date));
+ calendarText($('monthTitle'),title??fmt(date));
  const year=date.getFullYear(),month=date.getMonth();
  const start=new Date(Date.UTC(year,month,1)),length=new Date(Date.UTC(year,month+1,0)).getUTCDate();
  // Reuse the seven names and the day cells. Do not retain a pool of
@@ -203,36 +221,43 @@ $('math').querySelector('summary').addEventListener('click',()=>{mathChoice=!$('
 // Only the current answer, today and the next anniversary are retained.
 // Keep the live container in place when the selected date changes.
 let displayedDates=null;
+const dateChoices=document.querySelectorAll('[data-which]');
+const dateLabels=['gregory','hijri','chinese','solar'];
 function dateRows(list,values){
  if(!list.childElementCount)list.replaceChildren(...systems.map(()=>{
   const row=node('div');row.append(node('small'),node('span'));return row
  }));
  systems.forEach(([,name],i)=>{
-  const row=list.children[i],label=L?L[['gregory','hijri','chinese','solar'][i]]:name;
-  if(row.firstElementChild.textContent!==label)row.firstElementChild.textContent=label;
-  if(row.lastElementChild.textContent!==values[i])row.lastElementChild.textContent=values[i]
+  const row=list.children[i],label=L?L[dateLabels[i]]:name;
+  calendarText(row.firstElementChild,label);
+  calendarText(row.lastElementChild,values[i])
  })
 }
 function showDates(){
  if(!birth)which='today';
  const now=new Date();shownDate=iso(now);
- const dates={today:now};
- if(birth){
-  dates.birth=birth;
-  dates.next=shift(birth,12*(calendar(birth,now)[0]+1))
- }
- monthView(dates[which]);
- $('math').open=mathChoice??!!birth;
- document.querySelectorAll('[data-which]').forEach(btn=>{btn.disabled=!birth&&btn.dataset.which!=='today';btn.setAttribute('aria-pressed',String(btn.dataset.which===which))});
- // Keep a single live region for the selected month. The other dates are
- // ordinary document content, available in reading order without any taps.
- const signature=[lang,activeZone,shownDate,birth?+birth:'',birth?+dates.next:''].join('|');
+ // One bounded set of civil dates, shared by the grid and both sets of
+ // labels. Rebuild on edit, reset, midnight, language or time-zone change.
+ const signature=[lang,activeZone,shownDate,birth?+birth:''].join('|');
  if(displayedDates?.signature!==signature){
-  const rows={};
+  const dates={today:now},rows={};
+  if(birth){
+   dates.birth=birth;
+   dates.next=shift(birth,12*(calendar(birth,now)[0]+1))
+  }
   for(const key of Object.keys(dates))rows[key]=systems.map(([system])=>translated(dates[key],system));
-  displayedDates={signature,rows}
+  displayedDates={signature,rows,dates,titles:{}}
  }
- dateRows($('dates'),displayedDates.rows[which]);
+ const {dates,rows,titles}=displayedDates;
+ monthView(dates[which],titles[which]??=fmt(dates[which]));
+ const expanded=mathChoice??!!birth;
+ if($('math').open!==expanded)$('math').open=expanded;
+ for(const button of dateChoices){
+  const selected=button.dataset.which,disabled=!birth&&selected!=='today',pressed=String(selected===which);
+  if(button.disabled!==disabled)button.disabled=disabled;
+  if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed)
+ }
+ dateRows($('dates'),rows[which]);
  const rest=$('otherDates');
  if(!birth){if(rest.firstChild)rest.replaceChildren();return}
  let index=0;
@@ -242,10 +267,10 @@ function showDates(){
   if(!group){
    group=node('div');group.append(node('h3'),node('div',null,'dayList'));rest.append(group)
   }
-  group.dataset.also=key;
+  if(group.dataset.also!==key)group.dataset.also=key;
   const label=key==='birth'?copy.birthday:copy[key];
-  if(group.firstElementChild.textContent!==label)group.firstElementChild.textContent=label;
-  dateRows(group.lastElementChild,displayedDates.rows[key])
+  calendarText(group.firstElementChild,label);
+  dateRows(group.lastElementChild,rows[key])
  }
 }
 // Re-enable an announcement when the user asks for that particular value.
@@ -253,7 +278,7 @@ function liveValue(id,enabled){
  const el=$(id),priority=enabled?'polite':'off';
  if(el.getAttribute('aria-live')!==priority)el.setAttribute('aria-live',priority)
 }
-document.querySelectorAll('[data-which]').forEach(btn=>btn.onclick=()=>{liveValue('dates',true);which=btn.dataset.which;showDates()});
+dateChoices.forEach(btn=>btn.onclick=()=>{liveValue('dates',true);which=btn.dataset.which;showDates()});
 let comparing=false,shownDate='',birth=null,birthClock='',stamp='';
 function set(id,value){if($(id).textContent!==value)$(id).textContent=value}
 function compare(){
@@ -530,7 +555,10 @@ function translateTools(){
  $('language').setAttribute('aria-label',copy.language);
  $('bar').setAttribute('aria-label',copy.percent);
  document.querySelector('#calendars .tabs').setAttribute('aria-label',copy.dates);
- document.querySelectorAll('[data-t]').forEach(n=>n.textContent=copy[n.dataset.t]);
+ document.querySelectorAll('[data-t]').forEach(n=>{
+  const label=copy[n.dataset.t];
+  if(n.textContent!==label)n.textContent=label
+ });
  if($('about').open)renderPolicy();
  $('language').options[0].textContent=copy.system;
  for(const [id,key] of Object.entries({single:'mine',pair:'pair',otherTitle:'second',typeDate:'type',entryTitle:'type',useDate:'use',cancel:'cancel',goalTitle:'goal',aboutTitle:'about',aboutLink:'about',closeAbout:'close',credit:'credit',privacy:'privacy',byline:'byline'}))set(id,copy[key]);

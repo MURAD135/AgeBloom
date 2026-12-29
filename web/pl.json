@@ -66,6 +66,8 @@
   "leap": "Przestępny",
   "left": "Pozostało",
   "legacyIssue": "Nie zaktualizowano starego magazynu. Mogą w nim pozostać wcześniejsze dane.",
+  "estimate": "Szacunek",
+  "repairLegacy": "Zaktualizuj starą kopię na podstawie obecnych wpisów",
   "light": "Jasny",
   "local": "Obliczenia lokalne",
   "lunar": "Wiek hidżry",

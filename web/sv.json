@@ -66,6 +66,8 @@
   "leap": "Skottmånad",
   "left": "Kvar",
   "legacyIssue": "Den gamla lagringen uppdaterades inte. Tidigare uppgifter kan finnas kvar.",
+  "estimate": "Uppskattning",
+  "repairLegacy": "Uppdatera den gamla kopian med mina aktuella uppgifter",
   "light": "Ljust",
   "local": "Lokal beräkning",
   "lunar": "Islamisk ålder",

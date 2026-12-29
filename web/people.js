@@ -148,10 +148,10 @@ async function writeBook(records,expected,replace=false){
   const next=validateBook({version:1,rev:uid(),people:records},true);
   const bytes=androidBook?null:JSON.stringify(next);
   if(androidBook){
-   const basis=legacyBasis(before,next,replace);
-   const accepted=await confirmBook(expected,next,replace,basis);
+   const plan=planLegacy(before,next,replace),basis=plan?.basis||'';
+   const accepted=await confirmBook(expected,next,replace,basis,plan?.previous);
    if(!bookReady||snapshot!==before)throw Error('changed');
-   updateLegacy(next,before,replace,basis,accepted);
+   updateLegacy(next,before,replace,basis,accepted,plan);
   }else{
    const prior=localStorage.getItem(storeKey);
    if((prior===null?'':validateBook(JSON.parse(prior),true).rev)!==expected)throw Error('conflict');

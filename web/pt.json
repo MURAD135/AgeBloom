@@ -66,6 +66,8 @@
   "leap": "Intercalar",
   "left": "Faltam",
   "legacyIssue": "Não foi possível atualizar o armazenamento anterior. Pode haver dados antigos.",
+  "estimate": "Estimativa",
+  "repairLegacy": "Atualizar a cópia antiga com os dados atuais",
   "light": "Claro",
   "local": "Cálculo local",
   "lunar": "Idade islâmica",

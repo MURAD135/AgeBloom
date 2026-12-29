@@ -66,6 +66,8 @@
   "leap": "Intercalară",
   "left": "Rămas",
   "legacyIssue": "Stocarea anterioară nu a fost actualizată. Pot rămâne date vechi.",
+  "estimate": "Estimare",
+  "repairLegacy": "Actualizează copia veche cu datele curente",
   "light": "Luminos",
   "local": "Calcul local",
   "lunar": "Vârsta islamică",

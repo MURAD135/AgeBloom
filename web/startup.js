@@ -14,13 +14,14 @@ function refreshLanguage(){
 languageSelect.value=prefs('language','ar');if(!languageSelect.value)languageSelect.value='ar';
 languageSelect.onchange=()=>{refreshLanguage();remember('language',languageSelect.value)};
 window.addEventListener('languagechange',()=>{if(languageSelect.value==='system')refreshLanguage()});
-function applyTheme(){
- const theme=prefs('theme','system');
+function applyTheme(theme=prefs('theme','system')){
  dark(theme==='system'?themeSystem.matches:theme==='dark');
- document.dispatchEvent(new Event('appearance'))
+ appearance(theme);
+ document.dispatchEvent(new Event('appearance'));
+ return theme
 }
-$('theme').onclick=()=>{const enabled=!document.documentElement.classList.contains('dark');remember('theme',enabled?'dark':'light');dark(enabled);document.dispatchEvent(new Event('appearance'))};
-themeSystem.addEventListener('change',applyTheme);
+$('theme').onclick=()=>{const choice=document.documentElement.classList.contains('dark')?'light':'dark';remember('theme',choice);applyTheme(choice)};
+themeSystem.addEventListener('change',()=>applyTheme());
 copy=catalog.ar;if(!androidBook)loadPeople();refreshLanguage();applyTheme();
 if(androidBook)for(const id of ['peopleTab','theme','language','paletteOpen'])$(id).disabled=true;
 $('warning').hidden=true;

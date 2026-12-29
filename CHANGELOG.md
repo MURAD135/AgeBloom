@@ -2,6 +2,16 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta40 · build 60 · Android preview
+
+- حدّث التطبيق نصوص التقاويم في مواضعها وأعاد استخدام الحسابات أثناء التنقل. قلّت قراءات إعدادات المظهر وتكرار قراءة النسخة القديمة عند بدء التشغيل.
+- يُرفض الحفظ الأصلي إذا كان نوع حقل التذكير أو الإصدار غير صالح. يحتفظ الدفتر عند انقطاع تعديل أو حذف موثّق بدليل مطابقة في المعاملة نفسها. بعد الفتح يمكن للمستخدم تحديث النسخة السابقة إذا تحققت مطابقتها. لا يكتب التطبيق فيها عند الفتح ولا يمحو نسخة متعارضة.
+- تتبع بداية الشهر الصيني التاسع في 2057 قاعدة التقويم المدني المعلنة في هونغ كونغ. تظهر إشارة تقديرية للفترات القريبة من منتصف الليل وللتحويل الهجري في 1356–1411 هـ. لم تتغير تواريخ الميلاد المحفوظة.
+- Reuse the three displayed calendar dates and update existing text nodes. Start loading the local document while building the cover. Keep the original readiness and input gates.
+- Check the native schema and revalidate both copies before a user-initiated update of previously verified legacy records. The export format and application permissions are unchanged.
+- Display historical and uncertain dates as estimates. For the civil month starting 28 September 2057, follow the published [Hong Kong Observatory convention](https://www.hko.gov.hk/en/gts/time/conversion.htm). Future new moons near midnight remain estimates.
+- Internal preview only. Device power, prolonged operation, speech, external review, calendar policy and distribution sign-off remain open.
+
 ## 0.9.3-beta39 · build 59 · Android preview
 
 - عند إضافة أشخاص جدد إلى دفتر سبق ترحيله، يحفظ التطبيق رقمي المراجعة وعدد الصفوف التي تحقّق منها داخل معاملة SQLite. لا ينسخ أسماء المستوردين أو تواريخهم إلى مخزن التوافق. يبقى التحذير عند وجود تعارض أو غياب الدليل على مجموعة جزئية قديمة.

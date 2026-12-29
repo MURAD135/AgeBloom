@@ -157,6 +157,26 @@ public final class BloomActivity extends Activity {
                 stopDocument();protectContent(hasWindowFocus());return;
             }
             if(!ready&&!"readBook".equals(operation))return;
+            if("verifyLegacy".equals(operation)){
+                final String token=m.getString("payload"),rev=m.getString("rev");
+                if(!admitting||!resumed||!hasWindowFocus()||writingRevision!=null||!rev.equals(seenRevision)||
+                    token.length()!=130||!token.matches("[a-f0-9]{32}/[a-f0-9]{64}/[a-f0-9]{32}")||
+                    !token.startsWith(rev+"/"))return;
+                final WebMessagePort port=channel;
+                LocalBook.IO.execute(()->{
+                    LocalBook store=LocalBook.get(getApplicationContext());
+                    boolean allowed=false;
+                    try{allowed=store.canRepair(token.substring(0,97));}
+                    catch(RuntimeException unavailable){/* keep warning, never acknowledge on failure */}
+                    final boolean verified=allowed;
+                    runOnUiThread(()->{
+                        if(channel!=port||!ready||!resumed||!admitting||!hasWindowFocus())return;
+                        boolean same=writingRevision==null&&rev.equals(seenRevision)&&store.current(rev);
+                        reply("legacyVerified",verified&&same?token:"");
+                    });
+                });
+                return;
+            }
             if("answerFrame".equals(operation)){
                 Object ticket=m.opt("payload");
                 if(raw.length()<=64&&m.length()==2&&ticket instanceof Integer)
@@ -419,6 +439,10 @@ public final class BloomActivity extends Activity {
                 return new WebResourceResponse("text/plain", "UTF-8", null);
             }
         });
+        // All request restrictions and callbacks are already installed.
+        // Let the packaged document start streaming while the UI thread
+        // builds the native cover. The visual and touch gates stay in place.
+        page.loadUrl(ORIGIN);
         android.widget.FrameLayout root = new android.widget.FrameLayout(this){
             @Override protected void onMeasure(int widthSpec,int heightSpec){
                 // Use the inset side for the last fractional pixel column.
@@ -455,8 +479,6 @@ public final class BloomActivity extends Activity {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                 OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::navigateBack);
         }
-        // The only permitted response is the packaged page, streamed on WebView's IO thread.
-        page.loadUrl(ORIGIN);
     }
 
     private void navigateBack() {

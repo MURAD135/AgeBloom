@@ -2,23 +2,31 @@ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest
 const tones={leaf:['#0c4037','#20745c','#d8faad'],iris:['#352144','#734088','#f6d4ff'],sea:['#092a45','#16718b','#b8edff']};
 function toneButtons(type,selection){
  document.querySelectorAll('[data-'+type+']').forEach(b=>{
-  b.setAttribute('aria-pressed',String(b.dataset[type]===selection));
-  b.setAttribute('aria-label',copy.color+' '+b.textContent)
+  const selected=String(b.dataset[type]===selection),label=copy.color+' '+b.textContent;
+  if(b.getAttribute('aria-pressed')!==selected)b.setAttribute('aria-pressed',selected);
+  if(b.getAttribute('aria-label')!==label)b.setAttribute('aria-label',label)
  })
 }
-function appearance(){
- $('scheme').value=prefs('theme','system');
+function appearance(theme){
+ if($('scheme').value!==theme)$('scheme').value=theme;
  const tone=prefs('tone','leaf');
- document.documentElement.dataset.tone=tone;
+ if(document.documentElement.dataset.tone!==tone)document.documentElement.dataset.tone=tone;
  toneButtons('palette',tone)
 }
-document.addEventListener('appearance',appearance);
-document.addEventListener('translated',appearance);
+// The first translation runs before the palette is bound. Later language
+// changes only need new accessible names, not another preferences read.
+document.addEventListener('translated',()=>{
+ const tone=document.documentElement.dataset.tone;
+ if(tone)toneButtons('palette',tone)
+});
 $('paletteOpen').onclick=()=>$('palette').showModal();
 $('scheme').onchange=()=>{remember('theme',$('scheme').value);applyTheme()};
 for(const b of document.querySelectorAll('[data-palette]'))b.onclick=()=>{remember('tone',b.dataset.palette);applyTheme()};
 function updateExtras(now){
- try{set('lunarAge',phrase(lunarPeriod(birth,now)))}catch{set('lunarAge',copy.unavailable+' · 1356–1500')}
+ try{
+  const initial=lunarParts(serial(birth));
+  set('lunarAge',lunarQualifier(initial[0])+phrase(lunarPeriod(birth,now,initial)))
+ }catch{set('lunarAge',copy.unavailable+' · 1356–1500')}
  timeline(now)
 }
 function timeline(now=new Date()){
