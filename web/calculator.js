@@ -308,16 +308,21 @@ function birthBasis(d){
 // Only numbers for the current civil day. Invalidate with the date stamp
 // on input, language, zone and local-day changes, and release on reset.
 let clockBasis=null;
-function tick(){
+function liveTotal(index,value){
+ if(clockBasis.totals[index]!==value){
+  calendarText(cells[index],num(value));
+  clockBasis.totals[index]=value
+ }
+}
+function tick(now=new Date(),today=iso(now)){
  planClock();
- const now=new Date(),today=iso(now);
  for(const id of ['other','birth'])if($(id).max!==today)$(id).max=today;
  if(!birth&&shownDate!==today)showDates();
  if(birth && today!==stamp)showGoal();
  if(!birth)return;
  if(stamp!==today){
  const [y,m,d]=calendar(birth,now),prev=shift(birth,y*12),next=shift(birth,(y+1)*12);
- clockBasis={months:y*12+m,prev:+prev,next:+next,birthday:serial(prev)===serial(now)};
+ clockBasis={months:y*12+m,prev:+prev,next:+next,birthday:serial(prev)===serial(now),totals:[]};
  stamp=today;showDates();
  set('age',phrase([y,m,d]));
  set('born',(L?L.born+' • ':'يوم ميلادك • ')+fmt(birth));
@@ -341,19 +346,30 @@ function tick(){
  set('assumption',birthBasis(birth));
  }
  const {prev,next,months,birthday}=clockBasis;
- const fraction=(now-prev)/(next-prev);
- const indicator=Math.floor(fraction*1000)/1000;
- if($('bar').value!==indicator)$('bar').value=indicator;
- set('percent',(Math.floor(fraction*1000)/10)+'%');
- const progress=$('percent').textContent+' · '+copy.start+' '+$('yearStart').dateTime+' · '+copy.end+' '+$('yearEnd').dateTime;
- if($('bar').getAttribute('aria-valuetext')!==progress)$('bar').setAttribute('aria-valuetext',progress);
+ // The clock is a projection of wall time, never an incrementing counter.
+ // Keep one set of text nodes while the result is open. Only format the
+ // percentage and translated day unit when their displayed values change.
+ const progress=Math.floor((now-prev)/(next-prev)*1000);
+ if(progress!==clockBasis.progress){
+  const label=(progress/10)+'%',bar=$('bar');
+  if(bar.value!==progress/1000)bar.value=progress/1000;
+  calendarText($('percent'),label);
+  const description=label+' · '+copy.start+' '+$('yearStart').dateTime+' · '+copy.end+' '+$('yearEnd').dateTime;
+  if(bar.getAttribute('aria-valuetext')!==description)bar.setAttribute('aria-valuetext',description);
+  clockBasis.progress=progress
+ }
  const sec=Math.max(0,Math.floor((now-birth)/1000));
- const values=[months,Math.floor(sec/604800),Math.floor(sec/86400),Math.floor(sec/3600),Math.floor(sec/60),sec];
- values.forEach((value,i)=>{if(value!==clockBasis.totals?.[i])cells[i].textContent=num(value)});
- clockBasis.totals=values;
+ liveTotal(0,months);liveTotal(1,Math.floor(sec/604800));liveTotal(2,Math.floor(sec/86400));
+ liveTotal(3,Math.floor(sec/3600));liveTotal(4,Math.floor(sec/60));liveTotal(5,sec);
  const left=Math.ceil((next-now)/1000);
  if(left!==clockBasis.left){
-  set('count',(birthday?(L?L.happy+' ':'اليوم عيد ميلادك! '):'')+(L?L.left+' ':'المتبقي ')+quantity(Math.floor(left/86400),'day')+' • '+[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(pad).join(':'));
+  const days=Math.floor(left/86400);
+  if(days!==clockBasis.remainingDays){
+   clockBasis.countLabel=(birthday?(L?L.happy+' ':'اليوم عيد ميلادك! '):'')+
+    (L?L.left+' ':'المتبقي ')+quantity(days,'day')+' • ';
+   clockBasis.remainingDays=days
+  }
+  calendarText($('count'),clockBasis.countLabel+pad(Math.floor(left/3600)%24)+':'+pad(Math.floor(left/60)%60)+':'+pad(left%60));
   clockBasis.left=left
  }
 }
@@ -800,11 +816,11 @@ function planClock(){
 function wakeClock(){
  clockId=null;
  if(document.hidden||away)return;
- const clock=new Date();
+ const clock=new Date(),today=iso(clock);
  try{
-  if(iso(clock)!==shownDate||clock.getTimezoneOffset()!==lastOffset||birth&&birth>clock){
+  if(today!==shownDate||clock.getTimezoneOffset()!==lastOffset||birth&&birth>clock){
    refreshCivilTime(systemZone(),clock)
-  }else if(!$('calculator').hidden&&birth)tick()
+  }else if(!$('calculator').hidden&&birth)tick(clock,today)
  }finally{planClock()}
 }
 function resumeClock(){

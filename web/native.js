@@ -119,7 +119,14 @@ function planLegacy(before,next,replace){
   if(raw===null||!legacyShape(before)||!legacyShape(next))return null;
   const old=validateBook(JSON.parse(raw),true);
   const certified=anchored(raw,old,before,legacyAnchor);
-  if(!certified&&!verifyLegacy(raw,old,before))return null;
+  if(!certified&&!verifyLegacy(raw,old,before)){
+   // Keep this input separate from a normal update. Only SQLite may
+   // recognise it as the exact source of a previously interrupted edit.
+   // Never allow this path to write to the cache after the commit.
+   if(!replace&&compatibilityWarning&&raw.length<=500000&&legacyShape(old)&&
+      old.people.length&&JSON.stringify(old)===raw)return {unresolved:raw};
+   return null
+  }
   const exact=certified||old.people.length===before.people.length&&samePrefix(old,before);
   const basis=!replace&&exact&&samePrefix(old,next)?legacyBoundary(before,old):'';
   return {raw,basis,previous:!replace&&!basis&&old.people.length?raw:undefined}
@@ -156,13 +163,22 @@ async function provenCopy(state){
  if(!legacyShape(legacy)||!legacyShape(snapshot)||JSON.stringify(legacy)!==raw)return;
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
  const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
- if(state===repairState&&state.book===snapshot&&bookReady&&compatibilityWarning&&!pendingCommit&&
-    snapshot.rev+'/'+hash===state.proof&&localStorage.getItem(storeKey)===raw)return {raw,legacy}
+ if(state!==repairState||state.book!==snapshot||!bookReady||!compatibilityWarning||
+    pendingCommit||localStorage.getItem(storeKey)!==raw)return;
+ const candidate=snapshot.rev+'/'+hash;
+ if(candidate!==state.proof){
+  if(state.ticket||candidate!==state.fallback)return;
+  state.proof=candidate
+ }
+ // Once offered, confirmation binds this one copy. Even another known
+ // generation arriving while the button is visible must be refused.
+ state.fallback=null;
+ return {raw,legacy}
 }
-async function offerRepair(proof){
- if(!androidBook||!nativePort||!compatibilityWarning||typeof proof!=='string'||
-    !/^[a-f0-9]{32}\/[a-f0-9]{64}$/.test(proof)||proof.slice(0,32)!==snapshot.rev)return;
- const state=repairState={book:snapshot,proof};
+async function offerRepair(proof,fallback){
+ const valid=t=>typeof t==='string'&&/^[a-f0-9]{32}\/[a-f0-9]{64}$/.test(t)&&t.slice(0,32)===snapshot.rev;
+ if(!androidBook||!nativePort||!bookReady||!compatibilityWarning||!valid(proof))return;
+ const state=repairState={book:snapshot,proof,fallback:valid(fallback)?fallback:null};
  try{if(await provenCopy(state)&&repairState===state){$('applyLegacy').hidden=false;return}}catch{}
  if(repairState===state)retireRepair()
 }
@@ -216,17 +232,17 @@ function updateLegacy(book,prior=null,replace=false,basis='',accepted='',plan=un
   compatibilityWarning=false
  }catch{compatibilityWarning=true}
 }
-function confirmBook(expected,next,replace=false,basis='',legacyPrevious=undefined){
+function confirmBook(expected,next,replace=false,basis='',legacyPrevious=undefined,legacyUnresolved=undefined){
  if(!nativePort||pendingCommit)return Promise.reject(Error('not ready'));
  retireRepair();
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{pendingCommit=null;failedRead();reject(Error('no confirmation'))},15000);
-  pendingCommit=(rev,anchor)=>{
+  pendingCommit=(rev,anchor,primary,fallback)=>{
    clearTimeout(timer);pendingCommit=null;
-   if(rev===next.rev)resolve(anchor);else reject(Error('commit failed'));
+   if(rev===next.rev)resolve({anchor,primary,fallback});else reject(Error('commit failed'));
   };
   pendingCommit.request=next.rev;
-  try{postNative('writeBook',{expected,next,replace,legacyBasis:basis||undefined,legacyPrevious})}catch{pendingCommit(null)}
+  try{postNative('writeBook',{expected,next,replace,legacyBasis:basis||undefined,legacyPrevious,legacyUnresolved})}catch{pendingCommit(null)}
  })
 }
 function failedRead(){
@@ -273,7 +289,7 @@ function readyBook(payload){
   // Only existing installations have a legacy cache. It is never authoritative after migration.
   updateLegacy(snapshot,null,false,'','',undefined,initial);noticeKey='';
   bookReady=true;$('readAgain').hidden=true;$('backupOpen').disabled=false;
-  if(compatibilityWarning)offerRepair(payload.legacyRepair);
+  if(compatibilityWarning)offerRepair(payload.legacyRepair,payload.legacyFallback);
   for(const id of ['peopleTab','theme','language','paletteOpen'])$(id).disabled=false;
   $('language').value=prefs('language','ar');if(!$('language').value)$('language').value='ar';
   if(chooseLanguage($('language').value)!==lang)refreshLanguage();else renderNotice();
@@ -385,7 +401,8 @@ window.addEventListener('message',event=>{
   if(msg.type==='bookChanged'&&bookReady&&msg.payload!==snapshot?.rev){
    failedRead();$('readAgain').click();return
   }
-  if(msg.type==='committed'&&pendingCommit?.request===msg.payload)pendingCommit?.(msg.payload,msg.legacyAnchor);
+  if(msg.type==='committed'&&pendingCommit?.request===msg.payload)
+   pendingCommit?.(msg.payload,msg.legacyAnchor,msg.legacyRepair,msg.legacyFallback);
   if(msg.type==='storageFailure'){
    if(msg.payload==='readBook'){failedRead();return}
    if(msg.payload==='writeBook'){

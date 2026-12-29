@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-IskLT6EfIdRDgHVbl3dP1ou7ndyjDeSb3ew2eTwWsg8='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-A3dLe1T0I6Gh28pp+z1z8ugmxVVl+9tgZXu6J0Mp+0o='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -808,9 +808,9 @@ html:has(#age:focus){overflow-anchor:none}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta41</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta42</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta41 (61)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta42 (62)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -1142,16 +1142,21 @@ function birthBasis(d){
 // Only numbers for the current civil day. Invalidate with the date stamp
 // on input, language, zone and local-day changes, and release on reset.
 let clockBasis=null;
-function tick(){
+function liveTotal(index,value){
+ if(clockBasis.totals[index]!==value){
+  calendarText(cells[index],num(value));
+  clockBasis.totals[index]=value
+ }
+}
+function tick(now=new Date(),today=iso(now)){
  planClock();
- const now=new Date(),today=iso(now);
  for(const id of ['other','birth'])if($(id).max!==today)$(id).max=today;
  if(!birth&&shownDate!==today)showDates();
  if(birth && today!==stamp)showGoal();
  if(!birth)return;
  if(stamp!==today){
  const [y,m,d]=calendar(birth,now),prev=shift(birth,y*12),next=shift(birth,(y+1)*12);
- clockBasis={months:y*12+m,prev:+prev,next:+next,birthday:serial(prev)===serial(now)};
+ clockBasis={months:y*12+m,prev:+prev,next:+next,birthday:serial(prev)===serial(now),totals:[]};
  stamp=today;showDates();
  set('age',phrase([y,m,d]));
  set('born',(L?L.born+' • ':'يوم ميلادك • ')+fmt(birth));
@@ -1175,19 +1180,30 @@ function tick(){
  set('assumption',birthBasis(birth));
  }
  const {prev,next,months,birthday}=clockBasis;
- const fraction=(now-prev)/(next-prev);
- const indicator=Math.floor(fraction*1000)/1000;
- if($('bar').value!==indicator)$('bar').value=indicator;
- set('percent',(Math.floor(fraction*1000)/10)+'%');
- const progress=$('percent').textContent+' · '+copy.start+' '+$('yearStart').dateTime+' · '+copy.end+' '+$('yearEnd').dateTime;
- if($('bar').getAttribute('aria-valuetext')!==progress)$('bar').setAttribute('aria-valuetext',progress);
+ // The clock is a projection of wall time, never an incrementing counter.
+ // Keep one set of text nodes while the result is open. Only format the
+ // percentage and translated day unit when their displayed values change.
+ const progress=Math.floor((now-prev)/(next-prev)*1000);
+ if(progress!==clockBasis.progress){
+  const label=(progress/10)+'%',bar=$('bar');
+  if(bar.value!==progress/1000)bar.value=progress/1000;
+  calendarText($('percent'),label);
+  const description=label+' · '+copy.start+' '+$('yearStart').dateTime+' · '+copy.end+' '+$('yearEnd').dateTime;
+  if(bar.getAttribute('aria-valuetext')!==description)bar.setAttribute('aria-valuetext',description);
+  clockBasis.progress=progress
+ }
  const sec=Math.max(0,Math.floor((now-birth)/1000));
- const values=[months,Math.floor(sec/604800),Math.floor(sec/86400),Math.floor(sec/3600),Math.floor(sec/60),sec];
- values.forEach((value,i)=>{if(value!==clockBasis.totals?.[i])cells[i].textContent=num(value)});
- clockBasis.totals=values;
+ liveTotal(0,months);liveTotal(1,Math.floor(sec/604800));liveTotal(2,Math.floor(sec/86400));
+ liveTotal(3,Math.floor(sec/3600));liveTotal(4,Math.floor(sec/60));liveTotal(5,sec);
  const left=Math.ceil((next-now)/1000);
  if(left!==clockBasis.left){
-  set('count',(birthday?(L?L.happy+' ':'اليوم عيد ميلادك! '):'')+(L?L.left+' ':'المتبقي ')+quantity(Math.floor(left/86400),'day')+' • '+[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(pad).join(':'));
+  const days=Math.floor(left/86400);
+  if(days!==clockBasis.remainingDays){
+   clockBasis.countLabel=(birthday?(L?L.happy+' ':'اليوم عيد ميلادك! '):'')+
+    (L?L.left+' ':'المتبقي ')+quantity(days,'day')+' • ';
+   clockBasis.remainingDays=days
+  }
+  calendarText($('count'),clockBasis.countLabel+pad(Math.floor(left/3600)%24)+':'+pad(Math.floor(left/60)%60)+':'+pad(left%60));
   clockBasis.left=left
  }
 }
@@ -1634,11 +1650,11 @@ function planClock(){
 function wakeClock(){
  clockId=null;
  if(document.hidden||away)return;
- const clock=new Date();
+ const clock=new Date(),today=iso(clock);
  try{
-  if(iso(clock)!==shownDate||clock.getTimezoneOffset()!==lastOffset||birth&&birth>clock){
+  if(today!==shownDate||clock.getTimezoneOffset()!==lastOffset||birth&&birth>clock){
    refreshCivilTime(systemZone(),clock)
-  }else if(!$('calculator').hidden&&birth)tick()
+  }else if(!$('calculator').hidden&&birth)tick(clock,today)
  }finally{planClock()}
 }
 function resumeClock(){
@@ -1807,11 +1823,12 @@ async function writeBook(records,expected,replace=false){
   for(const p of records)if(!storedDate(p.date)&&(replace||known.get(p.id)!==p.date))throw Error('future');
   const next=validateBook({version:1,rev:uid(),people:records},true);
   const bytes=androidBook?null:JSON.stringify(next);
+  let accepted;
   if(androidBook){
    const plan=planLegacy(before,next,replace),basis=plan?.basis||'';
-   const accepted=await confirmBook(expected,next,replace,basis,plan?.previous);
+   accepted=await confirmBook(expected,next,replace,basis,plan?.previous,plan?.unresolved);
    if(!bookReady||snapshot!==before)throw Error('changed');
-   updateLegacy(next,before,replace,basis,accepted,plan);
+   updateLegacy(next,before,replace,basis,accepted.anchor,plan);
   }else{
    const prior=localStorage.getItem(storeKey);
    if((prior===null?'':validateBook(JSON.parse(prior),true).rev)!==expected)throw Error('conflict');
@@ -1825,6 +1842,7 @@ async function writeBook(records,expected,replace=false){
    if(original&&next.people.includes(original))editingRevision=next.rev;
   }
   snapshot=next;sortedBook=null;
+  if(accepted&&!replace&&compatibilityWarning)offerRepair(accepted.primary,accepted.fallback);
   if(!androidBook){webBook=next;webBytes=bytes}
   // Retire an outgoing editor before the new revision can be retained.
   // A different backup dialog may now be active and must not be closed.
@@ -2558,7 +2576,14 @@ function planLegacy(before,next,replace){
   if(raw===null||!legacyShape(before)||!legacyShape(next))return null;
   const old=validateBook(JSON.parse(raw),true);
   const certified=anchored(raw,old,before,legacyAnchor);
-  if(!certified&&!verifyLegacy(raw,old,before))return null;
+  if(!certified&&!verifyLegacy(raw,old,before)){
+   // Keep this input separate from a normal update. Only SQLite may
+   // recognise it as the exact source of a previously interrupted edit.
+   // Never allow this path to write to the cache after the commit.
+   if(!replace&&compatibilityWarning&&raw.length<=500000&&legacyShape(old)&&
+      old.people.length&&JSON.stringify(old)===raw)return {unresolved:raw};
+   return null
+  }
   const exact=certified||old.people.length===before.people.length&&samePrefix(old,before);
   const basis=!replace&&exact&&samePrefix(old,next)?legacyBoundary(before,old):'';
   return {raw,basis,previous:!replace&&!basis&&old.people.length?raw:undefined}
@@ -2595,13 +2620,22 @@ async function provenCopy(state){
  if(!legacyShape(legacy)||!legacyShape(snapshot)||JSON.stringify(legacy)!==raw)return;
  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw));
  const hash=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
- if(state===repairState&&state.book===snapshot&&bookReady&&compatibilityWarning&&!pendingCommit&&
-    snapshot.rev+'/'+hash===state.proof&&localStorage.getItem(storeKey)===raw)return {raw,legacy}
+ if(state!==repairState||state.book!==snapshot||!bookReady||!compatibilityWarning||
+    pendingCommit||localStorage.getItem(storeKey)!==raw)return;
+ const candidate=snapshot.rev+'/'+hash;
+ if(candidate!==state.proof){
+  if(state.ticket||candidate!==state.fallback)return;
+  state.proof=candidate
+ }
+ // Once offered, confirmation binds this one copy. Even another known
+ // generation arriving while the button is visible must be refused.
+ state.fallback=null;
+ return {raw,legacy}
 }
-async function offerRepair(proof){
- if(!androidBook||!nativePort||!compatibilityWarning||typeof proof!=='string'||
-    !/^[a-f0-9]{32}\/[a-f0-9]{64}$/.test(proof)||proof.slice(0,32)!==snapshot.rev)return;
- const state=repairState={book:snapshot,proof};
+async function offerRepair(proof,fallback){
+ const valid=t=>typeof t==='string'&&/^[a-f0-9]{32}\/[a-f0-9]{64}$/.test(t)&&t.slice(0,32)===snapshot.rev;
+ if(!androidBook||!nativePort||!bookReady||!compatibilityWarning||!valid(proof))return;
+ const state=repairState={book:snapshot,proof,fallback:valid(fallback)?fallback:null};
  try{if(await provenCopy(state)&&repairState===state){$('applyLegacy').hidden=false;return}}catch{}
  if(repairState===state)retireRepair()
 }
@@ -2655,17 +2689,17 @@ function updateLegacy(book,prior=null,replace=false,basis='',accepted='',plan=un
   compatibilityWarning=false
  }catch{compatibilityWarning=true}
 }
-function confirmBook(expected,next,replace=false,basis='',legacyPrevious=undefined){
+function confirmBook(expected,next,replace=false,basis='',legacyPrevious=undefined,legacyUnresolved=undefined){
  if(!nativePort||pendingCommit)return Promise.reject(Error('not ready'));
  retireRepair();
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{pendingCommit=null;failedRead();reject(Error('no confirmation'))},15000);
-  pendingCommit=(rev,anchor)=>{
+  pendingCommit=(rev,anchor,primary,fallback)=>{
    clearTimeout(timer);pendingCommit=null;
-   if(rev===next.rev)resolve(anchor);else reject(Error('commit failed'));
+   if(rev===next.rev)resolve({anchor,primary,fallback});else reject(Error('commit failed'));
   };
   pendingCommit.request=next.rev;
-  try{postNative('writeBook',{expected,next,replace,legacyBasis:basis||undefined,legacyPrevious})}catch{pendingCommit(null)}
+  try{postNative('writeBook',{expected,next,replace,legacyBasis:basis||undefined,legacyPrevious,legacyUnresolved})}catch{pendingCommit(null)}
  })
 }
 function failedRead(){
@@ -2712,7 +2746,7 @@ function readyBook(payload){
   // Only existing installations have a legacy cache. It is never authoritative after migration.
   updateLegacy(snapshot,null,false,'','',undefined,initial);noticeKey='';
   bookReady=true;$('readAgain').hidden=true;$('backupOpen').disabled=false;
-  if(compatibilityWarning)offerRepair(payload.legacyRepair);
+  if(compatibilityWarning)offerRepair(payload.legacyRepair,payload.legacyFallback);
   for(const id of ['peopleTab','theme','language','paletteOpen'])$(id).disabled=false;
   $('language').value=prefs('language','ar');if(!$('language').value)$('language').value='ar';
   if(chooseLanguage($('language').value)!==lang)refreshLanguage();else renderNotice();
@@ -2824,7 +2858,8 @@ window.addEventListener('message',event=>{
   if(msg.type==='bookChanged'&&bookReady&&msg.payload!==snapshot?.rev){
    failedRead();$('readAgain').click();return
   }
-  if(msg.type==='committed'&&pendingCommit?.request===msg.payload)pendingCommit?.(msg.payload,msg.legacyAnchor);
+  if(msg.type==='committed'&&pendingCommit?.request===msg.payload)
+   pendingCommit?.(msg.payload,msg.legacyAnchor,msg.legacyRepair,msg.legacyFallback);
   if(msg.type==='storageFailure'){
    if(msg.payload==='readBook'){failedRead();return}
    if(msg.payload==='writeBook'){

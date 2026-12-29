@@ -151,11 +151,12 @@ async function writeBook(records,expected,replace=false){
   for(const p of records)if(!storedDate(p.date)&&(replace||known.get(p.id)!==p.date))throw Error('future');
   const next=validateBook({version:1,rev:uid(),people:records},true);
   const bytes=androidBook?null:JSON.stringify(next);
+  let accepted;
   if(androidBook){
    const plan=planLegacy(before,next,replace),basis=plan?.basis||'';
-   const accepted=await confirmBook(expected,next,replace,basis,plan?.previous);
+   accepted=await confirmBook(expected,next,replace,basis,plan?.previous,plan?.unresolved);
    if(!bookReady||snapshot!==before)throw Error('changed');
-   updateLegacy(next,before,replace,basis,accepted,plan);
+   updateLegacy(next,before,replace,basis,accepted.anchor,plan);
   }else{
    const prior=localStorage.getItem(storeKey);
    if((prior===null?'':validateBook(JSON.parse(prior),true).rev)!==expected)throw Error('conflict');
@@ -169,6 +170,7 @@ async function writeBook(records,expected,replace=false){
    if(original&&next.people.includes(original))editingRevision=next.rev;
   }
   snapshot=next;sortedBook=null;
+  if(accepted&&!replace&&compatibilityWarning)offerRepair(accepted.primary,accepted.fallback);
   if(!androidBook){webBook=next;webBytes=bytes}
   // Retire an outgoing editor before the new revision can be retained.
   // A different backup dialog may now be active and must not be closed.

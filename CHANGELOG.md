@@ -2,6 +2,13 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta42 · build 62 · Android preview
+
+- يحتفظ الدفتر بإثبات يربط نسخة سابقة بمحتوى الدفتر بعد تعديل آخر. لا يخزّن الإثبات أسماء أو تواريخ. يتطلب تحديث النسخة القديمة تطابقًا وموافقة، ويظل التنبيه قائمًا عند تعذّر التحقق. لا يتغير تنسيق ملف التصدير.
+- يعيد العدّاد الحي استخدام عناصر النص ويحدّث الوحدات والنسبة عندما تتغيّر. تظل القيم محسوبة من الوقت الحالي بعد العودة أو تغيّر الوقت المحلي.
+- A verified older copy can still be reviewed after a follow-up edit. The app checks its exact contents and the current database before an explicit update. Storage durability after repeated interruptions is still under review.
+- The live clock reuses its text nodes and localized day labels. Resuming calculates elapsed time from the current clock.
+
 ## 0.9.3-beta41 · build 61 · Android preview
 
 - بعد تحديث نسخة قديمة يوضّح التطبيق أن الدفتر محفوظ وأن إعادة الفتح مطلوبة لفحص النسخة. يظهر التحذير مجددًا عند رجوع نسخة أقدم. لم يُعالج ذلك بالانتظار أو بإزالة البيانات. ظهرت حالة عدم ثبات التحديث في اختبار هاتف Android 16، وتبقى قيد التحقق.
