@@ -66,6 +66,7 @@
   "leap": "Intercalare",
   "left": "Mancano",
   "legacyIssue": "Archivio precedente non aggiornato. Potrebbe contenere dati obsoleti.",
+  "legacyPending": "I dati sono stati salvati. La vecchia copia verrà verificata alla riapertura dell’app. Se l’avviso ricompare, esporta un backup cifrato.",
   "estimate": "Stima",
   "repairLegacy": "Aggiorna la vecchia copia con i dati attuali",
   "light": "Chiaro",

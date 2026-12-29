@@ -66,6 +66,7 @@
   "leap": "Przestępny",
   "left": "Pozostało",
   "legacyIssue": "Nie zaktualizowano starego magazynu. Mogą w nim pozostać wcześniejsze dane.",
+  "legacyPending": "Dane zostały zapisane. Sprawdzimy starą kopię po ponownym otwarciu aplikacji. Jeśli ostrzeżenie pojawi się ponownie, wyeksportuj zaszyfrowaną kopię zapasową.",
   "estimate": "Szacunek",
   "repairLegacy": "Zaktualizuj starą kopię na podstawie obecnych wpisów",
   "light": "Jasny",

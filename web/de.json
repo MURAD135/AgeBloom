@@ -66,6 +66,7 @@
   "leap": "Schaltmonat",
   "left": "Verbleibend",
   "legacyIssue": "Alter Speicher nicht aktualisiert. Frühere Daten können erhalten bleiben.",
+  "legacyPending": "Deine Einträge sind gespeichert. Die alte Kopie wird beim nächsten Öffnen der App geprüft. Falls die Warnung erneut erscheint, exportiere eine verschlüsselte Sicherung.",
   "estimate": "Schätzung",
   "repairLegacy": "Alte Kopie mit meinen aktuellen Einträgen aktualisieren",
   "light": "Hell",

@@ -2,6 +2,11 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta41 · build 61 · Android preview
+
+- بعد تحديث نسخة قديمة يوضّح التطبيق أن الدفتر محفوظ وأن إعادة الفتح مطلوبة لفحص النسخة. يظهر التحذير مجددًا عند رجوع نسخة أقدم. لم يُعالج ذلك بالانتظار أو بإزالة البيانات. ظهرت حالة عدم ثبات التحديث في اختبار هاتف Android 16، وتبقى قيد التحقق.
+- Added a localized status for a provisional WebView compatibility update and space around its confirmation control. A separate regression checks a stale response after restart and a refused write. The previous 76 test groups remain unchanged. No production release.
+
 ## 0.9.3-beta40 · build 60 · Android preview
 
 - حدّث التطبيق نصوص التقاويم في مواضعها وأعاد استخدام الحسابات أثناء التنقل. قلّت قراءات إعدادات المظهر وتكرار قراءة النسخة القديمة عند بدء التشغيل.

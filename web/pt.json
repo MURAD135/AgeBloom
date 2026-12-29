@@ -66,6 +66,7 @@
   "leap": "Intercalar",
   "left": "Faltam",
   "legacyIssue": "Não foi possível atualizar o armazenamento anterior. Pode haver dados antigos.",
+  "legacyPending": "Os dados foram salvos. A cópia antiga será verificada quando você reabrir o aplicativo. Se o aviso voltar, exporte um backup criptografado.",
   "estimate": "Estimativa",
   "repairLegacy": "Atualizar a cópia antiga com os dados atuais",
   "light": "Claro",

@@ -133,7 +133,11 @@ function writeLegacySubset(raw,legacy,book,replace){
  const encoded=JSON.stringify({version:1,rev:book.rev,people});
  if(localStorage.getItem(storeKey)!==raw)throw Error('changed');
  localStorage.setItem(storeKey,encoded);
- if(localStorage.getItem(storeKey)!==encoded)throw Error('legacy verification')
+ if(localStorage.getItem(storeKey)!==encoded)throw Error('legacy verification');
+ // SQLite is already committed. WebView may return an older generation
+ // after restart even when an immediate read and a later read both match.
+ // No storage writes on open and no timer that assumes a durable write.
+ legacyNeedsConfirmation=true
 }
 // Recovery is offered only for an observed interruption of a verified
 // edit or removal. Never write on startup or on a timeout.

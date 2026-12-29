@@ -66,6 +66,7 @@
   "leap": "Intercalaire",
   "left": "Temps restant",
   "legacyIssue": "L’ancien stockage n’a pas pu être mis à jour. Des données peuvent y subsister.",
+  "legacyPending": "Vos données sont enregistrées. L’ancienne copie sera vérifiée à la réouverture de l’application. Si l’alerte réapparaît, exportez une sauvegarde chiffrée.",
   "estimate": "Estimation",
   "repairLegacy": "Mettre à jour l’ancienne copie avec mes données actuelles",
   "light": "Clair",

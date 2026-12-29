@@ -66,6 +66,7 @@
   "leap": "Bisiesto",
   "left": "Faltan",
   "legacyIssue": "No se pudo actualizar el almacenamiento anterior. Puede conservar datos antiguos.",
+  "legacyPending": "Tus datos se han guardado. Comprobaremos la copia anterior cuando vuelvas a abrir la aplicación. Si reaparece el aviso, exporta una copia de seguridad cifrada.",
   "estimate": "Estimación",
   "repairLegacy": "Actualizar la copia anterior con mis registros actuales",
   "light": "Claro",

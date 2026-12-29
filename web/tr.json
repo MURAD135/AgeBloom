@@ -66,6 +66,7 @@
   "leap": "Artık",
   "left": "Kalan süre",
   "legacyIssue": "Eski depolama alanı güncellenemedi. Önceki veriler kalmış olabilir.",
+  "legacyPending": "Kayıtlarınız kaydedildi. Uygulamayı yeniden açtığınızda eski kopya kontrol edilecek. Uyarı tekrarlanırsa şifreli bir yedeği dışa aktarın.",
   "estimate": "Tahmini",
   "repairLegacy": "Eski kopyayı güncel kayıtlarımla güncelle",
   "light": "Açık",

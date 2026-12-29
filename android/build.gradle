@@ -19,8 +19,8 @@ android {
         applicationId 'io.github.murad135.agebloom'
         minSdk 26
         targetSdk 36
-        versionCode 60
-        versionName '0.9.3-beta40'
+        versionCode 61
+        versionName '0.9.3-beta41'
     }
     buildTypes {
         debug { applicationIdSuffix '.preview' }

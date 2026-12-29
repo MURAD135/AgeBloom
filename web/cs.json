@@ -66,6 +66,7 @@
   "leap": "Přestupný",
   "left": "Zbývá",
   "legacyIssue": "Původní úložiště nebylo aktualizováno. Mohou v něm zůstat starší data.",
+  "legacyPending": "Záznamy byly uloženy. Starou kopii zkontrolujeme při příštím otevření aplikace. Pokud se varování objeví znovu, exportujte šifrovanou zálohu.",
   "estimate": "Odhad",
   "repairLegacy": "Aktualizovat starou kopii podle aktuálních záznamů",
   "light": "Světlý",

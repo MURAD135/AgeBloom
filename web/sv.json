@@ -66,6 +66,7 @@
   "leap": "Skottmånad",
   "left": "Kvar",
   "legacyIssue": "Den gamla lagringen uppdaterades inte. Tidigare uppgifter kan finnas kvar.",
+  "legacyPending": "Dina uppgifter har sparats. Vi kontrollerar den gamla kopian när du öppnar appen igen. Om varningen visas igen kan du exportera en krypterad säkerhetskopia.",
   "estimate": "Uppskattning",
   "repairLegacy": "Uppdatera den gamla kopian med mina aktuella uppgifter",
   "light": "Ljust",

@@ -66,6 +66,7 @@
   "leap": "Leap",
   "left": "Time left",
   "legacyIssue": "Could not update legacy storage. Older data may remain.",
+  "legacyPending": "Your records are saved. We’ll check the old copy when you reopen the app. If the warning returns, export an encrypted backup.",
   "estimate": "Estimate",
   "repairLegacy": "Update the old copy from my current records",
   "light": "Light",

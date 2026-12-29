@@ -5,10 +5,14 @@ const androidBook=location.origin==='https://appassets.androidplatform.net';
 let bookReady=!androidBook;
 const durableSettings=new Map();
 let compatibilityWarning=false,backgroundWarning=false;
+// A read in the writing WebView is not a persistence acknowledgement.
+// Keep the provisional message on a native rebind in this document.
+let legacyNeedsConfirmation=false;
 // Retain the reason so a restored language can supply the visible text.
 let noticeKey='';
 function renderNotice(){
- set('notice',[noticeKey?copy[noticeKey]:'',compatibilityWarning?copy.legacyIssue:'',backgroundWarning?copy.syncIssue:''].filter(Boolean).join(' · '))
+ set('notice',[noticeKey?copy[noticeKey]:'',compatibilityWarning?copy.legacyIssue:'',backgroundWarning?copy.syncIssue:''].filter(Boolean).join(' · '));
+ set('legacyStatus',legacyNeedsConfirmation&&bookReady&&!compatibilityWarning&&legacyCache?copy.legacyPending:'')
 }
 function message(key=''){
  noticeKey=key;renderNotice()

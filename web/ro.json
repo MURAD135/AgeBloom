@@ -66,6 +66,7 @@
   "leap": "Intercalară",
   "left": "Rămas",
   "legacyIssue": "Stocarea anterioară nu a fost actualizată. Pot rămâne date vechi.",
+  "legacyPending": "Datele au fost salvate. Vom verifica vechea copie la redeschiderea aplicației. Dacă avertismentul reapare, exportă o copie de rezervă criptată.",
   "estimate": "Estimare",
   "repairLegacy": "Actualizează copia veche cu datele curente",
   "light": "Luminos",
