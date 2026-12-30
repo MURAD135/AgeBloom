@@ -118,6 +118,7 @@
   "second": "Druhé datum",
   "seconds": "Sekundy",
   "share": "Sdílet",
+  "shortLunarMonth": "Podle kalendáře zařízení má tento měsíc 29 dní. Pokud je v dokladu uveden 30. den, zrušte zadávání a přes „Zadat datum“ zadejte gregoriánské datum z dokladu.",
   "showName": "Zobrazit jméno",
   "solar": "Perský",
   "solarNames": "Farvardin|Ordibehesht|Khordad|Tir|Mordad|Shahrivar|Mehr|Aban|Azar|Dey|Bahman|Esfand",

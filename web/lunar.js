@@ -61,6 +61,23 @@ function lunarPeriod(a,z,initial=null){
  }
  return [Math.floor(delta/12),delta%12,last-anchor];
 }
+// Only describe a short month when this device can prove its last
+// day and both ends of its range. Never substitute a Gregorian date.
+function historicalMonthMessage(fields){
+ const [year,month,day]=fields;
+ if(!umm||day!=='30'||!/^\d{4}$/.test(year)||!/^\d{1,2}$/.test(month))return '';
+ const y=Number(year),m=Number(month);
+ if(y<1356||y>1411||m<1||m>12)return '';
+ try{
+  const key=y*12+m-1,first=lunarStart(key),next=lunarStart(key+1);
+  if(next-first!==29)return '';
+  const matches=(date,monthKey,d)=>{
+   const [yr,mo,n]=lunarParts(date);
+   return yr*12+mo-1===monthKey&&n===d
+  };
+  return matches(first,key,1)&&matches(next-1,key,29)&&matches(next,key+1,1)?copy.shortLunarMonth:''
+ }catch{return ''}
+}
 function previewLunar(editingYear=false){
  $('useHijri').disabled=true;
  const fields=['hYear','hMonth','hDay'].map(id=>latin($(id).value.trim()));
@@ -76,7 +93,7 @@ function previewLunar(editingYear=false){
   set('converted',fmt(date)+' · '+translated(date,'islamic-umalqura'));
   $('useHijri').disabled=false;
   return iso(date);
- } catch{set('converted',umm?copy.lunarInvalid:copy.unavailable);return null}
+ } catch{set('converted',historicalMonthMessage(fields)||(umm?copy.lunarInvalid:copy.unavailable));return null}
 }
 $('lunarDialog').oninput=event=>previewLunar(event.target===$('hYear'));
 $('hYear').onblur=()=>{

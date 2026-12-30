@@ -118,6 +118,7 @@
   "second": "Andra datumet",
   "seconds": "Sekunder",
   "share": "Dela",
+  "shortLunarMonth": "I enhetens kalender har den här månaden 29 dagar. Om det står dag 30 i dokumentet, avbryt och välj ”Ange datum” för att ange dokumentets gregorianska datum.",
   "showName": "Visa namn",
   "solar": "Persisk",
   "solarNames": "Farvardin|Ordibehesht|Khordad|Tir|Mordad|Shahrivar|Mehr|Aban|Azar|Dey|Bahman|Esfand",

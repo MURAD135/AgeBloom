@@ -2,6 +2,12 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta43 · build 63 · Android preview
+
+- عند إدخال اليوم الثلاثين من شهر تاريخي، يشرح التطبيق سبب الرفض في 17 لغة إذا أكّد جدول الجهاز أن الشهر 29 يومًا. يبقى الإدخال والتاريخ المحفوظ كما هما. يمكن استخدام «كتابة التاريخ» لإدخال الميلادي من الوثيقة نفسها.
+- توضّح رسالة النسخة القديمة بالبرتغالية طريقة التحقق من الحفظ. راجعنا صيغة المخاطبة في التنبيهات اليونانية والتركية.
+- When the device confirms a 29-day month in the historical review range, an unavailable day 30 now includes instructions for entering the printed Gregorian date. No dates are inferred or changed. Historical disagreements and persistence in a previously affected WebView profile remain under review.
+
 ## 0.9.3-beta42 · build 62 · Android preview
 
 - يحتفظ الدفتر بإثبات يربط نسخة سابقة بمحتوى الدفتر بعد تعديل آخر. لا يخزّن الإثبات أسماء أو تواريخ. يتطلب تحديث النسخة القديمة تطابقًا وموافقة، ويظل التنبيه قائمًا عند تعذّر التحقق. لا يتغير تنسيق ملف التصدير.
