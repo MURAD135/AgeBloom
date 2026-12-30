@@ -277,16 +277,22 @@ final class LocalBook extends SQLiteOpenHelper {
         }
         return true;
     }
-    private static String carry(String raw,JSONObject before,JSONObject next,String encoded,String ticket,String fallback){
-        if(raw.isEmpty()||raw.length()>500000||ticket==null)return "";
-        String digest=hash(raw);
-        if(!ticket.endsWith("/"+digest)&&(fallback==null||!fallback.endsWith("/"+digest)))return "";
+    private static JSONObject carriedSource(String raw,String digest,JSONObject before,JSONObject next,
+                                             String ticket,String fallback){
+        if(digest==null||ticket==null)return null;
+        if(!ticket.endsWith("/"+digest)&&(fallback==null||!fallback.endsWith("/"+digest)))return null;
         try{
             JSONObject old=new JSONObject(raw);
             check(old);
-            if(!knownFields(old)||!noReusedIds(before,next,old))return "";
-            return next.getString("rev")+"/"+digest+"/"+hash(encoded);
-        }catch(JSONException|java.time.DateTimeException invalid){return "";}
+            if(!knownFields(old)||!noReusedIds(before,next,old))return null;
+            return old;
+        }catch(JSONException|java.time.DateTimeException invalid){return null;}
+    }
+    // Accept only the exact empty representation written by writeLegacySubset.
+    // A missing key, a read failure or another revision proves nothing.
+    private static boolean confirmedEmpty(JSONObject data,String revision){
+        if(revision.length()!=32||data.has("legacyBasis")||data.has("legacyUnresolved"))return false;
+        return ("{\"version\":1,\"rev\":\""+revision+"\",\"people\":[]}").equals(data.opt("legacyPrevious"));
     }
     private static String receipt(JSONObject data,JSONObject before,JSONObject next,String encoded,String previous){
         Object input=data.opt("legacyPrevious");
@@ -321,9 +327,23 @@ final class LocalBook extends SQLiteOpenHelper {
                 if(pos>=a.length()||!canonical.equals(a.getJSONObject(pos++).toString()))return "";
                 if(!canonical.equals(target.get(id)))changed=true;
             }
-            return changed?next.getString("rev")+"/"+hash(raw)+"/"+hash(encoded):"";
+            // Even an untouched subset gets a different revision when a
+            // row outside it is edited. Without this receipt neither the
+            // old subset nor the previous source could be proved on restart.
+            return changed||old.length()<a.length()?next.getString("rev")+"/"+hash(raw)+"/"+hash(encoded):"";
         }catch(JSONException|java.time.DateTimeException invalid){return "";}
     }
+    private static boolean pureAppend(JSONObject before,JSONObject next)throws JSONException{
+        JSONArray a=before.getJSONArray("people"),b=next.getJSONArray("people");
+        if(b.length()<=a.length())return false;
+        for(int i=0;i<a.length();i++)
+            if(!a.getJSONObject(i).toString().equals(b.getJSONObject(i).toString()))return false;
+        return true;
+    }
+    // Optional transaction metadata, scoped to the primary receipt only.
+    // All its source IDs still existed after the last commit. Absence or
+    // damage disables carry across appends. No names or ID list are kept.
+    private static String intactStamp(String proof){return hash("intact/1/"+proof);}
     String commit(JSONObject data)throws JSONException{
         if(!(data.opt("expected") instanceof String)||(data.has("replace")&&!(data.get("replace") instanceof Boolean)))
             throw new JSONException("Invalid operation");
@@ -331,7 +351,7 @@ final class LocalBook extends SQLiteOpenHelper {
         JSONObject next=data.getJSONObject("next");check(next);
         String bytes=next.toString(),expected=data.getString("expected");
         if(next.getString("rev").length()!=32||next.getString("rev").equals(expected))throw new JSONException("revision");
-        String anchor,repair,fallback="";
+        String anchor,repair,fallback="",intact;
         db.beginTransaction();
         try{
             String encoded=read(db,"people");
@@ -342,33 +362,61 @@ final class LocalBook extends SQLiteOpenHelper {
             checkNewDates(next,data.optBoolean("replace")?null:before);
             String previous=read(db,"legacyAnchor");
             String oldReceipt=read(db,"legacyRepair"),oldWindow=read(db,"legacyFallback");
+            String oldIntact=read(db,"legacyIntact");
             anchor=data.has("legacyUnresolved")?"":certify(data,before,next,previous);
             repair=receipt(data,before,next,bytes,previous);
             if(!repair.isEmpty()&&(!knownFields(before)||!knownFields(next)))repair="";
-            if(oldReceipt!=null&&!oldReceipt.isEmpty()&&!data.optBoolean("replace")&&!data.has("legacyBasis")
+            // A new receipt was matched row by row to 'before'. Reversing
+            // the set test also proves no older ID disappeared in 'next'.
+            boolean allRetained=!repair.isEmpty()&&noReusedIds(next,before,null);
+            if(oldReceipt!=null&&!oldReceipt.isEmpty()&&!data.optBoolean("replace")
                     &&knownFields(before)&&knownFields(next)){
                 String pending=repairTicket(oldReceipt,encoded,expected);
                 if(pending!=null){
-                    if(data.opt("legacyUnresolved") instanceof String&&!data.has("legacyPrevious")){
-                        repair=carry(data.getString("legacyUnresolved"),before,next,bytes,pending,
-                                fallbackTicket(oldWindow,oldReceipt,pending));
-                    }else if(!repair.isEmpty()&&!repair.substring(33,97).equals(pending.substring(33))
-                            &&noReusedIds(before,next,null)){
-                        fallback=repair+"/"+pending.substring(33);
+                    String older=fallbackTicket(oldWindow,oldReceipt,pending);
+                    if(!data.has("legacyBasis")&&data.opt("legacyUnresolved") instanceof String&&!data.has("legacyPrevious")){
+                        String raw=data.getString("legacyUnresolved");
+                        String digest=raw.isEmpty()||raw.length()>500000?null:hash(raw);
+                        JSONObject source=carriedSource(raw,digest,before,next,pending,older);
+                        if(source!=null){
+                            repair=next.getString("rev")+"/"+digest+"/"+hash(bytes);
+                            // The selected source may be the fallback. Do not
+                            // infer its ID set from the primary receipt.
+                            allRetained=noReusedIds(next,source,null);
+                        }
+                    }else{
+                        boolean noGrowth=noReusedIds(before,next,null);
+                        boolean intactBefore=oldIntact!=null&&oldIntact.equals(intactStamp(oldReceipt));
+                        // An append cannot reuse a source ID if every such
+                        // ID is still present and the whole prefix is intact.
+                        boolean append=!noGrowth&&intactBefore&&pureAppend(before,next);
+                        boolean anchored=!anchor.isEmpty()&&!data.has("legacyPrevious");
+                        if((anchored&&(noGrowth||append))||(noGrowth&&confirmedEmpty(data,expected))){
+                            repair=next.getString("rev")+"/"+pending.substring(33)+"/"+hash(bytes);
+                            allRetained=anchored&&intactBefore&&(append||noReusedIds(next,before,null));
+                            // The optional stamp cannot certify the older slot.
+                            if(noGrowth&&older!=null)fallback=repair+"/"+older.substring(33);
+                        }else if(!repair.isEmpty()&&!repair.substring(33,97).equals(pending.substring(33))
+                                &&(noGrowth||append)){
+                            fallback=repair+"/"+pending.substring(33);
+                        }
                     }
                 }
             }
+            intact=allRetained?intactStamp(repair):"";
             persist(db,"people",bytes);
             if(previous!=null||!anchor.isEmpty())persist(db,"legacyAnchor",anchor);
             if(!repair.isEmpty()||oldReceipt!=null)persist(db,"legacyRepair",repair);
             if(!fallback.isEmpty()||oldWindow!=null)persist(db,"legacyFallback",fallback);
+            if(!intact.isEmpty()||oldIntact!=null)persist(db,"legacyIntact",intact);
             // A replacement must never inherit consent from a previous book with matching IDs.
             if(data.optBoolean("replace"))persist(db,"widgetEpoch",next.getString("rev"));
             db.setTransactionSuccessful();
         }finally{db.endTransaction();}
         if(!bytes.equals(read(db,"people"))||!anchor.equals(java.util.Objects.toString(read(db,"legacyAnchor"),""))||
             !repair.equals(java.util.Objects.toString(read(db,"legacyRepair"),""))||
-            !fallback.equals(java.util.Objects.toString(read(db,"legacyFallback"),"")))
+            !fallback.equals(java.util.Objects.toString(read(db,"legacyFallback"),""))||
+            !intact.equals(java.util.Objects.toString(read(db,"legacyIntact"),"")))
             throw new IllegalStateException("Readback failed");
         legacyAnchor=anchor;
         lastRepair=repair.isEmpty()?null:repair.substring(0,97);

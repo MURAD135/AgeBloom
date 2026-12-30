@@ -85,9 +85,12 @@ function verifyLegacy(raw,legacy,reference){
  const sameRev=legacy.rev===reference.rev;
  if(!legacyShape(legacy)||!legacyShape(reference)||JSON.stringify(legacy)!==raw)return false;
  if(!sameRev&&(legacy.people.length!==reference.people.length||reference.rev.length!==32))return false;
- const known=sameRev?new Map(reference.people.map(p=>[p.id,p])):null;
- return legacy.people.every((old,i)=>{
-  const p=sameRev?known.get(old.id):reference.people[i];
+ // Match SQLite's ordered subsequence check. A shared revision permits
+ // omitted rows, never a change to the order of the remaining rows.
+ let pos=0;
+ return legacy.people.every(old=>{
+  if(sameRev)while(pos<reference.people.length&&reference.people[pos].id!==old.id)pos++;
+  const p=reference.people[pos++];
   return p?.id===old.id&&p.name===old.name&&p.date===old.date&&
    p.alert?.time===old.alert?.time&&p.alert?.ahead===old.alert?.ahead
  })
@@ -129,7 +132,9 @@ function planLegacy(before,next,replace){
   }
   const exact=certified||old.people.length===before.people.length&&samePrefix(old,before);
   const basis=!replace&&exact&&samePrefix(old,next)?legacyBoundary(before,old):'';
-  return {raw,basis,previous:!replace&&!basis&&old.people.length?raw:undefined}
+  // A verified empty subset after a deletion still proves which
+  // revision the renderer saw. Missing or unreadable storage never does.
+  return {raw,basis,previous:!replace&&!basis?raw:undefined}
  }catch{return null}
 }
 function writeLegacySubset(raw,legacy,book,replace){

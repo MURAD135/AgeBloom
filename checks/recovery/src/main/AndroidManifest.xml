@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<application android:allowBackup="false" android:testOnly="true" android:usesCleartextTraffic="false"/>
+<instrumentation android:name="local.bloom.guard64.Contract" android:targetPackage="io.github.murad135.agebloom.preview"/>
+</manifest>

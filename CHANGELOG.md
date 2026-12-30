@@ -2,6 +2,12 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta44 · build 64 · Android preview
+
+- تتحقق الواجهة من ترتيب سجلات النسخة القديمة كما تفعل قاعدة البيانات، وتترك النسخة غير المطابقة دون تعديل.
+- يمكن أن يستمر عرض خيار إصلاح النسخة القديمة بعد إعادة الحفظ أو تغيير صف خارجها أو إضافة مؤكدة لا تعيد استعمال معرّف قديم. لا تنتقل الموافقة بين مراجعتين. تبقى الكتابة عند الإصلاح مرتبطة بتأكيد المستخدم ونسخة موثّقة.
+- Recovery evidence now survives verified follow-up saves, including ordinary appends when every source ID has been retained. A changed order, an unverified revision or a full replacement cannot inherit an earlier approval. This does not guarantee persistence in a damaged WebView profile.
+
 ## 0.9.3-beta43 · build 63 · Android preview
 
 - عند إدخال اليوم الثلاثين من شهر تاريخي، يشرح التطبيق سبب الرفض في 17 لغة إذا أكّد جدول الجهاز أن الشهر 29 يومًا. يبقى الإدخال والتاريخ المحفوظ كما هما. يمكن استخدام «كتابة التاريخ» لإدخال الميلادي من الوثيقة نفسها.

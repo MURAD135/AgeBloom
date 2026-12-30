@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-rfRoIywkbO4eMo32u+wICAPIf2vQNkOTuEmDtvLVn+A='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-DtauTqvv2uLPrKVAfTENZmWnFn658UPfWP8YFQTwUBQ='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -808,9 +808,9 @@ html:has(#age:focus){overflow-anchor:none}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta43</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta44</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta43 (63)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta44 (64)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -2559,9 +2559,12 @@ function verifyLegacy(raw,legacy,reference){
  const sameRev=legacy.rev===reference.rev;
  if(!legacyShape(legacy)||!legacyShape(reference)||JSON.stringify(legacy)!==raw)return false;
  if(!sameRev&&(legacy.people.length!==reference.people.length||reference.rev.length!==32))return false;
- const known=sameRev?new Map(reference.people.map(p=>[p.id,p])):null;
- return legacy.people.every((old,i)=>{
-  const p=sameRev?known.get(old.id):reference.people[i];
+ // Match SQLite's ordered subsequence check. A shared revision permits
+ // omitted rows, never a change to the order of the remaining rows.
+ let pos=0;
+ return legacy.people.every(old=>{
+  if(sameRev)while(pos<reference.people.length&&reference.people[pos].id!==old.id)pos++;
+  const p=reference.people[pos++];
   return p?.id===old.id&&p.name===old.name&&p.date===old.date&&
    p.alert?.time===old.alert?.time&&p.alert?.ahead===old.alert?.ahead
  })
@@ -2603,7 +2606,9 @@ function planLegacy(before,next,replace){
   }
   const exact=certified||old.people.length===before.people.length&&samePrefix(old,before);
   const basis=!replace&&exact&&samePrefix(old,next)?legacyBoundary(before,old):'';
-  return {raw,basis,previous:!replace&&!basis&&old.people.length?raw:undefined}
+  // A verified empty subset after a deletion still proves which
+  // revision the renderer saw. Missing or unreadable storage never does.
+  return {raw,basis,previous:!replace&&!basis?raw:undefined}
  }catch{return null}
 }
 function writeLegacySubset(raw,legacy,book,replace){

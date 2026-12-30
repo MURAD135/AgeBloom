@@ -1,0 +1,9 @@
+plugins { id 'com.android.application' version '8.9.2' }
+android {
+ namespace 'local.bloom.guard64'
+ compileSdk 36
+ defaultConfig {
+  minSdk 36
+  targetSdk 36
+ }
+}
