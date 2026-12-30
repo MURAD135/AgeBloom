@@ -24,8 +24,8 @@ $('scheme').onchange=()=>{remember('theme',$('scheme').value);applyTheme()};
 for(const b of document.querySelectorAll('[data-palette]'))b.onclick=()=>{remember('tone',b.dataset.palette);applyTheme()};
 function updateExtras(now){
  try{
-  const initial=lunarParts(serial(birth));
-  set('lunarAge',lunarQualifier(initial[0])+phrase(lunarPeriod(birth,now,initial)))
+  const n=serial(birth),initial=lunarParts(n);
+  set('lunarAge',lunarQualifier(initial[0],initial[1],n)+phrase(lunarPeriod(birth,now,initial)))
  }catch{set('lunarAge',copy.unavailable+' · 1356–1500')}
  timeline(now)
 }

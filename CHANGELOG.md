@@ -2,6 +2,12 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta45 · build 65 · Android preview
+
+- يظهر تنبيه التقدير عند تحويل تواريخ ذي الحجة 1419 هـ وعرض العمر القمري المرتبط بها. عند تعذر تمثيل يوم 30 في جدول الجهاز، يعرض التطبيق طريقة إدخال التاريخ الميلادي الوارد في الوثيقة. لا يغيّر التطبيق التاريخ المحفوظ أو يختار يومًا بديلًا.
+- Umm al-Qura issues [3740](https://saudiarchive.org/ar/documents/3748/pages/61579) and [3741](https://saudiarchive.org/ar/documents/3749/pages/61586) pair 23 and 30 Dhu al-Hijjah 1419 with 9 and 16 April 1999. The dates imply 18 March through 16 April. The estimate marker covers this interval and the device’s version of the month. These two observations do not establish a general historical calendar. Check the Gregorian preview against your own record.
+- A short-month explanation requires a verified 29-day span on the device. Earlier date ranges, conversion checks and saved records are unchanged. Historical reference selection and release qualification remain open.
+
 ## 0.9.3-beta44 · build 64 · Android preview
 
 - تتحقق الواجهة من ترتيب سجلات النسخة القديمة كما تفعل قاعدة البيانات، وتترك النسخة غير المطابقة دون تعديل.

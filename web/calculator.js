@@ -129,12 +129,13 @@ function translated(date,system){
  const chinese=system==='chinese';
  // Use the same civil-day and the same UTC Umm al-Qura formatter for
  // display, inverse conversion and age. Never derive it from local time twice.
- let parts=null;
+ let parts=null,qualifier='';
  if(system==='islamic-umalqura'){
-  const [year,month,day]=lunarParts(serial(date));
+  const n=serial(date),[year,month,day]=lunarParts(n);
   if(year<1356||year>1500)throw Error();
   parts={year,month,day};
-  if(lang==='ckb')return lunarQualifier(year)+sorani(date,system,parts);
+  qualifier=lunarQualifier(year,month,n);
+  if(lang==='ckb')return qualifier+sorani(date,system,parts);
  }
  const f=parts?null:calendarNames[system]&&lang!=='ckb'?dateFormatter(system,'en',true):dateFormatter(system,chinese?'en-US':locale,chinese);
  if(f&&f.resolvedOptions().calendar!==system)throw Error();
@@ -143,7 +144,7 @@ function translated(date,system){
   const names=calendarNames[system],month=(names[lang]||copy[system==='persian'?'solarNames':'lunarNames']||names.en).split('|')[Number(p.month)-1];
   if(!month||!Number(p.year)||!Number(p.day))throw Error();
   const suffix=system==='persian'?(lang==='ar'?'هـ.ش':'SH'):(lang==='ar'?'هـ':'AH');
-  return (parts?lunarQualifier(parts.year):'')+Number(p.day)+' '+month+' '+p.year+' '+suffix;
+  return qualifier+Number(p.day)+' '+month+' '+p.year+' '+suffix;
  }
  if(!chinese)return lang==='ckb'?sorani(date,system):f.format(date);
  const [y,m,leap,d]=chineseParts(date,f);

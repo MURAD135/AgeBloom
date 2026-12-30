@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-DtauTqvv2uLPrKVAfTENZmWnFn658UPfWP8YFQTwUBQ='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-Pg9er2BFPyDGrs+UtwoSqlz92obh82rWg7ev9LO1AZg='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -808,9 +808,9 @@ html:has(#age:focus){overflow-anchor:none}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta44</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta45</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta44 (64)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta45 (65)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -963,12 +963,13 @@ function translated(date,system){
  const chinese=system==='chinese';
  // Use the same civil-day and the same UTC Umm al-Qura formatter for
  // display, inverse conversion and age. Never derive it from local time twice.
- let parts=null;
+ let parts=null,qualifier='';
  if(system==='islamic-umalqura'){
-  const [year,month,day]=lunarParts(serial(date));
+  const n=serial(date),[year,month,day]=lunarParts(n);
   if(year<1356||year>1500)throw Error();
   parts={year,month,day};
-  if(lang==='ckb')return lunarQualifier(year)+sorani(date,system,parts);
+  qualifier=lunarQualifier(year,month,n);
+  if(lang==='ckb')return qualifier+sorani(date,system,parts);
  }
  const f=parts?null:calendarNames[system]&&lang!=='ckb'?dateFormatter(system,'en',true):dateFormatter(system,chinese?'en-US':locale,chinese);
  if(f&&f.resolvedOptions().calendar!==system)throw Error();
@@ -977,7 +978,7 @@ function translated(date,system){
   const names=calendarNames[system],month=(names[lang]||copy[system==='persian'?'solarNames':'lunarNames']||names.en).split('|')[Number(p.month)-1];
   if(!month||!Number(p.year)||!Number(p.day))throw Error();
   const suffix=system==='persian'?(lang==='ar'?'هـ.ش':'SH'):(lang==='ar'?'هـ':'AH');
-  return (parts?lunarQualifier(parts.year):'')+Number(p.day)+' '+month+' '+p.year+' '+suffix;
+  return qualifier+Number(p.day)+' '+month+' '+p.year+' '+suffix;
  }
  if(!chinese)return lang==='ckb'?sorani(date,system):f.format(date);
  const [y,m,leap,d]=chineseParts(date,f);
@@ -2048,9 +2049,18 @@ function fromLunar(y,m,d,near){
  if(lunarParts(n).join('/')!==[y,m,d].join('/')||serial(localDay(n))!==n)throw Error('round trip');
  return localDay(n);
 }
-// The historical table reviewed separately covers 1356–1411 AH.
-// This is a disclosure boundary, not a correction to a saved civil date.
-function lunarQualifier(y){return y>=1356&&y<=1411?copy.estimate+' · ':''}
+// Alongside the reviewed 1356–1411 table, two published dates in
+// Dhu al-Hijjah 1419 differ from some engines (see the changelog).
+// Cover the union of the printed and device months at either boundary.
+// This only qualifies the display. Keep conversion and stored dates intact.
+const printedMonth={year:1419,month:12,first:Date.UTC(1999,2,18)/day,last:Date.UTC(1999,3,16)/day};
+function reviewedLunarMonth(y,m){
+ return (y>=1356&&y<=1411)||(y===printedMonth.year&&m===printedMonth.month)
+}
+function lunarQualifier(y,m,n){
+ const printed=n>=printedMonth.first&&n<=printedMonth.last;
+ return printed||reviewedLunarMonth(y,m)?copy.estimate+' · ':''
+}
 function lunarPeriod(a,z,initial=null){
  const first=serial(a),last=serial(z);
  const [y,m,d]=initial||lunarParts(first),[ey,em,ed]=lunarParts(last);
@@ -2073,7 +2083,7 @@ function historicalMonthMessage(fields){
  const [year,month,day]=fields;
  if(!umm||day!=='30'||!/^\d{4}$/.test(year)||!/^\d{1,2}$/.test(month))return '';
  const y=Number(year),m=Number(month);
- if(y<1356||y>1411||m<1||m>12)return '';
+ if(m<1||m>12||!reviewedLunarMonth(y,m))return '';
  try{
   const key=y*12+m-1,first=lunarStart(key),next=lunarStart(key+1);
   if(next-first!==29)return '';
@@ -2148,8 +2158,8 @@ $('scheme').onchange=()=>{remember('theme',$('scheme').value);applyTheme()};
 for(const b of document.querySelectorAll('[data-palette]'))b.onclick=()=>{remember('tone',b.dataset.palette);applyTheme()};
 function updateExtras(now){
  try{
-  const initial=lunarParts(serial(birth));
-  set('lunarAge',lunarQualifier(initial[0])+phrase(lunarPeriod(birth,now,initial)))
+  const n=serial(birth),initial=lunarParts(n);
+  set('lunarAge',lunarQualifier(initial[0],initial[1],n)+phrase(lunarPeriod(birth,now,initial)))
  }catch{set('lunarAge',copy.unavailable+' · 1356–1500')}
  timeline(now)
 }

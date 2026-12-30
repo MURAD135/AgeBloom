@@ -42,9 +42,18 @@ function fromLunar(y,m,d,near){
  if(lunarParts(n).join('/')!==[y,m,d].join('/')||serial(localDay(n))!==n)throw Error('round trip');
  return localDay(n);
 }
-// The historical table reviewed separately covers 1356–1411 AH.
-// This is a disclosure boundary, not a correction to a saved civil date.
-function lunarQualifier(y){return y>=1356&&y<=1411?copy.estimate+' · ':''}
+// Alongside the reviewed 1356–1411 table, two published dates in
+// Dhu al-Hijjah 1419 differ from some engines (see the changelog).
+// Cover the union of the printed and device months at either boundary.
+// This only qualifies the display. Keep conversion and stored dates intact.
+const printedMonth={year:1419,month:12,first:Date.UTC(1999,2,18)/day,last:Date.UTC(1999,3,16)/day};
+function reviewedLunarMonth(y,m){
+ return (y>=1356&&y<=1411)||(y===printedMonth.year&&m===printedMonth.month)
+}
+function lunarQualifier(y,m,n){
+ const printed=n>=printedMonth.first&&n<=printedMonth.last;
+ return printed||reviewedLunarMonth(y,m)?copy.estimate+' · ':''
+}
 function lunarPeriod(a,z,initial=null){
  const first=serial(a),last=serial(z);
  const [y,m,d]=initial||lunarParts(first),[ey,em,ed]=lunarParts(last);
@@ -67,7 +76,7 @@ function historicalMonthMessage(fields){
  const [year,month,day]=fields;
  if(!umm||day!=='30'||!/^\d{4}$/.test(year)||!/^\d{1,2}$/.test(month))return '';
  const y=Number(year),m=Number(month);
- if(y<1356||y>1411||m<1||m>12)return '';
+ if(m<1||m>12||!reviewedLunarMonth(y,m))return '';
  try{
   const key=y*12+m-1,first=lunarStart(key),next=lunarStart(key+1);
   if(next-first!==29)return '';
