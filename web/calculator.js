@@ -812,7 +812,9 @@ function planClock(){
  // Track wall-clock boundaries. No polling while the page is hidden.
  // Idle panels only need a civil minute (including a new local day).
  const unit=fast?1000:60000;
- clockId=setTimeout(wakeClock,unit-Date.now()%unit+5)
+ // Target the boundary itself. The callback reads wall time again, even
+ // after a suspended, late or early wake, and never increments a counter.
+ clockId=setTimeout(wakeClock,unit-Date.now()%unit)
 }
 function wakeClock(){
  clockId=null;
@@ -828,7 +830,11 @@ function resumeClock(){
  if(document.hidden||away){stopClock();return}
  const z=systemZone(),now=new Date();
  if(z===activeZone&&iso(now)===shownDate&&now.getTimezoneOffset()===lastOffset&&(birth?birth<=now:!$('birth').value&&!$('other').value)){
-  tick();return
+  // Returning to People or Duration only requires the civil minute timer.
+  // mode() recomputes visible totals synchronously before the next paint.
+  if(birth&&$('calculator').hidden)planClock();
+  else tick(now);
+  return
  }
  refreshCivilTime(z,now)
 }

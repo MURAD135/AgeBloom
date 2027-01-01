@@ -19,7 +19,9 @@
 <div class="fields"><label><span data-t="name"></span><input id="alias" required maxlength="48"></label>
 <label><span data-t="birthLabel"></span><input id="personDate" type="date" min="1800-01-01" required></label></div>
 <div id="options" hidden>
-<div class="fields"><label><span data-t="reminder"></span><select id="alertAhead" disabled><option value="-1" data-t="off"></option><option value="0" data-t="birthdayEvent"></option><option value="1"></option><option value="7"></option></select></label>
+<div class="fields"><label><span><span data-t="reminder"></span><span id="leadHint"></span></span>
+<select id="alertAhead" disabled><option value="-1" data-t="off"></option><option value="0" data-t="birthdayEvent"></option>
+<optgroup id="leadOptions" label="قبل الموعد"><option value="1"></option><option value="7"></option></optgroup></select></label>
 <label><span data-t="alertClock"></span><input type="time" id="alertTime" value="09:00" disabled></label></div>
 <button type="button" id="allowAlerts" data-t="allow" hidden></button></div>
 <div class="actions"><button class="primary" data-t="save" id="savePerson"></button><button type="button" id="cancelEdit" data-t="cancel"></button></div>

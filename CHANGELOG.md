@@ -2,6 +2,15 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta49 · build 69 · Android preview
+
+- أصبحت أمثلة الأرقام في الحقول أوضح في الوضع الداكن مع إبقاء القيم المدخلة بخط أثقل.
+- Numeric hints follow the active theme and remain visually distinct from entered values.
+- عند تكبير الخط على الشاشات الضيقة يبقى عدد أيام التذكير ظاهرًا. يجمع منتقي Android خياري اليوم والسبعة أيام تحت عنوان يوضح أنهما قبل الموعد.
+- تتوقف إعادة كتابة العدادات المخفية عند الرجوع إلى «أشخاص» أو «المدة» في اليوم نفسه. تُحدَّث الأرقام عند فتح الحاسبة ويُعاد التحقق من اليوم والمنطقة الزمنية عند العودة.
+- The native reminder picker groups the two advance options. The field label carries the shared context so the selected number of days has more room at large text sizes.
+- Returning to People or Duration within the same local day and time zone skips hidden counter writes. The visible clock uses wall time at the second boundary. Date and time zone changes still refresh the calculation.
+
 ## 0.9.3-beta46 · build 66 · Android preview
 
 - يمكن إلغاء تذكير محفوظ دون منح إذن الإشعارات. يبقى وقت التذكير الأصلي محفوظًا إذا عدّلت الاسم فقط. تتحدث الخيارات بعد تأكيد أول حفظ إذا تغيّر الإذن أثناء الكتابة.

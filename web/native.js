@@ -436,8 +436,22 @@ window.addEventListener('message',event=>{
  postNative('readBook',{});
 });
 $('allowAlerts').onclick=()=>{if(alertPermission===false)postNative('request')};
+// Native select buttons have only one line. Let the shared lead-time
+// context wrap in the field label and keep it on the native option group.
+function leadHint(){
+ set('leadHint',Number($('alertAhead').value)>0?' · '+copy.ahead:'')
+}
 function alertLabels(){
- for(const i of [2,3]){const o=$('alertAhead').options[i];o.textContent=copy.ahead+' · '+quantity(Number(o.value),'day')}
+ const group=$('leadOptions');
+ group.label=copy.ahead;
+ for(const o of group.children){
+  // Keep the self-contained text for readers and clients that use it.
+  // The native picker can show the shorter label below the shared heading.
+  const days=quantity(Number(o.value),'day');
+  o.textContent=copy.ahead+' · '+days;
+  o.label=days
+ }
+ leadHint()
 }
 document.addEventListener('translated',()=>{alertLabels();syncNative()});
 for(const e of ['bookchange','appearance'])document.addEventListener(e,syncNative);
@@ -477,6 +491,7 @@ function updateClock(){
  const active=alertPermission===true&&menu.value!=='-1';
  if($('alertTime').disabled!==!active)$('alertTime').disabled=!active;
  if($('alertTime').required!==active)$('alertTime').required=active;
+ leadHint()
 }
 $('alertAhead').onchange=()=>{
  if(!$('alertAhead').disabled)clearReminder=$('alertAhead').value==='-1';

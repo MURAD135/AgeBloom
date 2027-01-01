@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-T66yz87MxETzouWSWY8u9t8BzemCkp6+bBO3ak0MxWQ='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'sha256-xU63pUtF+Ze6394SKPY98X0K9n/3iQ2zPgas7pbi9As='">
 <meta name="author" content="Murad Adnan Khayoon"><meta name="application-name" content="AgeBloom"><title>عُمري • AgeBloom</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#153c36;font:16px/1.65 system-ui,Tahoma,sans-serif}main{max-width:840px;margin:auto;padding:20px clamp(14px,4vw,34px)}header,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}strong{font-size:23px}small,footer{color:#536b64;font-size:13px}button,input{font:inherit;color:inherit;border-radius:13px;border:1px solid #cbd7cc;padding:10px;background:white;min-width:0;min-height:47px}button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid #e88a51;outline-offset:2px}
@@ -254,6 +254,11 @@ input,select{min-width:0}
 .reviewPages small{display:block;text-align:center;font-variant-numeric:tabular-nums}
 #options{margin-top:14px}#allowAlerts{margin-top:10px}
 #options select,dialog select{width:100%}
+input[placeholder]{font-weight:650}
+input[placeholder]::placeholder{color:var(--muted);opacity:1;font-weight:400}
+@media(max-width:354px){
+ #alertAhead{padding-inline:3px}
+}
 #options button{color:var(--ink);background:var(--wash)}
 #peopleList h2,#history h2{margin-top:0}
 .swatches button{color:white;border:3px solid transparent}
@@ -670,7 +675,9 @@ html:has(#age:focus){overflow-anchor:none}
 <div class="fields"><label><span data-t="name"></span><input id="alias" required maxlength="48"></label>
 <label><span data-t="birthLabel"></span><input id="personDate" type="date" min="1800-01-01" required></label></div>
 <div id="options" hidden>
-<div class="fields"><label><span data-t="reminder"></span><select id="alertAhead" disabled><option value="-1" data-t="off"></option><option value="0" data-t="birthdayEvent"></option><option value="1"></option><option value="7"></option></select></label>
+<div class="fields"><label><span><span data-t="reminder"></span><span id="leadHint"></span></span>
+<select id="alertAhead" disabled><option value="-1" data-t="off"></option><option value="0" data-t="birthdayEvent"></option>
+<optgroup id="leadOptions" label="قبل الموعد"><option value="1"></option><option value="7"></option></optgroup></select></label>
 <label><span data-t="alertClock"></span><input type="time" id="alertTime" value="09:00" disabled></label></div>
 <button type="button" id="allowAlerts" data-t="allow" hidden></button></div>
 <div class="actions"><button class="primary" data-t="save" id="savePerson"></button><button type="button" id="cancelEdit" data-t="cancel"></button></div>
@@ -808,9 +815,9 @@ html:has(#age:focus){overflow-anchor:none}
 <label class="check"><input type="checkbox" id="publicName"><span data-t="showName"></span></label>
 <div class="actions"><button id="pin" class="primary" data-t="save"></button><button data-close data-t="cancel"></button></div></dialog>
 
-<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta46</span></footer>
+<footer><button id="aboutLink"></button><span dir="ltr">AgeBloom · 0.9.3-beta49</span></footer>
 <dialog id="about" aria-labelledby="aboutTitle"><h2 id="aboutTitle" tabindex="-1" autofocus></h2>
-<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta46 (66)</p>
+<p id="credit"></p><p dir="ltr">AgeBloom · 0.9.3-beta49 (69)</p>
 <p id="privacy"></p>
 <details id="policy">
  <summary data-t="policy"></summary>
@@ -1646,7 +1653,9 @@ function planClock(){
  // Track wall-clock boundaries. No polling while the page is hidden.
  // Idle panels only need a civil minute (including a new local day).
  const unit=fast?1000:60000;
- clockId=setTimeout(wakeClock,unit-Date.now()%unit+5)
+ // Target the boundary itself. The callback reads wall time again, even
+ // after a suspended, late or early wake, and never increments a counter.
+ clockId=setTimeout(wakeClock,unit-Date.now()%unit)
 }
 function wakeClock(){
  clockId=null;
@@ -1662,7 +1671,11 @@ function resumeClock(){
  if(document.hidden||away){stopClock();return}
  const z=systemZone(),now=new Date();
  if(z===activeZone&&iso(now)===shownDate&&now.getTimezoneOffset()===lastOffset&&(birth?birth<=now:!$('birth').value&&!$('other').value)){
-  tick();return
+  // Returning to People or Duration only requires the civil minute timer.
+  // mode() recomputes visible totals synchronously before the next paint.
+  if(birth&&$('calculator').hidden)planClock();
+  else tick(now);
+  return
  }
  refreshCivilTime(z,now)
 }
@@ -2923,8 +2936,22 @@ window.addEventListener('message',event=>{
  postNative('readBook',{});
 });
 $('allowAlerts').onclick=()=>{if(alertPermission===false)postNative('request')};
+// Native select buttons have only one line. Let the shared lead-time
+// context wrap in the field label and keep it on the native option group.
+function leadHint(){
+ set('leadHint',Number($('alertAhead').value)>0?' · '+copy.ahead:'')
+}
 function alertLabels(){
- for(const i of [2,3]){const o=$('alertAhead').options[i];o.textContent=copy.ahead+' · '+quantity(Number(o.value),'day')}
+ const group=$('leadOptions');
+ group.label=copy.ahead;
+ for(const o of group.children){
+  // Keep the self-contained text for readers and clients that use it.
+  // The native picker can show the shorter label below the shared heading.
+  const days=quantity(Number(o.value),'day');
+  o.textContent=copy.ahead+' · '+days;
+  o.label=days
+ }
+ leadHint()
 }
 document.addEventListener('translated',()=>{alertLabels();syncNative()});
 for(const e of ['bookchange','appearance'])document.addEventListener(e,syncNative);
@@ -2964,6 +2991,7 @@ function updateClock(){
  const active=alertPermission===true&&menu.value!=='-1';
  if($('alertTime').disabled!==!active)$('alertTime').disabled=!active;
  if($('alertTime').required!==active)$('alertTime').required=active;
+ leadHint()
 }
 $('alertAhead').onchange=()=>{
  if(!$('alertAhead').disabled)clearReminder=$('alertAhead').value==='-1';

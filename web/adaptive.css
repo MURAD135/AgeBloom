@@ -93,6 +93,11 @@
 .reviewPages small{display:block;text-align:center;font-variant-numeric:tabular-nums}
 #options{margin-top:14px}#allowAlerts{margin-top:10px}
 #options select,dialog select{width:100%}
+input[placeholder]{font-weight:650}
+input[placeholder]::placeholder{color:var(--muted);opacity:1;font-weight:400}
+@media(max-width:354px){
+ #alertAhead{padding-inline:3px}
+}
 #options button{color:var(--ink);background:var(--wash)}
 #peopleList h2,#history h2{margin-top:0}
 .swatches button{color:white;border:3px solid transparent}
