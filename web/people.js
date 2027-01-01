@@ -318,7 +318,10 @@ $('personForm').onsubmit=async e=>{
   else if(session===editorSession){
    // Corrections during the first write belong to the newly created ID.
    // An explicitly re-opened editor is a separate session, even on this ID.
-   editing=p.id;editingRevision=snapshot.rev;editorTitle();retainPosition()
+   editing=p.id;editingRevision=snapshot.rev;editorTitle();
+   // Permission may have changed before we received the first saved ID.
+   // Refresh the choices without resetting this user's later corrections.
+   updateClock();retainPosition()
   }
   renderPeople()
  }

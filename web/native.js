@@ -423,12 +423,10 @@ window.addEventListener('message',event=>{
   }
   if(msg.type==='choiceVersion')choiceVersion=msg.payload;
   if(msg.type==='slots'){widgetSlots=msg.payload;syncNative();if($('widgetBox').open)refreshSlots()}
-  if(msg.type==='permissionPending'){
-   $('alertAhead').disabled=true;$('allowAlerts').hidden=true;updateClock()
-  }
-  if(msg.type==='permission'){
-   if($('allowAlerts').hidden!==msg.payload)$('allowAlerts').hidden=msg.payload;
-   if($('alertAhead').disabled!==!msg.payload)$('alertAhead').disabled=!msg.payload;
+  if(msg.type==='permissionPending'||msg.type==='permission'){
+   alertPermission=msg.type==='permission'&&typeof msg.payload==='boolean'?msg.payload:null;
+   const hideRequest=alertPermission!==false;
+   if($('allowAlerts').hidden!==hideRequest)$('allowAlerts').hidden=hideRequest;
    updateClock()
   }
   if(msg.type==='error'||msg.type==='interrupted')message('failed');
@@ -437,7 +435,7 @@ window.addEventListener('message',event=>{
  $('options').hidden=$('widgetOpen').hidden=$('share').hidden=false;
  postNative('readBook',{});
 });
-$('allowAlerts').onclick=()=>postNative('request');
+$('allowAlerts').onclick=()=>{if(alertPermission===false)postNative('request')};
 function alertLabels(){
  for(const i of [2,3]){const o=$('alertAhead').options[i];o.textContent=copy.ahead+' · '+quantity(Number(o.value),'day')}
 }
@@ -447,20 +445,49 @@ for(const e of ['bookchange','appearance'])document.addEventListener(e,syncNativ
 // Android refreshes consent and slots on resume. Repeating this on every
 // focused element needlessly re-posts the complete reminder set.
 
+// Permission controls scheduling. Clearing a previously saved reminder
+// is a local edit, and only the user's Off choice can request it.
+let alertPermission=null,clearReminder=false;
+function savedReminder(id){
+ return id&&snapshot?.people.find(p=>p.id===id)?.alert
+}
 document.addEventListener('editorchange',e=>{
+ clearReminder=false;
  $('alertAhead').value=String(e.detail?.alert?.ahead??-1);$('alertTime').value=e.detail?.alert?.time||'09:00';
  updateClock()
 });
+document.addEventListener('bookchange',updateClock);
 function updateClock(){
- const active=$('alertAhead').value!=='-1'&&!$('alertAhead').disabled;
+ const menu=$('alertAhead'),blocked=alertPermission===false;
+ const original=blocked&&bookReady&&savedReminder(editing);
+ const disabled=alertPermission!==true&&!original;
+ if(menu.disabled!==disabled)menu.disabled=disabled;
+ for(const option of menu.options){
+  const locked=!!original&&option.value!=='-1'&&option.value!==String(original.ahead);
+  if(option.disabled!==locked)option.disabled=locked
+ }
+ if(blocked){
+  // A grant may have been revoked while an unsaved time was on screen.
+  // The two remaining choices represent the stored value and Off.
+  const value=original&&!clearReminder?String(original.ahead):'-1';
+  if(menu.value!==value)menu.value=value;
+  const time=original?original.time:'09:00';
+  if($('alertTime').value!==time)$('alertTime').value=time
+ }
+ const active=alertPermission===true&&menu.value!=='-1';
  if($('alertTime').disabled!==!active)$('alertTime').disabled=!active;
  if($('alertTime').required!==active)$('alertTime').required=active;
 }
-$('alertAhead').onchange=updateClock;
+$('alertAhead').onchange=()=>{
+ if(!$('alertAhead').disabled)clearReminder=$('alertAhead').value==='-1';
+ updateClock()
+};
 document.addEventListener('editorread',e=>{
- if(!nativePort||$('alertAhead').disabled){
-  const original=snapshot?.people.find(p=>p.id===e.detail.id);
-  if(original?.alert)e.detail.alert={...original.alert};
+ if(!nativePort||alertPermission!==true||$('alertAhead').disabled){
+  const original=savedReminder(e.detail.id);
+  const remove=nativePort&&bookReady&&clearReminder&&editing===e.detail.id&&
+   editingRevision===snapshot?.rev&&$('alertAhead').value==='-1';
+  if(original&&!remove)e.detail.alert={...original};
   return;
  }
  const ahead=Number($('alertAhead').value),time=$('alertTime').value;

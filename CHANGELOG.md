@@ -2,6 +2,12 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta46 · build 66 · Android preview
+
+- يمكن إلغاء تذكير محفوظ دون منح إذن الإشعارات. يبقى وقت التذكير الأصلي محفوظًا إذا عدّلت الاسم فقط. تتحدث الخيارات بعد تأكيد أول حفظ إذا تغيّر الإذن أثناء الكتابة.
+- Existing reminders can be turned off without granting notification permission. While notifications are blocked, an edit can keep the saved schedule or turn it off. Adding or changing a schedule remains disabled. The editor refreshes when a new entry receives its ID.
+- The Android privacy draft describes reminder choices, the limits of hiding a date on a detailed age card and the distinction between normal compatibility writes and user-approved repair.
+
 ## 0.9.3-beta45 · build 65 · Android preview
 
 - يظهر تنبيه التقدير عند تحويل تواريخ ذي الحجة 1419 هـ وعرض العمر القمري المرتبط بها. عند تعذر تمثيل يوم 30 في جدول الجهاز، يعرض التطبيق طريقة إدخال التاريخ الميلادي الوارد في الوثيقة. لا يغيّر التطبيق التاريخ المحفوظ أو يختار يومًا بديلًا.
