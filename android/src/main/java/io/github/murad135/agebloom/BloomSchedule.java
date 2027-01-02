@@ -3,6 +3,12 @@ package io.github.murad135.agebloom;
 import android.app.*;
 import android.content.*;
 import android.os.Build;
+import android.service.notification.StatusBarNotification;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import java.time.*;
 import java.time.temporal.ChronoUnit;
 import org.json.*;
@@ -88,18 +94,21 @@ public final class BloomSchedule extends BroadcastReceiver {
             if(!serialized.equals(saved)){
                 JSONObject before=plans(state(c));
                 SharedPreferences.Editor edits=prefs.edit();
-                boolean removed=false;
+                Set<String> removed=new HashSet<>();
                 for(java.util.Iterator<String> it=before.keys();it.hasNext();){
                     String id=it.next();
                     if(!before.getString(id).equals(keys.optString(id))){
                         c.getSystemService(NotificationManager.class).cancel(id,1);
                         edits.remove("delivered-"+id).remove("planned-"+id);
-                        removed=true;
+                        removed.add(id);
                     }
                 }
                 // Keep the previous plan fingerprint until old delivery years
                 // are durably invalidated. Recovery can safely retry either step.
-                if(removed&&!edits.commit())throw new IllegalStateException("Reminder state");
+                if(!removed.isEmpty()){
+                    removeMembers(c,data,removed,edits);
+                    if(!edits.commit())throw new IllegalStateException("Reminder state");
+                }
                 store.savePresentation(serialized);
             }
             // Old installs may have a redundant display cache. Retire it only
@@ -120,6 +129,70 @@ public final class BloomSchedule extends BroadcastReceiver {
         }
         return reschedule(c,data);
     }
+    private static final String GROUP_TAG="bloom.group",MEMBERS="grouped-reminders";
+    private static final int GROUP_ID=2;
+    private static boolean groupNotice(StatusBarNotification item){
+        return item.getId()==GROUP_ID&&GROUP_TAG.equals(item.getTag());
+    }
+    private static Notification notice(Context c,String title,int count,boolean update){
+        Notification.Builder builder=new Notification.Builder(c,CHANNEL)
+            .setSmallIcon(R.drawable.notification).setContentTitle(c.getString(R.string.app_name))
+            .setContentText(title).setContentIntent(launch(c)).setAutoCancel(true).setOnlyAlertOnce(update)
+            .setVisibility(Notification.VISIBILITY_SECRET);
+        // No names, dates, schedule times or lists of identifiers in the notification.
+        if(count>0){
+            builder.setNumber(count);
+            if(count>1)builder.setSubText(java.text.NumberFormat.getIntegerInstance().format(count));
+        }
+        return builder.build();
+    }
+    private static void removeMembers(Context c,JSONObject data,Set<String> removed,
+                                      SharedPreferences.Editor edits) throws JSONException {
+        Set<String> old=settings(c).getStringSet(MEMBERS,Collections.emptySet());
+        if(Collections.disjoint(removed,old))return;
+        NotificationManager n=c.getSystemService(NotificationManager.class);
+        Set<String> keep=ReminderBatch.remaining(old,removed);
+        if(!keep.isEmpty()&&data.has("labels")&&enabled(c)){
+            // Never recreate a notification that the user has dismissed.
+            for(StatusBarNotification item:n.getActiveNotifications()){
+                if(!groupNotice(item))continue;
+                String title=data.getJSONObject("labels").getString("reminder");
+                n.notify(GROUP_TAG,GROUP_ID,notice(c,title,keep.size(),true));
+                edits.putStringSet(MEMBERS,keep);
+                return;
+            }
+        }
+        n.cancel(GROUP_TAG,GROUP_ID);
+        edits.remove(MEMBERS);
+    }
+    private static boolean postDue(Context c,NotificationManager n,String title,JSONArray alerts,
+                                   Set<String> due,SharedPreferences.Editor edits) throws JSONException {
+        Set<String> singles=new HashSet<>();
+        boolean showing=false;
+        for(StatusBarNotification item:n.getActiveNotifications()){
+            if(groupNotice(item))showing=true;
+            else if(item.getId()==1&&item.getTag()!=null)singles.add(item.getTag());
+        }
+        Set<String> prior=showing?settings(c).getStringSet(MEMBERS,Collections.emptySet()):Collections.emptySet();
+        Set<String> live=new HashSet<>();
+        for(int i=0;i<alerts.length();i++)live.add(alerts.getJSONObject(i).getString("id"));
+        Set<String> group=ReminderBatch.group(due,singles,prior,live);
+        if(group.isEmpty()){
+            n.notify(due.iterator().next(),1,notice(c,title,0,true));
+            if(!showing)edits.remove(MEMBERS);
+            return true;
+        }
+        // One post per batch. Preserve any older individual notices until Android
+        // reports the replacement. A silent rejection must not mark the whole year.
+        n.notify(GROUP_TAG,GROUP_ID,notice(c,title,group.size(),prior.containsAll(due)));
+        for(StatusBarNotification item:n.getActiveNotifications()){
+            if(!groupNotice(item)||item.getNotification().number!=group.size())continue;
+            for(String id:singles)if(group.contains(id))n.cancel(id,1);
+            edits.putStringSet(MEMBERS,group);
+            return true;
+        }
+        return false;
+    }
     private static boolean reschedule(Context c,JSONObject data) throws Exception {
         BloomWidget.refresh(c,data);
         JSONArray a=data.optJSONArray("alerts");
@@ -136,6 +209,7 @@ public final class BloomSchedule extends BroadcastReceiver {
         long first=Long.MAX_VALUE;
         SharedPreferences s=settings(c);
         SharedPreferences.Editor planned=s.edit();
+        Map<String,Integer> due=new HashMap<>();
         for(int i=0;i<a.length();i++){
             JSONObject p=a.getJSONObject(i);
             String id=p.getString("id"),key="delivered-"+id;
@@ -148,20 +222,21 @@ public final class BloomSchedule extends BroadcastReceiver {
                     first=Math.min(first,when.toInstant().toEpochMilli());
                     planned.putInt("planned-"+id,year);break;
                 }
-                if(ReminderPlan.eligible(when,now,year,s.getInt("planned-"+id,0),s.getInt(key,0))){
-                    Notification notice=new Notification.Builder(c,CHANNEL)
-                        .setSmallIcon(R.drawable.notification).setContentTitle(c.getString(R.string.app_name))
-                        .setContentText(title).setContentIntent(launch(c)).setAutoCancel(true).setOnlyAlertOnce(true)
-                        .setVisibility(Notification.VISIBILITY_SECRET).build();
-                    try{n.notify(id,1,notice);planned.putInt(key,year);}
-                    catch(SecurityException blocked){
-                        // Keep the current occurrence eligible, without moving it to next year.
-                        deliveryBlocked=true;
-                        first=Math.min(first,now.plusMinutes(15).toInstant().toEpochMilli());
-                        break;
-                    }
-                }
+                if(ReminderPlan.eligible(when,now,year,s.getInt("planned-"+id,0),s.getInt(key,0)))
+                    due.put(id,year);
             }
+        }
+        if(!due.isEmpty()){
+            try{
+                deliveryBlocked=!postDue(c,n,title,a,due.keySet(),planned);
+            }catch(SecurityException blocked){
+                deliveryBlocked=true;
+            }
+            // If posting was blocked, keep the original occurrence eligible. Do not
+            // replace its year with next year's schedule until this one is resolved.
+            for(Map.Entry<String,Integer> entry:due.entrySet())
+                planned.putInt((deliveryBlocked?"planned-":"delivered-")+entry.getKey(),entry.getValue());
+            if(deliveryBlocked)first=Math.min(first,now.plusMinutes(15).toInstant().toEpochMilli());
         }
         if(!planned.commit())throw new IllegalStateException("storage");
         if(first!=Long.MAX_VALUE)alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,first,tick);

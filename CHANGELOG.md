@@ -2,6 +2,14 @@
 
 Created & Developed by Murad Adnan Khayoon · إنشاء وتطوير مراد عدنان خيون
 
+## 0.9.3-beta51 · build 71 · Android preview
+
+- يجمّع التطبيق المواعيد المتزامنة في إشعار عام بعددها. يمكن تعديل موعد أو إلغاؤه دون إلغاء بقية المجموعة.
+- Simultaneous reminders share a notification with a count. The app keeps track of group membership on this device to adjust the count when a schedule changes.
+- الإشعارات تقريبية وتخضع لإعدادات Android. فحوص الذاكرة وسرعة التشغيل بعد الاستخدام الطويل مفتوحة.
+- Notifications remain approximate and subject to Android settings. Sustained memory use and startup after extended use still require qualification.
+- The standalone JVM check in `checks/ReminderBatchCases.java` runs against `ReminderBatch` in the app's Java package.
+
 ## 0.9.3-beta49 · build 69 · Android preview
 
 - أصبحت أمثلة الأرقام في الحقول أوضح في الوضع الداكن مع إبقاء القيم المدخلة بخط أثقل.

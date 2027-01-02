@@ -262,7 +262,7 @@ public final class Contract extends Instrumentation {
   try{
    Context ctx=getTargetContext();
    long code=ctx.getPackageManager().getPackageInfo(APP,0).getLongVersionCode();
-   check(ctx.getPackageName().equals(APP)&&(code==63||code==64||code==65||code==66||code==67||code==68||code==69),"target");
+   check(ctx.getPackageName().equals(APP)&&(code==63||code==64||code==65||code==66||code==67||code==68||code==69||code==71),"target");
    result.putLong("version",code);
    check("ranchu".equals(Build.HARDWARE)||"goldfish".equals(Build.HARDWARE),"emulator only");
    int invalid=0,staged=0;
@@ -437,7 +437,7 @@ public final class Contract extends Instrumentation {
    result.putInt("refusedBoundaries",declined);
    result.putInt("staleRejected",staleBlocked);
    continuity(ctx,code);
-   if(code==64||code==65||code==66||code==67||code==68||code==69){
+   if(code==64||code==65||code==66||code==67||code==68||code==69||code==71){
     edgeCases(ctx);
     check(invalid==6&&staged==2&&result.getInt("untrustedIgnored")==9&&result.getBoolean("rollbackAndStale"),"contract");
     check(offered==6&&declined==12&&staleBlocked==18&&result.getBoolean("pairRollback")&&
